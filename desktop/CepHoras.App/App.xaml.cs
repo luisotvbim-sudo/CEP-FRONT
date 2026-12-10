@@ -106,9 +106,23 @@ public partial class App : System.Windows.Application
             var now = DateTimeOffset.Now;
             var previewNotices = new[]
             {
-                new Notice(Guid.NewGuid(), "Há uma diferença entre Monday e ponto. Confira os lançamentos de hoje.", now.AddMinutes(-8), false, true),
-                new Notice(Guid.NewGuid(), "Seu resumo diário está disponível.", now.AddHours(-2), true)
+                new Notice(Guid.NewGuid(), "Ponto não ajustado em 09/12. Peça o ajuste ao RH.", now.AddMinutes(-8), false, true, DateOnly.FromDateTime(now.Date).AddDays(-1)),
+                new Notice(Guid.NewGuid(), "Confira as tarefas do dia e complete o lançamento no Monday.", now.AddHours(-2), true, true, DateOnly.FromDateTime(now.Date))
             };
+            var date = DateOnly.FromDateTime(now.Date);
+            var pending = new PunchJustification(Guid.NewGuid(), date, "08:05", "pendente", now.AddMinutes(-10),
+                new DateTimeOffset(date.ToDateTime(new TimeOnly(8, 5)).AddDays(2), TimeSpan.FromHours(-3)));
+            var cltDay = new DayView(date, 24000, 28500, -4500, "fora_do_limite", true, 1800,
+                [new WorkTask("Revisão do projeto", "09:10–11:30", 8400, false), new WorkTask("Alinhamento da equipe", "13:00 · em andamento", 4500, true)],
+                [new PointPunch("08:05", true), new PointPunch("12:00", false), new PointPunch("13:00", false)]);
+            var clt = new TodayView(cltDay, "clt", now.AddMinutes(-3), new WeekView(74000, 79000, -5000, true),
+                [cltDay, cltDay with { Date = date.AddDays(-1), Status = "contado", Partial = false },
+                    cltDay with { Date = date.AddDays(-7), MondaySeconds = 27300, ReferenceSeconds = 27000,
+                        DeltaSeconds = 300, Status = "contado", Partial = false }], [pending], true);
+            var pjDay = new DayView(date, 24000, 28800, -4800, "fora_do_limite", true, 1800,
+                [new WorkTask("Projeto executivo", "09:00–12:30", 12600, false), new WorkTask("Compatibilização", "14:00 · em andamento", 11400, true)], []);
+            var pj = new TodayView(pjDay, "pj", now.AddMinutes(-3), new WeekView(76000, 144000, -68000, true),
+                [pjDay, pjDay with { Date = date.AddDays(-1), Partial = false }], [], true);
             foreach (var dark in new[] { false, true })
             {
                 ThemeMode = dark ? System.Windows.ThemeMode.Dark : System.Windows.ThemeMode.Light;
@@ -116,16 +130,21 @@ public partial class App : System.Windows.Application
                 var suffix = dark ? "escuro" : "claro";
                 window.PreviewLogin();
                 Save(window, Path.Combine(path, $"login-{suffix}.png"));
-                window.PreviewDashboard("Alice", new TodayView(24000, 28500, -4500, "difference", now.AddMinutes(-3), IsContractPreview: true), previewNotices, false);
+                window.PreviewDashboard("Alice", clt, previewNotices, false);
                 Save(window, Path.Combine(path, $"hoje-clt-{suffix}.png"));
                 window.TodayPanel.ScrollToEnd();
                 Save(window, Path.Combine(path, $"hoje-clt-batidas-{suffix}.png"));
                 window.TodayPanel.ScrollToHome();
-                window.PreviewDashboard("Alice", new TodayView(24000, 28800, -4800, "difference", now.AddMinutes(-3), "Meta", true), previewNotices, false);
+                window.PreviewDashboard("Hugo", pj, previewNotices, false);
                 Save(window, Path.Combine(path, $"hoje-pj-{suffix}.png"));
-                window.PreviewDashboard("Alice", new TodayView(24000, 28500, -4500, "difference", now.AddMinutes(-3), IsContractPreview: true), previewNotices, true);
+                window.PreviewDashboard("Alice", clt, previewNotices, false);
+                window.PreviewHistory();
+                Save(window, Path.Combine(path, $"historico-{suffix}.png"));
+                window.PreviewJustify();
+                Save(window, Path.Combine(path, $"incluir-ponto-{suffix}.png"));
+                window.PreviewDashboard("Alice", clt, previewNotices, true);
                 Save(window, Path.Combine(path, $"avisos-{suffix}.png"));
-                window.PreviewDashboard("Alice", new TodayView(24000, 28500, -4500, "regular", now.AddMinutes(-3), IsContractPreview: true), [], true);
+                window.PreviewDashboard("Alice", clt, [], true);
                 Save(window, Path.Combine(path, $"avisos-vazio-{suffix}.png"));
             }
             window.Close();

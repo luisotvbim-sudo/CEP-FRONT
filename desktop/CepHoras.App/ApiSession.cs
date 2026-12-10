@@ -79,6 +79,9 @@ internal sealed class ApiSession : IDisposable
         return await SendAsync(HttpMethod.Post, path, body, await AccessAsync());
     }
 
+    internal async Task DeleteAsync(string path) =>
+        await SendAsync(HttpMethod.Delete, path, null, await AccessAsync());
+
     internal async Task LogoutAsync()
     {
         await gate.WaitAsync();
@@ -139,6 +142,11 @@ internal sealed class ApiSession : IDisposable
         if (body is not null) request.Content = JsonContent.Create(body, options: Json);
         if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            var seconds = response.Headers.RetryAfter?.Delta?.TotalSeconds;
+            throw new ApiRateLimitException(seconds is null ? null : Math.Max(1, (int)Math.Ceiling(seconds.Value)));
+        }
         if (!response.IsSuccessStatusCode) throw new HttpRequestException($"API retornou {(int)response.StatusCode}.", null, response.StatusCode);
         var content = await response.Content.ReadAsStringAsync();
         if (string.IsNullOrWhiteSpace(content)) return default;
@@ -156,13 +164,24 @@ internal sealed class ApiSession : IDisposable
     private sealed record StoredSession(string Token, DateTimeOffset ExpiresAt, Guid UserId, string? DisplayName);
 }
 
+internal sealed class ApiRateLimitException(int? seconds) : Exception(seconds is null ? "Tente novamente em alguns instantes." : $"Tente em {seconds} s.")
+{
+    internal int? Seconds => seconds;
+}
+
 internal static class ApiPaths
 {
     internal static bool Allows(HttpMethod method, string path)
     {
         if (path.Contains('\\') || path.Contains('#') || path.Contains("//", StringComparison.Ordinal)) return false;
-        if (method == HttpMethod.Post && path is "/auth/login" or "/auth/refresh" or "/auth/logout" or "/me/notifications/received") return true;
-        if (method == HttpMethod.Get && path is "/me/time-control/overview?period=daily" or "/me/notifications?page=1&pageSize=10") return true;
+        if (method == HttpMethod.Post && path is "/auth/login" or "/auth/refresh" or "/auth/logout" or
+            "/me/notifications/received" or "/me/notifications/read-all" or "/me/time-control/refresh" or
+            "/me/time-control/punch-justifications") return true;
+        if (method == HttpMethod.Get && path is "/me/notifications?page=1&pageSize=10" or
+            "/me/time-control/punch-justifications") return true;
+        if (method == HttpMethod.Get && Regex.IsMatch(path, @"^/me/time-control/days\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$")) return true;
+        if (method == HttpMethod.Delete && path.StartsWith("/me/time-control/punch-justifications/", StringComparison.Ordinal))
+            return Guid.TryParse(path["/me/time-control/punch-justifications/".Length..], out _);
         if (method == HttpMethod.Get && Regex.IsMatch(path, @"^/me/notifications\?(pendingOnly=true&)?page=[1-9][0-9]*&pageSize=(10|100)$")) return true;
         if (method == HttpMethod.Post && path.StartsWith("/me/notifications/", StringComparison.Ordinal) && path.EndsWith("/read", StringComparison.Ordinal))
             return Guid.TryParse(path[18..^5], out _);

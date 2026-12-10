@@ -1,52 +1,130 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace CepHoras.App;
 
-internal sealed record TodayView(long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds,
-    string Status, DateTimeOffset? Cutoff, string ReferenceName = "Ponto", bool IsContractPreview = false);
+internal sealed record WorkTask(string Name, string Time, long? Seconds, bool Running);
+internal sealed record PointPunch(string Time, bool Justified);
+internal sealed record DayView(DateOnly Date, long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds,
+    string Status, bool Partial, int ToleranceSeconds, IReadOnlyList<WorkTask> Tasks, IReadOnlyList<PointPunch> Punches,
+    bool Counted = true);
+internal sealed record WeekView(long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds, bool Partial);
+internal sealed record PunchJustification(Guid Id, DateOnly Date, string Time, string State, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
+internal sealed record TodayView(DayView Day, string EmploymentType, DateTimeOffset? Cutoff, WeekView Week,
+    IReadOnlyList<DayView> Days, IReadOnlyList<PunchJustification> Justifications, bool IsContractPreview = false)
+{
+    internal long? MondaySeconds => Day.MondaySeconds;
+    internal long? ReferenceSeconds => Day.ReferenceSeconds;
+    internal long? DeltaSeconds => Day.DeltaSeconds;
+    internal string Status => Day.Status;
+    internal string ReferenceName => EmploymentType == "pj" ? "Meta" : "Ponto";
+}
 
 internal interface ITodayService
 {
-    Task<TodayView> LoadAsync();
-    Task<bool> RefreshAsync();
+    Task<TodayView> LoadAsync(DateOnly? selected = null);
+    Task RefreshAsync();
+    Task CreateJustificationAsync(DateOnly date, string time);
+    Task DeleteJustificationAsync(Guid id);
 }
 
-// Adapter for the pre-T3/T5/T6 contract. The overview has daily totals, status,
-// analysis delta and cutoff; it has no task, punch, employment type or PJ target fields.
 internal sealed class CurrentTodayService(ApiSession session) : ITodayService
 {
-    public async Task<TodayView> LoadAsync()
+    internal static DateOnly SaoPauloToday() => DateOnly.FromDateTime(
+        TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "E. South America Standard Time").DateTime);
+
+    public async Task<TodayView> LoadAsync(DateOnly? selected = null)
     {
-        var root = await session.GetAsync("/me/time-control/overview?period=daily");
-        string? date = null;
-        if (root.TryGetProperty("periods", out var periods) && periods.ValueKind == JsonValueKind.Array)
-            foreach (var period in periods.EnumerateArray())
-                if (period.TryGetProperty("period", out var kind) && kind.GetString() == "daily" &&
-                    period.TryGetProperty("from", out var from))
-                { date = from.GetString(); break; }
-        var cutoff = root.TryGetProperty("cutoff", out var cut) && cut.ValueKind == JsonValueKind.String
-            ? cut.GetDateTimeOffset() : (DateTimeOffset?)null;
-        var status = root.TryGetProperty("status", out var state) ? state.GetString() ?? "incomplete" : "incomplete";
-        JsonElement sourceDay = default;
-        if (root.TryGetProperty("availableSourceDays", out var sources) && sources.ValueKind == JsonValueKind.Array)
-            foreach (var item in sources.EnumerateArray())
-                if (item.GetProperty("day").GetString() == date) { sourceDay = item; break; }
-        long? monday = Seconds(sourceDay, "mondaySeconds");
-        long? vr = Seconds(sourceDay, "vrSeconds");
-        long? delta = null;
-        if (root.TryGetProperty("analysis", out var analysis) && analysis.ValueKind == JsonValueKind.Object &&
-            analysis.TryGetProperty("days", out var days) && days.ValueKind == JsonValueKind.Array)
-            foreach (var item in days.EnumerateArray())
-                if (item.TryGetProperty("day", out var day) && day.GetString() == date)
-                { delta = Seconds(item, "deltaSeconds"); break; }
-        return new TodayView(monday, vr, delta, status, cutoff);
+        var today = SaoPauloToday();
+        var start = today.AddDays(-13);
+        var end = today;
+        if (selected is { } requested && requested < start)
+        {
+            start = requested;
+            if (today.DayNumber - requested.DayNumber > 30) end = requested.AddDays(30);
+        }
+        var response = await session.GetAsync($"/me/time-control/days?from={start:yyyy-MM-dd}&to={end:yyyy-MM-dd}");
+        var justifications = await session.GetAsync("/me/time-control/punch-justifications");
+        return TimeDaysMapper.Map(response, justifications, selected ?? today);
     }
+    public async Task RefreshAsync() => await session.PostAsync("/me/time-control/refresh");
+    public async Task CreateJustificationAsync(DateOnly date, string time) =>
+        await session.PostAsync("/me/time-control/punch-justifications", new { date = date.ToString("yyyy-MM-dd"), time });
+    public async Task DeleteJustificationAsync(Guid id) =>
+        await session.DeleteAsync($"/me/time-control/punch-justifications/{id:D}");
+}
 
-    public Task<bool> RefreshAsync() => Task.FromResult(false); // Personal refresh arrives in T5.
+internal static class TimeDaysMapper
+{
+    internal static TodayView Map(JsonElement response, JsonElement justifications, DateOnly selected)
+    {
+        var type = String(response, "type") ?? throw new JsonException("Tipo de vínculo ausente.");
+        if (type is not ("clt" or "pj")) throw new JsonException("Tipo de vínculo inválido.");
+        var days = Array(response, "days").Select(day => MapDay(day, type)).ToArray();
+        var chosen = days.FirstOrDefault(day => day.Date == selected) ??
+            new DayView(selected, null, null, null, "incomplete", false, 0, [], []);
+        var week = Object(response, "week");
+        return new TodayView(chosen, type, Date(response, "atualizadoEm"),
+            new WeekView(Number(week, "mondaySeconds"), Number(week, type == "pj" ? "metaSeconds" : "vrSeconds"),
+                Number(week, "deltaSeconds"), Bool(week, "partial")), days,
+            justifications.ValueKind == JsonValueKind.Array ? justifications.EnumerateArray().Select(MapJustification).ToArray() : []);
+    }
+    private static DayView MapDay(JsonElement item, string type)
+    {
+        var day = DateOnly.ParseExact(String(item, "day")!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var vr = Object(item, "vr");
+        var tasks = Array(item, "mondayTasks").Select(task => new WorkTask(
+            String(task, "title") ?? "Tarefa sem nome", TimeRange(Date(task, "startedAt"), Date(task, "endedAt")),
+            Number(task, "durationSeconds"), Bool(task, "running"))).ToArray();
+        var punches = Array(vr, "details").Select(punch => new PointPunch(ShortTime(String(punch, "time")), Bool(punch, "justified"))).ToArray();
+        return new DayView(day, Number(item, "mondaySeconds"), Number(item, type == "pj" ? "metaSeconds" : "vrSeconds"),
+            Number(item, "deltaSeconds"), String(item, "status") ?? "incomplete", Bool(item, "partial"),
+            (int)(Number(item, "toleranceSeconds") ?? 0), tasks, type == "pj" ? [] : punches,
+            !item.TryGetProperty("counted", out var counted) || counted.ValueKind == JsonValueKind.True);
+    }
+    private static PunchJustification MapJustification(JsonElement item) => new(
+        Guid.Parse(String(item, "id")!), DateOnly.ParseExact(String(item, "date")!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+        String(item, "time") ?? "", String(item, "state") ?? "pendente", Date(item, "createdAt")!.Value, Date(item, "expiraEm")!.Value);
+    private static string TimeRange(DateTimeOffset? start, DateTimeOffset? end) =>
+        start is null ? "Horário não informado" : $"{SaoPauloTime(start.Value):HH:mm}{(end is null ? " · em andamento" : $"–{SaoPauloTime(end.Value):HH:mm}")}";
+    internal static DateTimeOffset SaoPauloTime(DateTimeOffset value) =>
+        TimeZoneInfo.ConvertTimeBySystemTimeZoneId(value, "E. South America Standard Time");
+    private static string ShortTime(string? value) => TimeOnly.TryParse(value, CultureInfo.InvariantCulture, out var time)
+        ? time.ToString("HH:mm", CultureInfo.InvariantCulture) : value ?? "—";
+    private static JsonElement Object(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Object ? value : default;
+    private static IEnumerable<JsonElement> Array(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray() : [];
+    private static string? String(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+    private static long? Number(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : null;
+    private static bool Bool(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+    private static DateTimeOffset? Date(JsonElement item, string name) =>
+        DateTimeOffset.TryParse(String(item, name), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date) ? date : null;
+}
 
-    private static long? Seconds(JsonElement element, string property) =>
-        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt64() : null;
+internal static class JustificationRules
+{
+    internal static string? Validate(string type, DateOnly date, string time, DateOnly today, IReadOnlyList<PunchJustification> existing)
+    {
+        if (type != "clt") return "Apenas pessoas CLT podem incluir ponto.";
+        if (date > today || date < today.AddDays(-6)) return "Escolha hoje ou um dos seis dias anteriores.";
+        if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) return "Escolha um dia útil.";
+        if (!Regex.IsMatch(time, @"^([01][0-9]|2[0-3]):[0-5][0-9]$")) return "Informe a hora no formato HH:mm.";
+        if (existing.Any(x => x.Date == date && x.Time == time)) return "Este horário já foi informado para o dia.";
+        if (existing.Count(x => x.Date == date) >= 4) return "Este dia já tem quatro horários informados.";
+        return null;
+    }
+    internal static string StateLabel(PunchJustification item) => item.State switch
+    {
+        "pendente" => $"Aguardando ajuste no VR Mais · até {TimeDaysMapper.SaoPauloTime(item.ExpiresAt):dd/MM HH:mm}",
+        "ajustada" => "Ponto ajustado no VR Mais · resolvido",
+        "nao_ajustada" => "Prazo encerrado · peça o ajuste ao RH",
+        _ => "Estado ainda não disponível"
+    };
 }
 
 internal static class TodayPresentation
@@ -57,42 +135,32 @@ internal static class TodayPresentation
         var value = TimeSpan.FromSeconds(Math.Abs(seconds.Value));
         return $"{(seconds < 0 ? "−" : "")}{(long)value.TotalHours}h{value.Minutes:00}";
     }
-
     internal static string DifferencePhrase(long? delta, string referenceName = "ponto")
     {
-        if (delta is null) return "Diferença indisponível até a análise da API.";
+        if (delta is null) return "Ainda não é possível comparar as horas.";
         if (delta == 0) return "Monday e " + referenceName + " estão iguais.";
         var amount = Duration(Math.Abs(delta.Value));
         return delta < 0 ? $"Faltam {amount} lançadas no Monday." : $"Há {amount} a mais no Monday.";
     }
-
     internal static string StatusLabel(string status) => status switch
     {
-        "regular" => "Dentro da tolerância",
-        "difference" => "Fora da tolerância",
-        "incomplete" => "Dados incompletos",
-        "notAssociated" => "Sem associação",
-        "inactiveIdentity" => "Identidade inativa",
+        "contado" => "Dentro da tolerância", "fora_do_limite" => "Fora da tolerância",
+        "sem_ponto" => "Ponto não encontrado", "folga" => "Sem registros",
+        "dia_morto" => "Sem horas no Monday", "odd_punches" => "Confira as batidas",
+        "running_timer" => "Timer em andamento", "incomplete" => "Faltam dados",
         _ => "Aguardando dados"
     };
-
     internal static string StatusColor(string status) => status switch
-    {
-        "regular" => "green",
-        "difference" => "red",
-        _ => "amber"
-    };
+    { "contado" => "green", "fora_do_limite" or "dia_morto" => "red", _ => "amber" };
 }
-
 internal static class RelativeTime
 {
     internal static string Since(DateTimeOffset? updated, DateTimeOffset now)
     {
-        if (updated is null) return "Atualização ainda indisponível";
+        if (updated is null) return "Horário da última leitura indisponível";
         var minutes = Math.Max(0, (int)Math.Floor((now - updated.Value).TotalMinutes));
         return minutes < 1 ? "Atualizado agora" : minutes == 1 ? "Atualizado há 1 min" : $"Atualizado há {minutes} min";
     }
-
     internal static string Short(DateTimeOffset when, DateTimeOffset now)
     {
         var minutes = Math.Max(0, (int)Math.Floor((now - when).TotalMinutes));

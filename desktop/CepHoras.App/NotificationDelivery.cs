@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace CepHoras.App;
 
-internal sealed record Notice(Guid Id, string Message, DateTimeOffset CreatedAt, bool Read, bool HasIssues = false);
+internal sealed record Notice(Guid Id, string Message, DateTimeOffset CreatedAt, bool Read, bool HasIssues = false, DateOnly? Day = null);
 
 internal sealed class NotificationDelivery(ApiSession session, string directory)
 {
@@ -49,17 +49,7 @@ internal sealed class NotificationDelivery(ApiSession session, string directory)
 
     internal async Task MarkAllReadAsync()
     {
-        // Current contract only has per-notice read. T6's read-all route replaces this loop.
-        var unread = new List<Notice>();
-        for (var page = 1; ; page++)
-        {
-            var result = await session.GetAsync($"/me/notifications?page={page}&pageSize=100");
-            var items = Parse(result);
-            unread.AddRange(items.Where(n => !n.Read));
-            if (items.Count == 0 || page * 100 >= result.GetProperty("total").GetInt64()) break;
-        }
-        foreach (var notice in unread)
-            await session.PostAsync($"/me/notifications/{notice.Id:D}/read");
+        await session.PostAsync("/me/notifications/read-all");
     }
 
     private static IReadOnlyList<Notice> Parse(JsonElement response)
@@ -72,6 +62,23 @@ internal sealed class NotificationDelivery(ApiSession session, string directory)
             item.GetProperty("createdAt").GetDateTimeOffset(),
             item.TryGetProperty("readAt", out var readAt) && readAt.ValueKind != JsonValueKind.Null,
             item.TryGetProperty("analysis", out var analysis) && analysis.ValueKind == JsonValueKind.Object &&
-            analysis.TryGetProperty("hasIssues", out var hasIssues) && hasIssues.ValueKind == JsonValueKind.True)).ToArray();
+            analysis.TryGetProperty("hasIssues", out var hasIssues) && hasIssues.ValueKind == JsonValueKind.True,
+            NoticeDay(item))).ToArray();
+    }
+
+    private static DateOnly? NoticeDay(JsonElement item)
+    {
+        if (!item.TryGetProperty("analysis", out var analysis) || analysis.ValueKind != JsonValueKind.Object) return null;
+        DateOnly? first = null;
+        if (analysis.TryGetProperty("days", out var days) && days.ValueKind == JsonValueKind.Array)
+            foreach (var day in days.EnumerateArray())
+                if (day.TryGetProperty("day", out var date) && DateOnly.TryParse(date.GetString(), out var parsed))
+                {
+                    first ??= parsed;
+                    if (day.TryGetProperty("issues", out var issues) && issues.ValueKind == JsonValueKind.Array && issues.GetArrayLength() > 0)
+                        return parsed;
+                }
+        if (first is not null) return first;
+        return analysis.TryGetProperty("from", out var from) && DateOnly.TryParse(from.GetString(), out var fallback) ? fallback : null;
     }
 }
