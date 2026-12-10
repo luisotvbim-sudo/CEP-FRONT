@@ -289,12 +289,12 @@ public partial class MainWindow : Window
         try { await delivery!.PollAsync(ShowToast); await LoadAsync(); }
         catch (Exception) { /* Next poll retries transport failures; the durable ledger prevents duplicates. */ }
     }
-    private void ShowToast(Notice notice) => new ToastContentBuilder()
+    internal void ShowToast(Notice notice) => new ToastContentBuilder()
         .AddArgument("noticeId", notice.Id.ToString("D"))
         .AddArgument("day", (notice.Day ?? CurrentTodayService.SaoPauloToday()).ToString("yyyy-MM-dd"))
         .AddText("CEP Horas").AddText(notice.Message)
         .AddAppLogoOverride(new Uri("file:///" + Path.Combine(AppContext.BaseDirectory, "Assets", "conceito.png").Replace('\\', '/')))
-        .Show();
+        .Show(toast => toast.Tag = notice.Id.ToString("N"));
     private async void RefreshClick(object sender, RoutedEventArgs e) => await RefreshAsync();
     private async Task RefreshAsync()
     {

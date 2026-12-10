@@ -145,9 +145,9 @@ internal static class TodayPresentation
     internal static string StatusLabel(string status) => status switch
     {
         "contado" => "Dentro da tolerância", "fora_do_limite" => "Fora da tolerância",
-        "sem_ponto" => "Ponto não encontrado", "folga" => "Sem registros",
+        "sem_ponto" => "Sem ponto no VR", "folga" => "Folga",
         "dia_morto" => "Sem horas no Monday", "odd_punches" => "Confira as batidas",
-        "running_timer" => "Timer em andamento", "incomplete" => "Faltam dados",
+        "running_timer" => "Timer em andamento", "incomplete" => "A conferir",
         _ => "Aguardando dados"
     };
     internal static string StatusColor(string status) => status switch
