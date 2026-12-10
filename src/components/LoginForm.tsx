@@ -23,9 +23,11 @@ export function LoginForm({
     () => new URLSearchParams(window.location.search).get('convite') === '1',
   )
   const { pending, error, run } = useAction()
+  const [attempted, setAttempted] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setAttempted(true)
     await run(async () => {
       const session = await client.login({ email, password })
       setPassword('')
@@ -43,7 +45,7 @@ export function LoginForm({
         <h2>Bom ter você aqui.</h2>
         <p>Acesse sua conta para acompanhar sua jornada.</p>
       </div>
-      {notice && (
+      {notice && !attempted && !error && (
         <p role="status" className="session-notice">
           {notice}
         </p>

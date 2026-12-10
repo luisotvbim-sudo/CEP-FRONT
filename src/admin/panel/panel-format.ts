@@ -56,6 +56,7 @@ export function percent(value: number | null | undefined) {
   return value == null || !Number.isFinite(value) ? '—' : `${value.toFixed(1).replace('.', ',')}%`
 }
 export function above(person: PanelPerson, criterion: IndexKind) {
+  if (person.baseSeconds == null || person.baseSeconds <= 0 || indexValue(person, criterion) == null) return false
   return criterion === 'balance' ? person.aboveBalance : person.aboveDivergence
 }
 export function indexValue(person: PanelPerson, criterion: IndexKind) {

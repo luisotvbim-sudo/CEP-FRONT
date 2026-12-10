@@ -144,7 +144,7 @@ test('instant dispatch uses server preview, confirmation and one retained key af
   await expect(page.getByRole('alert')).toBeVisible()
   await send.click()
   await expect(
-    page.getByText('Solicitação registrada para 2 destinatário(s).', { exact: false }),
+    page.getByText('Pedido registrado. A prévia tinha 2 pessoas.', { exact: false }),
   ).toBeVisible()
   expect(bodies).toHaveLength(2)
   expect(bodies[0].requestId).toBe(bodies[1].requestId)

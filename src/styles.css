@@ -1,11 +1,28 @@
 :root {
+  --brand: #eb641d;
+  --action: #b9430b;
+  --action-hover: #983406;
+  --canvas: #f4f4f4;
+  --surface: #fff;
+  --text: #202124;
+  --muted-text: #62656b;
+  --line-color: #dadce0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
   font-family: 'Manrope Variable', sans-serif;
   color: #30312e;
   background: #f5f5f3;
   font-synthesis: none;
   font-weight: 450;
-  --orange: #c54c10;
-  --orange-hover: #a93d08;
+  --orange: var(--action);
+  --orange-hover: var(--action-hover);
   --muted: #74756f;
   --line: #e2e3de;
 }
@@ -32,9 +49,13 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible,
-a:focus-visible {
-  outline: 3px solid #ea864c;
-  outline-offset: 4px;
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
 }
 button {
   transition:

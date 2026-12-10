@@ -35,14 +35,14 @@ test('Painel e Relatórios usam os dados da rota quando ela responde', async ({ 
 
 test('Painel autenticado abre prévia, envia e mostra o resultado', async ({ page }) => {
   const calls = await fixture(page, { panelReady: true })
-  await page.getByRole('row', { name: /Ana Martins/ }).getByRole('button', { name: 'Notificar' }).click()
+  await (page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ })).getByRole('button', { name: 'Notificar' }).click()
   const dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
   await expect(dialog).toContainText('Faltam 1h20 no Monday em 08/12')
   const preview = calls.find((call) => call.path.endsWith('/panel-preview'))
   expect(preview?.body).toMatchObject({ type: 'clt', personId: 'ana', criterion: 'divergencia' })
   expect(preview?.body.requestId).toMatch(/^[0-9a-f-]{36}$/)
   await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
-  await expect(page.locator('.limits-alert[role="status"]')).toContainText('1 aviso enviado')
+  await expect(page.locator('.limits-alert[role="status"]')).toContainText('Pedido registrado para 1 pessoa')
   const send = calls.find((call) => call.path.endsWith('/panel-send'))
   expect(send?.body.requestId).toBe(preview?.body.requestId)
 })

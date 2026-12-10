@@ -5,22 +5,22 @@
 .my-hours-update { display: grid; justify-items: end; gap: 8px; white-space: nowrap; }
 .my-hours-update span,.my-hours-update small { color: #e6e6e6; font-size: .82rem; }
 .my-hours-today,.my-hours-period,.my-hours-empty { background: white; border: 1px solid #e9e9e9; border-radius: 17px; padding: 24px; box-shadow: 0 12px 32px #2221; }
-.my-hours-section-title { display:flex; align-items:center; gap: 9px; color: #e56529; }
+.my-hours-section-title { display:flex; align-items:center; gap: 9px; color: var(--action); }
 .my-hours-section-title h2 { color:#333; margin:0; font-size:1.3rem; }
 .my-hours-section-title span { margin-left:auto; color:#777; }
 .my-hours-today-grid,.my-hours-totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
 .my-hours-today-grid>div,.my-hours-totals>div,.my-hours-progress>div { display:grid; gap:4px; padding:18px; border-radius:12px; background:#f5f5f5; }
 .my-hours-today-grid span,.my-hours-totals span,.my-hours-progress span { color:#666; font-size:.84rem; }
 .my-hours-today-grid strong,.my-hours-totals strong,.my-hours-progress strong { font-size:1.55rem; font-variant-numeric:tabular-nums; }
-.my-hours-direct { border-left:4px solid #e56529; padding:12px 16px; background:#fff3eb; font-weight:700; border-radius:0 9px 9px 0; }
+.my-hours-direct { border-left:4px solid var(--brand); padding:12px 16px; background:#fff3eb; font-weight:700; border-radius:0 9px 9px 0; }
 .my-hours-tasks { border-top:1px solid #eee; margin-top:22px; padding-top:15px; }
 .my-hours-tasks h3 { font-size:1rem; margin:0 0 6px; }
 .my-hours-tasks p { margin:0; color:#666; }
 .my-hours-progress { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
-.my-hours-progress progress { width:100%; height:12px; accent-color:#e56529; }
+.my-hours-progress progress { width:100%; height:12px; accent-color:var(--brand); }
 .my-hours-period-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:18px 0; }
 .my-hours-period-tabs button { border:1px solid #ddd; border-radius:8px; background:#f7f7f7; padding:8px 15px; font:inherit; cursor:pointer; }
-.my-hours-period-tabs button[aria-pressed=true] { color:white; background:#e56529; border-color:#e56529; }
+.my-hours-period-tabs button[aria-pressed=true] { color:white; background:var(--action); border-color:var(--action); }
 .my-hours-totals { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .my-hours-totals strong { font-size:1.2rem; }
 .my-hours-actions { background:#fff4ed; border:1px solid #f8d0ba; border-radius:12px; padding:16px 20px; margin:20px 0; }
@@ -33,6 +33,12 @@
 .my-hours-day-button:hover,.my-hours-days .is-open .my-hours-day-button { background:#fff6f0; }
 .my-hours-day-detail { padding:4px 16px 16px; color:#666; }
 .my-hours-alert { background:#fff4ed; border:1px solid #f2c3a7; border-radius:10px; padding:12px 16px; margin:0; }
-.my-hours :is(button,input,select):focus-visible { outline:3px solid #e56529; outline-offset:3px; }
+.my-hours-skeleton { display: grid; gap: 20px; }
+.my-hours-skeleton .my-hours-today { min-height: 230px; }
+.my-hours-skeleton .my-hours-period { min-height: 190px; }
+.skeleton-line { display: block; width: 70%; height: 16px; border-radius: 8px; background: #dadce0; }
+.my-hours-skeleton strong.skeleton-line { width: 50%; height: 30px; }
+.my-hours .limits-primary,.my-hours-period-tabs button[aria-pressed=true] { background: var(--action); border-color: var(--action); color: #fff; }
+.my-hours :is(button,input,select):focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 @media(max-width:900px) { .my-hours-totals { grid-template-columns:repeat(2,minmax(0,1fr)); } .my-hours-day-button { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .my-hours-hero { display:grid; padding:24px; } .my-hours-update { justify-items:start; } .my-hours-today-grid,.my-hours-progress { grid-template-columns:1fr; } .my-hours-today,.my-hours-period { padding:18px; } }

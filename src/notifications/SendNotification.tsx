@@ -51,14 +51,14 @@ export function SendNotification({
           event.preventDefault()
           if (!confirmed || !preview.data?.recipientCount || (recipientScope === 'person' && !userId)) return
           void action.run(async () => {
-            const result = await api.send({
+            await api.send({
               userId: recipientScope === 'person' ? userId : null,
               period,
               message: message.trim(),
               requestId: requestId.current,
             })
             setNotice(
-              `Solicitação registrada para ${result.recipientCount} destinatário(s). Acompanhe o processamento abaixo; enfileirar não comprova entrega.`,
+              `Pedido registrado. A prévia tinha ${preview.data!.recipientCount} ${preview.data!.recipientCount === 1 ? 'pessoa' : 'pessoas'}. Confira o resultado no histórico; o pedido ainda não confirma a entrega.`,
             )
             setConfirmed(false)
             requestId.current = crypto.randomUUID()
@@ -136,6 +136,7 @@ export function SendNotification({
         {notice && <p role="status">{notice}</p>}
         <button
           className="primary-button"
+          title={!confirmed ? 'Confirme a mensagem e os destinatários.' : !preview.data?.recipientCount ? 'Nenhum destinatário disponível na prévia.' : !message.trim() ? 'Escreva a mensagem.' : undefined}
           disabled={
             action.pending ||
             !confirmed ||
@@ -147,6 +148,7 @@ export function SendNotification({
         >
           Enviar notificação
         </button>
+        {!confirmed && <p className="muted">Confirme a mensagem e os destinatários para enviar.</p>}
       </form>
       <section className="admin-panel">
         <div className="panel-toolbar">
@@ -169,9 +171,11 @@ export function SendNotification({
                   </strong>
                   <p>{row.message}</p>
                   <small>
-                    {timestamp(row.createdAt)} · {row.recipientCount} destinatário(s)
+                    Pedido em {timestamp(row.createdAt)} · {row.recipientCount} destinatário(s)
+                    {row.completedAt ? ` · Processado em ${timestamp(row.completedAt)}` : ''}
                     {row.errorCode ? ` · ${row.errorCode}` : ''}
                   </small>
+                  <small>{row.userId ? `Conta: ${people.data?.find((person) => person.userId === row.userId)?.displayName ?? row.userId}` : 'Envio para várias pessoas'} · {periodLabels[row.period]} · Dia individual não informado pela API.</small>
                 </div>
               </article>
             ))}

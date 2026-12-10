@@ -21,15 +21,17 @@ function ProfilePicker({ api, source, selected, onSelect }: {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const profiles = useQuery(() => api.identities(source, search, page), [api, source, search, page])
+  const linked = useQuery(() => profiles.data && !profiles.data.items?.length ? api.identities(source, search, 1, true) : Promise.resolve(null), [api, source, search, profiles.data?.total])
   const label = source === 'monday' ? 'Monday' : 'VR'
   return <section className="admin-panel identity-picker" aria-label={`Perfis ${label}`}>
     <h3>Perfil {label}</h3>
     <SearchBox label={`Buscar perfil ${label}`} onSearch={(value) => { setSearch(value); setPage(1) }} />
     <QueryError error={profiles.error} retry={profiles.reload} />
+    {profiles.error && <p role="status">Não foi possível ler os perfis de {label}. Tente novamente ou confira a integração.</p>}
     {selected && !profiles.data?.items?.some((item) => item.id === selected.id) &&
       <p className="identity-option selected">Selecionado: {selected.displayName} · {selected.email}</p>}
     {profiles.pending ? <Loading /> : !profiles.error && !profiles.data?.items?.length ?
-      <Empty title="Nenhum perfil disponível"><p>Tente buscar pelo e-mail ou nome.</p></Empty> :
+      <Empty title="Nenhum perfil disponível"><p>{linked.data?.items?.length ? `Os perfis encontrados no ${label} já estão vinculados. Revise o cadastro existente ou escolha outro perfil.` : linked.pending ? 'Conferindo se há perfis já vinculados…' : search ? `Não encontramos um perfil ativo com ${search} no ${label}. Confira o nome ou e-mail e atualize a integração.` : `A integração ${label} não trouxe perfis ativos. Atualize a integração e tente novamente.`}</p></Empty> :
       <div className="identity-options">{profiles.data?.items?.map((item) =>
         <label className={`identity-option ${selected?.id === item.id ? 'selected' : ''}`} key={item.id}>
           <input type="radio" name={`profile-${source}`} checked={selected?.id === item.id}
@@ -189,7 +191,7 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
         <QueryError error={invitations.error} retry={invitations.reload} />
         {list.pending ? <Loading /> : !list.error && !list.data?.items?.length ?
           <Empty title="Nenhum colaborador encontrado"><p>Tente outro nome ou e-mail.</p></Empty> :
-          !list.error && <div className="table-scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Tipo</th><th>Situação</th><th>Ações</th></tr></thead>
+          !list.error && <><p className="table-scroll-hint">Deslize para ver mais colunas.</p><div className="table-scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Tipo</th><th>Situação</th><th>Ações</th></tr></thead>
             <tbody>{list.data?.items?.map((person) => {
               const state = status(person)
               const invitation = invitations.data?.find((item) => item.id === person.invitationId)
@@ -202,7 +204,7 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
                     <button className="text-button" onClick={() => { action.clear(); setSelected({ kind: 'remove', person }) }}>Remover</button></>}
                   {canResend && <button className="text-button" onClick={() => { action.clear(); setSelected({ kind: 'resend', person }) }}>Reenviar convite</button>}
                 </div></td></tr>
-            })}</tbody></table></div>}
+            })}</tbody></table></div></>}
         {list.data && <Pagination page={page} total={list.data.total ?? 0} size={20} onPage={setPage} />}
       </div>
     </>}

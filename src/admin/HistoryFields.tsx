@@ -22,6 +22,7 @@ export function HistoryFields({
   changed(): void
   children: ReactNode
 }) {
+  const br = (value: string) => value ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : '—'
   return (
     <div className="form-grid history-fields">
       <div>
@@ -67,6 +68,7 @@ export function HistoryFields({
         </select>
       </div>
       {children}
+      <p className="history-date-summary">Consulta: {br(from)} a {br(to)}</p>
     </div>
   )
 }

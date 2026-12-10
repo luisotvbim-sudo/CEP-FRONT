@@ -73,8 +73,8 @@ export function Inbox({
                       Recebido em {timestamp(row.deliveredAt)}.
                     </p>
                   )}
-                  <p>{row.message}</p>
-                  {onSelect && row.affectedDates?.[0] && <button className="secondary-button" disabled={action.pending} onClick={() => void action.run(async () => { if (!row.readAt) await api.read(row.id); onRead?.(); onSelect(row.affectedDates![0]) })}>Abrir dia {row.affectedDates[0].slice(8, 10)}/{row.affectedDates[0].slice(5, 7)}</button>}
+                  <p>{row.message} {onSelect && row.affectedDates?.[0] && <span>Confira o lançamento deste dia.</span>}</p>
+                  {onSelect && row.affectedDates?.[0] && <button className="secondary-button" disabled={action.pending} onClick={() => void action.run(async () => { if (!row.readAt) await api.read(row.id); onRead?.(); onSelect(row.affectedDates![0]); requestAnimationFrame(() => document.getElementById(`dia-${row.affectedDates![0]}`)?.scrollIntoView({ block: 'center' })) })}>Ver dia {row.affectedDates[0].slice(8, 10)}/{row.affectedDates[0].slice(5, 7)}</button>}
                   <details>
                     <summary>Ver análise anexada</summary>
                     <AnalysisDetails value={row.analysis} />
