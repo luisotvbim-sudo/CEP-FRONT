@@ -1,12 +1,7 @@
-# Painel de limites e Relatórios — T8
+# Painel de limites e Relatórios — T8/T9
 
-`AdminShell` abre `PanelPage` em Painel e `ReportsPage` em Relatórios. A prévia `?preview=panel` funciona somente no Vite de desenvolvimento, com pessoas e dias fictícios, sem login nem chamadas à API. Relatórios usa as leituras do painel e gera, no navegador, as abas CLT, PJ e Detalhe diário. A rota real ainda não foi publicada nesta base: HTTP 404 mostra um estado de preparação sem métricas. Outras falhas continuam como erro. Quando a rota responder, a interface usa a resposta recebida, sem substituir por fixtures.
+`AdminShell` abre `PanelPage` em Painel e `ReportsPage` em Relatórios. `GET /api/v1/organization/time-control/limits-panel` recebe tipo, início e fim; `GET .../limits-panel/{personId}/days` devolve dias, tarefas e batidas. O adaptador em `src/admin/panel/panel-api.ts` converte os nomes do OpenAPI para o modelo visual. Totais, percentuais, limite e destinatários vêm da API; o React apenas apresenta e ordena. A exportação Excel usa as leituras das duas abas e dos detalhes.
 
-## Contratos pendentes
+O botão individual e o coletivo chamam `POST .../notification-dispatches/panel-preview`. A prévia mostra nome e texto de cada destinatário. O envio usa `POST .../panel-send` com `requestId` UUID; a tela mostra `recipientCount` da resposta. A API reavalia os destinatários no envio. Texto adicional tem máximo de 200 caracteres. Após falha incerta, a tela orienta a conferir o histórico antes de tentar de novo. A atualização administrativa usa `POST /api/v1/organization/time-control/synchronizations`.
 
-- A ordem T4 descreve `GET /api/v1/organization/time-control/limits-panel` com `type`, `from` e `to`, e `GET /api/v1/organization/time-control/limits-panel/{personId}/days` com `from` e `to`. `panel-api.ts` concentra essas leituras. Campos locais estão marcados `TODO contrato T4/T6` até a publicação do schema final.
-- A ordem T6 descreve prévia e envio individual/coletivo, mas não fixa caminhos ou corpos. `PanelServices` recebe essas operações por injeção; `createPanelApi` não oferece envio real. Os botões permanecem desativados na tela autenticada até a integração. A API deve recalcular destinatários e fornecer idempotência por `requestId`.
-- A ordem T5 ainda não fornece, nesta base, uma rota de atualização administrativa. O botão real permanece desativado; a prévia simula a operação sem rede.
-- Os snapshots `docs/openapi-backend-current.json`, `docs/openapi.json` e `src/auth/api-schema.d.ts` permanecem anteriores a T4. Não foram substituídos por um contrato incompleto.
-
-Quando T4/T5/T6 publicarem OpenAPI, confirmar SHA e API executada, atualizar primeiro o snapshot real, depois o consumido, rodar `pnpm types:api` e substituir os tipos locais. Comparar nomes, unidades e formato de resposta antes de habilitar envio ou sincronização. Testes com fixtures não representam homologação das integrações ou envio real.
+`?preview=panel` funciona somente no Vite de desenvolvimento, com dados fictícios. HTTP 404 na rota real mantém a mensagem de preparação. Os testes com fixtures não validam entrega de avisos, fontes externas ou SHA em produção.

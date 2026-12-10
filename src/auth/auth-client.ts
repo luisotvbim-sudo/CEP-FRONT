@@ -232,8 +232,9 @@ export class HttpAuthClient implements AuthClient {
     if (
       !path.startsWith('/organization/') &&
       !/^\/time-control\/(settings|notification-schedules(?:\/[0-9a-f-]{36})?)(\?|$)/i.test(path) &&
-      !/^\/me\/notifications(?:\/received|\/[0-9a-f-]{36}\/read)?(\?|$)/i.test(path) &&
+      !/^\/me\/notifications(?:\/received|\/read-all|\/[0-9a-f-]{36}\/read)?(\?|$)/i.test(path) &&
       !(method === 'GET' && /^\/me\/time-control\/overview(\?|$)/.test(path)) &&
+      !(method === 'POST' && path === '/me/time-control/refresh') &&
       path !== '/me'
     )
       throw new Error('Unsupported API route')

@@ -1,5 +1,4 @@
 import './notifications.css'
-export { Analyses } from './Analyses'
 export { Inbox } from './Inbox'
 export { NotificationBell } from './NotificationBell'
 export { NotificationSettings } from './NotificationSettings'

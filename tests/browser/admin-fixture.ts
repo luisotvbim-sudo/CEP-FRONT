@@ -92,6 +92,8 @@ export async function fixture(
     empty?: boolean
     overviewStatus?: OverviewStatus
     panelReady?: boolean
+    employmentType?: 'clt' | 'pj'
+    overviewData?: (period: OverviewPeriod) => ReturnType<typeof personalOverview>
   } = {},
 ) {
   const calls: { path: string; method: string; body: any }[] = []
@@ -117,13 +119,14 @@ export async function fixture(
     if (path === '/api/v1/auth/web/logout') return route.fulfill({ status: 204 })
     expect(request.headers().authorization).toBe('Bearer test-access')
     if (path === '/api/v1/me') return route.fulfill({ json: currentUser })
-    if (path === '/api/v1/me/time-control/overview')
-      return route.fulfill({
-        json: personalOverview(
-          options.overviewStatus ?? (options.empty ? 'notAssociated' : 'regular'),
-          (url.searchParams.get('period') || 'daily') as OverviewPeriod,
-        ),
-      })
+    if (path === '/api/v1/me/time-control/overview') {
+      const selected = (url.searchParams.get('period') || 'daily') as OverviewPeriod
+      const value = options.overviewData?.(selected) ?? personalOverview(options.overviewStatus ?? (options.empty ? 'notAssociated' : 'regular'), selected)
+      if (selected === 'daily' && value.analysis?.days?.[0]) value.analysis.days[0].day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+      return route.fulfill({ json: value })
+    }
+    if (path === '/api/v1/me/time-control/refresh' && method === 'POST')
+      return route.fulfill({ json: { id: ids.batch, status: 'succeeded', startedAt: new Date().toISOString(), sources: [] } })
     if (path === '/api/v1/organization/invitations' && method === 'POST')
       return route.fulfill({
         status: 201,
@@ -159,7 +162,7 @@ export async function fixture(
     if (path.endsWith('/people'))
       return route.fulfill({
         json: {
-          items: options.empty ? [] : [{ ...person, userId: options.role === 'user' ? ids.user : null }],
+          items: options.empty ? [] : [{ ...person, employmentType: options.employmentType ?? 'clt', vrMais: options.employmentType === 'pj' ? null : vr, userId: options.role === 'user' ? ids.user : null }],
           total: options.empty ? 0 : 1,
           page: Number(url.searchParams.get('page') || 1),
           pageSize: Number(url.searchParams.get('pageSize') || 20),
@@ -250,13 +253,40 @@ export async function fixture(
       })
     if (path === '/api/v1/time-control/notification-schedules' && method === 'GET')
       return route.fulfill({ json: [] })
+    if (path.endsWith('/notification-dispatches/panel-preview') && method === 'POST')
+      return route.fulfill({ json: { from: body.from, to: body.to, recipientCount: 1, recipients: [{ personId: body.personId || ids.person, userId: ids.user, name: 'Ana Martins', message: 'Faltam 1h20 no Monday em 08/12', dates: ['2026-12-08'] }] } })
+    if (path.endsWith('/notification-dispatches/panel-send') && method === 'POST')
+      return route.fulfill({ json: { dispatchId: ids.batch, recipientCount: 1 } })
+    if (/\/limits-panel\/[^/]+\/days$/.test(path) && method === 'GET') {
+      const panelDays = await createPanelFixture().days(path.split('/').at(-2)!, { from: url.searchParams.get('from') || '', to: url.searchParams.get('to') || '' })
+      return route.fulfill({ json: { type: 'clt', days: panelDays.map((item) => ({ day: item.day,
+        status: item.status === 'outside' ? 'fora_do_limite' : item.status === 'dayOff' ? 'folga' : item.status === 'missingPunch' ? 'sem_ponto' : item.status === 'dead' ? 'dia_morto' : 'contado',
+        mondaySeconds: item.mondaySeconds, vrSeconds: item.baseSeconds, deltaSeconds: item.differenceSeconds,
+        mondayTasks: item.tasks.map((task) => ({ title: task.title, durationSeconds: task.durationSeconds,
+          startedAt: task.start, endedAt: task.end, running: task.running })),
+        vr: { punches: item.punches.map((punch) => punch.at.slice(11, 19)) } })) } })
+    }
     if (path === '/api/v1/organization/time-control/limits-panel' && method === 'GET') {
       if (!options.panelReady)
         return route.fulfill({ status: 404, json: { code: 'route_not_found' } })
-      return route.fulfill({ json: await createPanelFixture().load(
+      const panel = await createPanelFixture().load(
         url.searchParams.get('type') === 'pj' ? 'pj' : 'clt',
         { from: url.searchParams.get('from') || '', to: url.searchParams.get('to') || '' },
-      ) })
+      )
+      return route.fulfill({ json: { from: panel.from, to: panel.to,
+        type: url.searchParams.get('type'), limiteIndice: panel.indexPercent,
+        quantidadeColaboradores: panel.peopleCount, acimaSaldo: panel.aboveBalanceCount,
+        acimaDivergencia: panel.aboveDivergenceCount, atualizadoEm: panel.updatedAt,
+        people: panel.people.map((item) => ({ id: item.id, name: item.name,
+          mondaySeconds: item.mondaySeconds,
+          vrSeconds: item.type === 'clt' ? item.baseSeconds : null,
+          metaSeconds: item.type === 'pj' ? item.baseSeconds : null,
+          deltaSeconds: item.differenceSeconds, saldoPercentual: item.balancePercent,
+          divergenciaPercentual: item.divergencePercent, acimaSaldo: item.aboveBalance,
+          acimaDivergencia: item.aboveDivergence, diasForaDoLimite: item.outsideDays,
+          semanasForaDoLimite: item.outsideWeeks, diasMortos: item.deadDays,
+          diasContados: item.countedDays, folgas: item.daysOff, semPonto: item.missingPunchDays,
+          parciais: item.partialDays })) } })
     }
     throw new Error(`Unexpected API call: ${method} ${path}`)
   })

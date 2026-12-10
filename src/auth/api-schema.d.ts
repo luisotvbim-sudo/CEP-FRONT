@@ -398,6 +398,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organization/time-control/limits-panel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    type?: string;
+                    from?: string;
+                    to?: string;
+                    sort?: string;
+                    dir?: string;
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LimitsPanelResponse"];
+                        "application/json": components["schemas"]["LimitsPanelResponse"];
+                        "text/json": components["schemas"]["LimitsPanelResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/time-control/limits-panel/{personId}/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    personId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LimitsPanelDaysResponse"];
+                        "application/json": components["schemas"]["LimitsPanelDaysResponse"];
+                        "text/json": components["schemas"]["LimitsPanelDaysResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -571,6 +691,240 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                    status?: components["schemas"]["UserStatus"];
+                    role?: components["schemas"]["UserRole"];
+                    product?: components["schemas"]["Product"];
+                    page?: number;
+                    pageSize?: number;
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserResponsePagedResponse"];
+                        "application/json": components["schemas"]["UserResponsePagedResponse"];
+                        "text/json": components["schemas"]["UserResponsePagedResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InvitationResponse"][];
+                        "application/json": components["schemas"]["InvitationResponse"][];
+                        "text/json": components["schemas"]["InvitationResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["InviteUserRequest"];
+                    "text/json": components["schemas"]["InviteUserRequest"];
+                    "application/*+json": components["schemas"]["InviteUserRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InvitationResponse"];
+                        "application/json": components["schemas"]["InvitationResponse"];
+                        "text/json": components["schemas"]["InvitationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/invitations/{invitationId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    invitationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/invitations/{invitationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    invitationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateUserRequest"];
+                    "text/json": components["schemas"]["UpdateUserRequest"];
+                    "application/*+json": components["schemas"]["UpdateUserRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserResponse"];
+                        "application/json": components["schemas"]["UserResponse"];
+                        "text/json": components["schemas"]["UserResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/admin/organizations": {
@@ -839,240 +1193,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organization/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    search?: string;
-                    status?: components["schemas"]["UserStatus"];
-                    role?: components["schemas"]["UserRole"];
-                    product?: components["schemas"]["Product"];
-                    page?: number;
-                    pageSize?: number;
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["UserResponsePagedResponse"];
-                        "application/json": components["schemas"]["UserResponsePagedResponse"];
-                        "text/json": components["schemas"]["UserResponsePagedResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/invitations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["InvitationResponse"][];
-                        "application/json": components["schemas"]["InvitationResponse"][];
-                        "text/json": components["schemas"]["InvitationResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["InviteUserRequest"];
-                    "text/json": components["schemas"]["InviteUserRequest"];
-                    "application/*+json": components["schemas"]["InviteUserRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["InvitationResponse"];
-                        "application/json": components["schemas"]["InvitationResponse"];
-                        "text/json": components["schemas"]["InvitationResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/invitations/{invitationId}/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    invitationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/invitations/{invitationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    invitationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/users/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    userId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["UpdateUserRequest"];
-                    "text/json": components["schemas"]["UpdateUserRequest"];
-                    "application/*+json": components["schemas"]["UpdateUserRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["UserResponse"];
-                        "application/json": components["schemas"]["UserResponse"];
-                        "text/json": components["schemas"]["UserResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
     "/api/v1/auth/password/forgot": {
         parameters: {
             query?: never;
@@ -1245,6 +1365,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/time-control/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WorkforceSyncResponse"];
+                        "application/json": components["schemas"]["WorkforceSyncResponse"];
+                        "text/json": components["schemas"]["WorkforceSyncResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plugin/grants": {
         parameters: {
             query?: never;
@@ -1291,115 +1459,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me/time-control/power-action-unlock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["PowerActionUnlockRequest"];
-                    "text/json": components["schemas"]["PowerActionUnlockRequest"];
-                    "application/*+json": components["schemas"]["PowerActionUnlockRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["PowerActionUnlockResponse"];
-                        "application/json": components["schemas"]["PowerActionUnlockResponse"];
-                        "text/json": components["schemas"]["PowerActionUnlockResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Too Many Requests */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Service Unavailable */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/me/time-control/power-action-check": {
         parameters: {
             query?: never;
@@ -1409,6 +1468,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @deprecated */
         post: {
             parameters: {
                 query?: never;
@@ -1457,39 +1517,6 @@ export interface paths {
                         "text/json": components["schemas"]["ProblemDetails"];
                     };
                 };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Too Many Requests */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
             };
         };
         delete?: never;
@@ -1505,6 +1532,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @deprecated */
         get: {
             parameters: {
                 query?: {
@@ -1540,39 +1568,6 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Too Many Requests */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1678,7 +1673,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organization/time-control/teams/{teamId}/assignments": {
+    "/api/v1/time-control/holidays": {
         parameters: {
             query?: never;
             header?: never;
@@ -1687,15 +1682,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: {
-                    includeHistory?: boolean;
-                    asOf?: string;
-                    organizationId?: string;
-                };
+                query?: never;
                 header?: never;
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody?: never;
@@ -1706,9 +1695,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["TeamAssignmentResponse"][];
-                        "application/json": components["schemas"]["TeamAssignmentResponse"][];
-                        "text/json": components["schemas"]["TeamAssignmentResponse"][];
+                        "text/plain": components["schemas"]["TimeHolidayResponse"][];
+                        "application/json": components["schemas"]["TimeHolidayResponse"][];
+                        "text/json": components["schemas"]["TimeHolidayResponse"][];
                     };
                 };
             };
@@ -1716,20 +1705,16 @@ export interface paths {
         put?: never;
         post: {
             parameters: {
-                query?: {
-                    organizationId?: string;
-                };
+                query?: never;
                 header?: never;
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["CreateTeamAssignmentRequest"];
-                    "text/json": components["schemas"]["CreateTeamAssignmentRequest"];
-                    "application/*+json": components["schemas"]["CreateTeamAssignmentRequest"];
+                    "application/json": components["schemas"]["TimeHolidayRequest"];
+                    "text/json": components["schemas"]["TimeHolidayRequest"];
+                    "application/*+json": components["schemas"]["TimeHolidayRequest"];
                 };
             };
             responses: {
@@ -1739,9 +1724,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["TeamAssignmentResponse"];
-                        "application/json": components["schemas"]["TeamAssignmentResponse"];
-                        "text/json": components["schemas"]["TeamAssignmentResponse"];
+                        "text/plain": components["schemas"]["TimeHolidayResponse"];
+                        "application/json": components["schemas"]["TimeHolidayResponse"];
+                        "text/json": components["schemas"]["TimeHolidayResponse"];
                     };
                 };
             };
@@ -1752,7 +1737,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organization/time-control/teams/{teamId}/assignments/{assignmentId}/end": {
+    "/api/v1/time-control/holidays/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1762,60 +1747,15 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: {
+        delete: {
             parameters: {
                 query?: {
-                    organizationId?: string;
+                    version?: string;
                 };
                 header?: never;
                 path: {
-                    teamId: string;
-                    assignmentId: string;
+                    id: string;
                 };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["EndTeamAssignmentRequest"];
-                    "text/json": components["schemas"]["EndTeamAssignmentRequest"];
-                    "application/*+json": components["schemas"]["EndTeamAssignmentRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["TeamAssignmentResponse"];
-                        "application/json": components["schemas"]["TeamAssignmentResponse"];
-                        "text/json": components["schemas"]["TeamAssignmentResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/v1/organization/time-control/teams": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    includeInactive?: boolean;
-                    asOf?: string;
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
                 cookie?: never;
             };
             requestBody?: never;
@@ -1825,14 +1765,52 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TimeHolidayRequest"];
+                    "text/json": components["schemas"]["TimeHolidayRequest"];
+                    "application/*+json": components["schemas"]["TimeHolidayRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
                     content: {
-                        "text/plain": components["schemas"]["WorkforceTeamResponse"][];
-                        "application/json": components["schemas"]["WorkforceTeamResponse"][];
-                        "text/json": components["schemas"]["WorkforceTeamResponse"][];
+                        "text/plain": components["schemas"]["TimeHolidayResponse"];
+                        "application/json": components["schemas"]["TimeHolidayResponse"];
+                        "text/json": components["schemas"]["TimeHolidayResponse"];
                     };
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/v1/organization/time-control/notification-dispatches/panel-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         post: {
             parameters: {
@@ -1845,9 +1823,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["CreateWorkforceTeamRequest"];
-                    "text/json": components["schemas"]["CreateWorkforceTeamRequest"];
-                    "application/*+json": components["schemas"]["CreateWorkforceTeamRequest"];
+                    "application/json": components["schemas"]["PanelNotificationRequest"];
+                    "text/json": components["schemas"]["PanelNotificationRequest"];
+                    "application/*+json": components["schemas"]["PanelNotificationRequest"];
                 };
             };
             responses: {
@@ -1857,9 +1835,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["WorkforceTeamResponse"];
-                        "application/json": components["schemas"]["WorkforceTeamResponse"];
-                        "text/json": components["schemas"]["WorkforceTeamResponse"];
+                        "text/plain": components["schemas"]["PanelNoticePreviewResponse"];
+                        "application/json": components["schemas"]["PanelNoticePreviewResponse"];
+                        "text/json": components["schemas"]["PanelNoticePreviewResponse"];
                     };
                 };
             };
@@ -1870,61 +1848,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organization/time-control/teams/{teamId}": {
+    "/api/v1/organization/time-control/notification-dispatches/panel-send": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    asOf?: string;
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    teamId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["WorkforceTeamResponse"];
-                        "application/json": components["schemas"]["WorkforceTeamResponse"];
-                        "text/json": components["schemas"]["WorkforceTeamResponse"];
-                    };
-                };
-            };
-        };
+        get?: never;
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: {
+        post: {
             parameters: {
                 query?: {
                     organizationId?: string;
                 };
                 header?: never;
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["UpdateWorkforceTeamRequest"];
-                    "text/json": components["schemas"]["UpdateWorkforceTeamRequest"];
-                    "application/*+json": components["schemas"]["UpdateWorkforceTeamRequest"];
+                    "application/json": components["schemas"]["PanelNotificationRequest"];
+                    "text/json": components["schemas"]["PanelNotificationRequest"];
+                    "application/*+json": components["schemas"]["PanelNotificationRequest"];
                 };
             };
             responses: {
@@ -1934,13 +1880,17 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["WorkforceTeamResponse"];
-                        "application/json": components["schemas"]["WorkforceTeamResponse"];
-                        "text/json": components["schemas"]["WorkforceTeamResponse"];
+                        "text/plain": components["schemas"]["PanelNoticeSendResponse"];
+                        "application/json": components["schemas"]["PanelNoticeSendResponse"];
+                        "text/json": components["schemas"]["PanelNoticeSendResponse"];
                     };
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/organization/time-control/notification-dispatches/preview": {
@@ -2151,6 +2101,39 @@ export interface paths {
                 path: {
                     id: string;
                 };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
                 cookie?: never;
             };
             requestBody?: never;
@@ -2488,6 +2471,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organization/time-control/sources-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WorkforceSourceStatusResponse"][];
+                        "application/json": components["schemas"]["WorkforceSourceStatusResponse"][];
+                        "text/json": components["schemas"]["WorkforceSourceStatusResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organization/time-control/synchronizations/{batchId}": {
         parameters: {
             query?: never;
@@ -2586,6 +2608,7 @@ export interface paths {
                     search?: string;
                     page?: number;
                     pageSize?: number;
+                    includeRemoved?: boolean;
                     organizationId?: string;
                 };
                 header?: never;
@@ -2660,75 +2683,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organization/time-control/hours-summary": {
+    "/api/v1/organization/time-control/people/{personId}/employment-type": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    from?: string;
-                    to?: string;
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["HoursSummaryResponse"];
-                        "application/json": components["schemas"]["HoursSummaryResponse"];
-                        "text/json": components["schemas"]["HoursSummaryResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
+        get?: never;
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    personId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangeWorkforceEmploymentTypeRequest"];
+                    "text/json": components["schemas"]["ChangeWorkforceEmploymentTypeRequest"];
+                    "application/*+json": components["schemas"]["ChangeWorkforceEmploymentTypeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WorkforcePersonResponse"];
+                        "application/json": components["schemas"]["WorkforcePersonResponse"];
+                        "text/json": components["schemas"]["WorkforcePersonResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
-    "/api/v1/organization/time-control/teams/{teamId}/hours-summary": {
+    "/api/v1/organization/time-control/people/{personId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
             parameters: {
                 query?: {
-                    from?: string;
-                    to?: string;
                     organizationId?: string;
                 };
                 header?: never;
                 path: {
-                    teamId: string;
+                    personId: string;
                 };
                 cookie?: never;
             };
@@ -2739,39 +2758,10 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["HoursTeamSummaryResponse"];
-                        "application/json": components["schemas"]["HoursTeamSummaryResponse"];
-                        "text/json": components["schemas"]["HoursTeamSummaryResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
+                    content?: never;
                 };
             };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2789,7 +2779,7 @@ export interface components {
             client?: components["schemas"]["ClientInfo"];
         };
         /** @enum {string} */
-        AnalysisPeriod: "daily" | "weekly" | "sprint" | "previousDay";
+        AnalysisPeriod: "daily" | "weekly" | "sprint" | "previousDay" | "custom";
         AuditEventResponse: {
             /** Format: uuid */
             id?: string;
@@ -2813,6 +2803,11 @@ export interface components {
             currentPassword?: string | null;
             newPassword?: string | null;
         };
+        ChangeWorkforceEmploymentTypeRequest: {
+            employmentType?: components["schemas"]["EmploymentType"];
+            /** Format: uuid */
+            vrMaisIdentityId?: string | null;
+        };
         ClientInfo: {
             type?: string | null;
             version?: string | null;
@@ -2829,22 +2824,8 @@ export interface components {
             pluginVersion?: string | null;
             installationId?: string | null;
         };
-        CreateTeamAssignmentRequest: {
-            /** Format: uuid */
-            userId?: string;
-            role?: components["schemas"]["TeamAssignmentRole"];
-            /** Format: date */
-            effectiveFrom?: string;
-            /** Format: date */
-            effectiveTo?: string | null;
-        };
-        CreateWorkforceTeamRequest: {
-            name?: string | null;
-        };
-        EndTeamAssignmentRequest: {
-            /** Format: date */
-            effectiveTo?: string;
-        };
+        /** @enum {string} */
+        EmploymentType: "clt" | "pj";
         ExternalWorkforceIdentityResponse: {
             /** Format: uuid */
             id?: string;
@@ -2897,11 +2878,109 @@ export interface components {
             /** Format: uuid */
             mondayIdentityId?: string;
             /** Format: uuid */
-            vrMaisIdentityId?: string;
+            vrMaisIdentityId?: string | null;
+            employmentType?: components["schemas"]["EmploymentType"];
         };
         InviteWorkforcePersonResponse: {
             person?: components["schemas"]["WorkforcePersonResponse"];
             invitation?: components["schemas"]["InvitationResponse"];
+        };
+        LimitsPanelDayResponse: {
+            /** Format: date */
+            day?: string;
+            status?: string | null;
+            partial?: boolean;
+            counted?: boolean;
+            /** Format: int64 */
+            mondaySeconds?: number | null;
+            /** Format: int64 */
+            vrSeconds?: number | null;
+            /** Format: int64 */
+            metaSeconds?: number | null;
+            /** Format: int64 */
+            deltaSeconds?: number | null;
+            issues?: string[] | null;
+            mondayTasks?: components["schemas"]["LimitsPanelMondayTask"][] | null;
+            vr?: components["schemas"]["LimitsPanelVrPunches"];
+        };
+        LimitsPanelDaysResponse: {
+            /** Format: uuid */
+            personId?: string;
+            name?: string | null;
+            type?: components["schemas"]["EmploymentType"];
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: date-time */
+            atualizadoEm?: string | null;
+            days?: components["schemas"]["LimitsPanelDayResponse"][] | null;
+        };
+        LimitsPanelMondayTask: {
+            title?: string | null;
+            /** Format: int32 */
+            durationSeconds?: number | null;
+            /** Format: date-time */
+            startedAt?: string | null;
+            /** Format: date-time */
+            endedAt?: string | null;
+            running?: boolean;
+        };
+        LimitsPanelPersonResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string | null;
+            /** Format: int64 */
+            mondaySeconds?: number | null;
+            /** Format: int64 */
+            vrSeconds?: number | null;
+            /** Format: int64 */
+            metaSeconds?: number | null;
+            /** Format: int64 */
+            deltaSeconds?: number | null;
+            /** Format: double */
+            saldoPercentual?: number | null;
+            /** Format: double */
+            divergenciaPercentual?: number | null;
+            acimaSaldo?: boolean;
+            acimaDivergencia?: boolean;
+            /** Format: int32 */
+            diasForaDoLimite?: number;
+            /** Format: int32 */
+            diasContados?: number;
+            /** Format: int32 */
+            folgas?: number;
+            /** Format: int32 */
+            semPonto?: number;
+            /** Format: int32 */
+            diasMortos?: number;
+            /** Format: int32 */
+            parciais?: number;
+            /** Format: int32 */
+            semanasForaDoLimite?: number;
+        };
+        LimitsPanelResponse: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            type?: components["schemas"]["EmploymentType"];
+            /** Format: double */
+            limiteIndice?: number;
+            /** Format: int32 */
+            quantidadeColaboradores?: number;
+            /** Format: int32 */
+            acimaSaldo?: number;
+            /** Format: int32 */
+            acimaDivergencia?: number;
+            /** Format: date-time */
+            atualizadoEm?: string | null;
+            people?: components["schemas"]["LimitsPanelPersonResponse"][] | null;
+        };
+        LimitsPanelVrPunches: {
+            punches?: string[] | null;
+            /** Format: int64 */
+            durationSeconds?: number | null;
         };
         LoginRequest: {
             email?: string | null;
@@ -2914,7 +2993,7 @@ export interface components {
         /** @enum {string} */
         NotificationDispatchStatus: "pending" | "completed" | "failed";
         /** @enum {string} */
-        NotificationScheduleKind: "previousDay" | "lunch" | "endOfDay";
+        NotificationScheduleKind: "previousDay" | "lunch" | "endOfDay" | "pjPreviousWeek" | "pjWeekProgress";
         OrganizationResponse: {
             /** Format: uuid */
             id?: string;
@@ -2935,6 +3014,45 @@ export interface components {
         };
         /** @enum {string} */
         OrganizationStatus: "active" | "suspended" | "archived";
+        PanelNoticePreviewItem: {
+            /** Format: uuid */
+            personId?: string;
+            /** Format: uuid */
+            userId?: string;
+            name?: string | null;
+            message?: string | null;
+            dates?: string[] | null;
+        };
+        PanelNoticePreviewResponse: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: date-time */
+            cutoff?: string;
+            /** Format: int32 */
+            recipientCount?: number;
+            recipients?: components["schemas"]["PanelNoticePreviewItem"][] | null;
+        };
+        PanelNoticeSendResponse: {
+            /** Format: uuid */
+            dispatchId?: string;
+            /** Format: int32 */
+            recipientCount?: number;
+        };
+        PanelNotificationRequest: {
+            /** Format: uuid */
+            requestId?: string;
+            type?: components["schemas"]["EmploymentType"];
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: uuid */
+            personId?: string | null;
+            criterion?: string | null;
+            extraText?: string | null;
+        };
         PersonalOverviewDay: {
             /** Format: date */
             day: string;
@@ -2982,25 +3100,14 @@ export interface components {
             /** @enum {string} */
             action: "shutdown" | "restart" | "hibernate";
             /** @enum {string} */
-            decision: "allowed" | "blocked" | "indeterminate";
+            decision: "allowed";
             /** @enum {string} */
-            code: "within_tolerance" | "above_tolerance" | "analysis_incomplete" | "workforce_person_not_associated" | "external_identity_inactive" | "administrative_override";
+            code: "administrative_override";
             message: string;
             analysis: components["schemas"]["TimeAnalysisResponse"] | null;
             override: boolean;
             /** Format: date-time */
             unlockedUntil: string | null;
-        };
-        PowerActionUnlockRequest: {
-            /** Format: password */
-            pin: string;
-        };
-        PowerActionUnlockResponse: {
-            override: boolean;
-            /** Format: date-time */
-            unlockedUntil: string;
-            /** Format: date-time */
-            serverTime: string;
         };
         ProblemDetails: {
             type?: string | null;
@@ -3047,25 +3154,6 @@ export interface components {
             /** Format: date-time */
             lastUsedAt?: string | null;
         };
-        TeamAssignmentResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            teamId?: string;
-            /** Format: uuid */
-            userId?: string;
-            userDisplayName?: string | null;
-            userEmail?: string | null;
-            role?: components["schemas"]["TeamAssignmentRole"];
-            /** Format: date */
-            effectiveFrom?: string;
-            /** Format: date */
-            effectiveTo?: string | null;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        /** @enum {string} */
-        TeamAssignmentRole: "member" | "manager";
         TimeAnalysisDay: {
             /** Format: date */
             day?: string;
@@ -3077,6 +3165,10 @@ export interface components {
             deltaSeconds?: number | null;
             partial?: boolean;
             issues?: string[] | null;
+            status?: string | null;
+            counted?: boolean;
+            /** Format: int64 */
+            baseSeconds?: number | null;
         };
         TimeAnalysisResponse: {
             /** Format: date */
@@ -3100,6 +3192,29 @@ export interface components {
             /** Format: uuid */
             settingsVersion?: string;
             sources?: components["schemas"]["TimeAnalysisSourceResponse"][] | null;
+            employmentType?: components["schemas"]["EmploymentType"];
+            /** Format: int64 */
+            baseSeconds?: number;
+            /** Format: double */
+            saldoPercentual?: number | null;
+            /** Format: double */
+            divergenciaPercentual?: number | null;
+            /** Format: double */
+            limiteIndice?: number;
+            acimaSaldo?: boolean;
+            acimaDivergencia?: boolean;
+            /** Format: int32 */
+            diasContados?: number;
+            /** Format: int32 */
+            folgas?: number;
+            /** Format: int32 */
+            semPonto?: number;
+            /** Format: int32 */
+            diasMortos?: number;
+            /** Format: int32 */
+            diasForaDoLimite?: number;
+            /** Format: int32 */
+            semanasForaDoLimite?: number;
         };
         TimeAnalysisSourceResponse: {
             source?: components["schemas"]["ExternalWorkforceSource"];
@@ -3143,6 +3258,26 @@ export interface components {
             /** Format: int64 */
             total?: number;
         };
+        TimeHolidayRequest: {
+            /** Format: date */
+            date?: string;
+            name?: string | null;
+            type?: string | null;
+            countsAsHoliday?: boolean;
+            /** Format: uuid */
+            version?: string | null;
+        };
+        TimeHolidayResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: date */
+            date?: string;
+            name?: string | null;
+            type?: string | null;
+            countsAsHoliday?: boolean;
+            /** Format: uuid */
+            version?: string;
+        };
         TimeNotificationResponse: {
             /** Format: uuid */
             id?: string;
@@ -3154,6 +3289,7 @@ export interface components {
             /** Format: date-time */
             deliveredAt?: string | null;
             analysis?: components["schemas"]["TimeAnalysisResponse"];
+            affectedDates?: string[] | null;
         };
         TimeNotificationResponsePagedResponse: {
             items?: components["schemas"]["TimeNotificationResponse"][] | null;
@@ -3216,6 +3352,16 @@ export interface components {
             updatedAt?: string;
             /** Format: uuid */
             updatedByUserId?: string | null;
+            /** Format: int32 */
+            pjDailyHours?: number;
+            /** Format: int32 */
+            pjDailyLimitMinutes?: number;
+            /** Format: int32 */
+            pjWeeklyHours?: number;
+            /** Format: int32 */
+            pjWeeklyLimitMinutes?: number;
+            /** Format: double */
+            limiteIndice?: number;
         };
         TokenResponse: {
             accessToken?: string | null;
@@ -3235,16 +3381,22 @@ export interface components {
             /** Format: int32 */
             toleranceMinutes?: number;
             automaticEnabled?: boolean;
+            /** Format: int32 */
+            pjDailyHours?: number | null;
+            /** Format: int32 */
+            pjDailyLimitMinutes?: number | null;
+            /** Format: int32 */
+            pjWeeklyHours?: number | null;
+            /** Format: int32 */
+            pjWeeklyLimitMinutes?: number | null;
+            /** Format: double */
+            limiteIndice?: number | null;
         };
         UpdateUserRequest: {
             displayName?: string | null;
             role?: components["schemas"]["UserRole"];
             status?: components["schemas"]["UserStatus"];
             products?: components["schemas"]["Product"][] | null;
-        };
-        UpdateWorkforceTeamRequest: {
-            name?: string | null;
-            isActive?: boolean;
         };
         UserResponse: {
             /** Format: uuid */
@@ -3256,6 +3408,8 @@ export interface components {
             role?: components["schemas"]["UserRole"];
             status?: components["schemas"]["UserStatus"];
             products?: components["schemas"]["Product"][] | null;
+            employmentType?: components["schemas"]["EmploymentType"];
+            workforceIsActive?: boolean | null;
         };
         UserResponsePagedResponse: {
             items?: components["schemas"]["UserResponse"][] | null;
@@ -3296,6 +3450,8 @@ export interface components {
             email?: string | null;
             records?: components["schemas"]["WorkforceTimeRecordResponse"][] | null;
             days?: components["schemas"]["TimeAnalysisDay"][] | null;
+            /** Format: date-time */
+            atualizadoEm?: string | null;
         };
         WorkforcePersonResponse: {
             /** Format: uuid */
@@ -3316,6 +3472,8 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            employmentType?: components["schemas"]["EmploymentType"];
+            isActive?: boolean;
         };
         WorkforcePersonResponsePagedResponse: {
             items?: components["schemas"]["WorkforcePersonResponse"][] | null;
@@ -3325,6 +3483,17 @@ export interface components {
             pageSize?: number;
             /** Format: int64 */
             total?: number;
+        };
+        WorkforceSourceStatusResponse: {
+            source?: components["schemas"]["ExternalWorkforceSource"];
+            /** Format: date-time */
+            lastSuccessfulAt?: string | null;
+            /** Format: date-time */
+            lastAttemptAt?: string | null;
+            status?: components["schemas"]["WorkforceSyncStatus"];
+            errorCode?: string | null;
+            errorMessage?: string | null;
+            graphqlCode?: string | null;
         };
         WorkforceSyncResponse: {
             /** Format: uuid */
@@ -3369,20 +3538,6 @@ export interface components {
         };
         /** @enum {string} */
         WorkforceSyncStatus: "running" | "succeeded" | "partiallySucceeded" | "failed";
-        WorkforceTeamResponse: {
-            /** Format: uuid */
-            id?: string;
-            name?: string | null;
-            isActive?: boolean;
-            /** Format: int32 */
-            activeMembers?: number;
-            /** Format: int32 */
-            activeManagers?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
         WorkforceTimeRecordResponse: {
             /** Format: uuid */
             id?: string;
@@ -3402,71 +3557,6 @@ export interface components {
             detailsJson?: string | null;
             /** Format: date-time */
             lastSyncedAt?: string;
-        };
-        HoursPersonResponse: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            totals: components["schemas"]["HoursTotals"];
-            days: components["schemas"]["TimeAnalysisDay"][];
-        };
-        HoursSummaryResponse: {
-            /** Format: date */
-            from: string;
-            /** Format: date */
-            to: string;
-            /** Format: date-time */
-            generatedAt: string;
-            /** Format: int32 */
-            toleranceMinutes: number;
-            organization: components["schemas"]["HoursTotals"];
-            people: components["schemas"]["HoursPersonResponse"][];
-            teams: components["schemas"]["HoursTeamResponse"][];
-        };
-        HoursTeamMemberResponse: {
-            /** Format: uuid */
-            personId: string;
-            totals: components["schemas"]["HoursTotals"];
-            days: string[];
-        };
-        HoursTeamResponse: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            totals: components["schemas"]["HoursTotals"];
-            members: components["schemas"]["HoursTeamMemberResponse"][];
-        };
-        HoursTotals: {
-            /** Format: int64 */
-            mondaySeconds: number | null;
-            /** Format: int64 */
-            vrSeconds: number | null;
-            /** Format: int64 */
-            deltaSeconds: number | null;
-            /** Format: int64 */
-            absoluteDivergenceSeconds: number | null;
-            /** Format: int32 */
-            personDays: number;
-            /** Format: int32 */
-            mondayDays: number;
-            /** Format: int32 */
-            vrDays: number;
-            /** Format: int32 */
-            comparableDays: number;
-            /** Format: int32 */
-            aboveToleranceDays: number;
-        };
-        HoursTeamSummaryResponse: {
-            /** Format: date */
-            from: string;
-            /** Format: date */
-            to: string;
-            /** Format: date-time */
-            generatedAt: string;
-            /** Format: int32 */
-            toleranceMinutes: number;
-            team: components["schemas"]["HoursTeamResponse"];
-            people: components["schemas"]["HoursPersonResponse"][];
         };
     };
     responses: never;

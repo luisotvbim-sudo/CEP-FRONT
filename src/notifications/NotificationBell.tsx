@@ -12,14 +12,16 @@ export function NotificationBell({
   onAll,
   revision,
   poll = true,
+  onNotice,
 }: {
   api: NotificationApi
   open: boolean
   onOpen(): void
   onClose(): void
-  onAll(): void
+  onAll?(): void
   revision: number
   poll?: boolean
+  onNotice?(day: string): void
 }) {
   const unread = useQuery(() => api.inbox(1, true), [api, revision])
   const root = useRef<HTMLDivElement>(null)
@@ -109,10 +111,10 @@ export function NotificationBell({
               <X size={18} />
             </button>
           </div>
-          <Inbox api={api} compact onRead={unread.reload} />
-          <button type="button" className="secondary-button notification-all" onClick={onAll}>
+          <Inbox api={api} compact onRead={unread.reload} onSelect={onNotice} />
+          {onAll && <button type="button" className="secondary-button notification-all" onClick={onAll}>
             Ver todas as notificações
-          </button>
+          </button>}
         </div>
       )}
     </div>

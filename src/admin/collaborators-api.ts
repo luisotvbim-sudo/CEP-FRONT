@@ -1,25 +1,13 @@
 import { query, type Paged } from '../api/query'
 import type { AuthClient } from '../auth/auth-client'
 import type { Identity, Invitation, Person } from './api'
+import type { components } from '../auth/api-schema'
 
-// TODO contrato T2: substituir pelos tipos gerados após receber o OpenAPI da API.
-export type EmploymentType = 'clt' | 'pj'
-export type Collaborator = Person & {
-  employmentType?: EmploymentType | null
-  isActive?: boolean | null
-  status?: string | null
-}
-export type IncludeCollaborator = {
-  displayName: string
-  email: string
-  employmentType: EmploymentType
-  mondayIdentityId: string
-  vrMaisIdentityId?: string | null
-}
-export type ChangeEmploymentType = {
-  employmentType: EmploymentType
-  vrMaisIdentityId?: string | null
-}
+type Schema = components['schemas']
+export type EmploymentType = Schema['EmploymentType']
+export type Collaborator = Person
+export type IncludeCollaborator = Schema['InviteWorkforcePersonRequest']
+export type ChangeEmploymentType = Schema['ChangeWorkforceEmploymentTypeRequest']
 
 const root = '/organization/time-control'
 
@@ -35,7 +23,6 @@ export class CollaboratorsApi {
   include(input: IncludeCollaborator) {
     return this.client.request<{ person: Collaborator; invitation: Invitation }>('POST', `${root}/people/invitations`, input)
   }
-  // TODO contrato T2: substituir os tipos locais pelos tipos gerados.
   changeType(id: string, input: ChangeEmploymentType) {
     return this.client.request<Collaborator>('PATCH', `${root}/people/${encodeURIComponent(id)}/employment-type`, input)
   }
