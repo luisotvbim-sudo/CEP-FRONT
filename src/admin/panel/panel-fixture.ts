@@ -192,6 +192,7 @@ export function createPanelFixture(): PanelServices {
           name: person.name,
           message: `${person.name}, confira suas horas de ${request.from} a ${request.to}. ${person.differenceSeconds && person.differenceSeconds < 0 ? 'Faltam horas no Monday.' : 'Confira os lançamentos do período.'}`,
         })),
+        excluded: [],
       }
     },
     async send(request) {

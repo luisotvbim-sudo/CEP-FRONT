@@ -483,6 +483,9 @@
   color: #737373;
   margin-top: 4px;
 }
+.day-status-danger small:first-of-type { color: #b14332; font-weight: 700; }
+.day-status-warning small:first-of-type { color: #8d6000; font-weight: 700; }
+.day-status-success small:first-of-type { color: #277044; font-weight: 700; }
 .limits-day-body {
   padding: 12px 16px;
 }

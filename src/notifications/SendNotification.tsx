@@ -119,7 +119,7 @@ export function SendNotification({
         ) : (
           preview.data && (
             <p>
-              Prévia: {preview.data.recipientCount} destinatário(s), de {date(preview.data.from)} a{' '}
+              {preview.data.recipientCount > 0 ? `Prévia: ${preview.data.recipientCount} ${preview.data.recipientCount === 1 ? 'pessoa pode receber' : 'pessoas podem receber'}` : 'Ninguém receberá este aviso; não há problema para avisar neste período'}, de {date(preview.data.from)} a{' '}
               {date(preview.data.to)}. Dados consultados em {timestamp(preview.data.cutoff)}.
             </p>
           )
@@ -171,11 +171,11 @@ export function SendNotification({
                   </strong>
                   <p>{row.message}</p>
                   <small>
-                    Pedido em {timestamp(row.createdAt)} · {row.recipientCount} destinatário(s)
+                    Pedido em {timestamp(row.createdAt)} · {row.recipientCount ? `${row.recipientCount} ${row.recipientCount === 1 ? 'pessoa recebeu' : 'pessoas receberam'}` : 'Nenhuma pessoa recebeu este aviso'}
                     {row.completedAt ? ` · Processado em ${timestamp(row.completedAt)}` : ''}
                     {row.errorCode ? ` · ${row.errorCode}` : ''}
                   </small>
-                  <small>{row.userId ? `Conta: ${people.data?.find((person) => person.userId === row.userId)?.displayName ?? row.userId}` : 'Envio para várias pessoas'} · {periodLabels[row.period]} · Dia individual não informado pela API.</small>
+                  <small>{row.recipients?.length ? row.recipients.map((person) => person.name || people.data?.find((item) => item.userId === person.userId)?.displayName || 'Colaborador').join(', ') : row.userId ? `Conta: ${people.data?.find((person) => person.userId === row.userId)?.displayName ?? row.userId}` : row.panelPersonId ? `Pessoa: ${people.data?.find((person) => person.id === row.panelPersonId)?.displayName ?? row.panelPersonId}` : 'Envio para várias pessoas'} · {row.panelCriterion ? `Índice: ${row.panelCriterion === 'saldo' ? 'saldo' : row.panelCriterion === 'divergencia' ? 'diferença dos dias' : row.panelCriterion}` : periodLabels[row.period]} · {row.recipients?.length ? row.recipients.map((person) => person.days?.length ? person.days.map(date).join(', ') : person.from && person.to ? `${date(person.from)} a ${date(person.to)}` : '').filter(Boolean).join('; ') : row.panelFrom && row.panelTo ? `${date(row.panelFrom)} a ${date(row.panelTo)}` : periodLabels[row.period]}</small>
                 </div>
               </article>
             ))}

@@ -20,6 +20,7 @@ internal sealed class ApiSession : IDisposable
     internal Guid? UserId { get; private set; }
     internal string? DisplayName { get; private set; }
     internal string StorageKey { get; }
+    internal int? LastHttpStatus { get; private set; }
 
     internal ApiSession(Uri api, string directory, HttpMessageHandler? handler = null)
     {
@@ -142,6 +143,7 @@ internal sealed class ApiSession : IDisposable
         if (body is not null) request.Content = JsonContent.Create(body, options: Json);
         if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        LastHttpStatus = (int)response.StatusCode;
         if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
         {
             var seconds = response.Headers.RetryAfter?.Delta?.TotalSeconds;

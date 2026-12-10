@@ -3276,6 +3276,12 @@ export interface components {
             /** Format: int32 */
             excludedCount?: number;
             excluded?: components["schemas"]["PanelNoticeExcludedItem"][] | null;
+            recipientNames?: string[] | null;
+            criterion?: string | null;
+            /** Format: date */
+            from?: string | null;
+            /** Format: date */
+            to?: string | null;
         };
         PanelNotificationRequest: {
             /** Format: uuid */
@@ -3547,6 +3553,13 @@ export interface components {
             /** Format: uuid */
             userId?: string | null;
             recipients?: components["schemas"]["TimeDispatchRecipientResponse"][] | null;
+            /** Format: uuid */
+            panelPersonId?: string | null;
+            panelCriterion?: string | null;
+            /** Format: date */
+            panelFrom?: string | null;
+            /** Format: date */
+            panelTo?: string | null;
         };
         TimeDispatchResponsePagedResponse: {
             items?: components["schemas"]["TimeDispatchResponse"][] | null;

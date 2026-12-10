@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createPanelApi } from './panel-api'
+import { createPanelApi, exclusionLabel } from './panel-api'
 
 describe('prévia do painel', () => {
   it('envia apenas personId no alvo individual', async () => {
@@ -21,6 +21,17 @@ describe('prévia do painel', () => {
     const request = vi.fn().mockResolvedValue({ recipients: [], excluded: [{ personId: 'person-1', reason: 'convite_pendente' }, { personId: 'person-2', reason: 'sem_conta' }] })
     const result = await createPanelApi({ request } as never).preview!({ type: 'clt', from: '2026-12-01', to: '2026-12-10', criterion: 'dailyDifferences', requestId: 'request-1' })
     expect(result.pendingInvites).toBe(1)
+    expect(result.excluded).toHaveLength(2)
     expect(request).toHaveBeenCalledOnce()
   })
+  it('explica ausência na prévia individual antiga', async () => {
+    const request = vi.fn().mockResolvedValue({ recipients: [], excluded: [] })
+    const result = await createPanelApi({ request } as never).preview!({ type: 'clt', from: '2026-12-01', to: '2026-12-10', criterion: 'balance', personId: 'person-1', requestId: 'request-1' })
+    expect(result.excluded[0].reason).toBe('nao_informado')
+  })
+  it.each(['dentro_do_indice', 'sem_problema', 'convite_pendente', 'removido', 'sem_conta'])(
+    'traduz %s para a pessoa', (reason) => {
+      expect(exclusionLabel(reason)).not.toBe('Não pode receber este aviso agora')
+    },
+  )
 })

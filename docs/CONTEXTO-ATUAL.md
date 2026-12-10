@@ -1,4 +1,8 @@
-# Contexto atual — T19
+# Contexto atual — T22
+
+A T22 mantém a base T19 e corrige o detalhe diário do Painel e de Minhas horas: `incomplete` ou VR desconhecido aparece como **A conferir — falta dado do ponto**, `folga` como **Folga**, e `odd_punches` explica as batidas ímpares. A prévia do Painel mostra os motivos de exclusão recebidos da API; o histórico apresenta nomes, critério e datas quando fornecidos. A lista pessoal só mostra aviso sobre feriados indisponíveis quando a consulta falha e há feriado no recorte. O contrato foi sincronizado com CEP-API `19d1f1c6199c69c2fd24e862b2f7664b660d1f49`.
+
+O app local/Debug aceita `--selftest <pasta>`: usa credenciais apenas de `CEP_SELFTEST_EMAIL` e `CEP_SELFTEST_PASSWORD`, lê a API, renderiza Hoje/Histórico/Avisos em PNG, inclui e remove justificativa CLT, confere a recusa PJ, consulta avisos, verifica toast pelo histórico do Windows e marca todos como lidos. `selftest.json` registra cada etapa sem tokens. Se não houver aviso da API, registra essa falha e verifica separadamente um toast de teste do Windows. As capturas conectadas de Alice e Hugo estão fora do Git em `testes/app/selftest/`; o aviso da API não foi comprovado na instância local, cuja prévia manual retornou 1 para Alice e o envio retornou zero.
 
 A T19 parte de `feature/reestruturacao` com T7–T10, T14, T16 e T18. O contrato consumido foi atualizado do checkout CEP-API `e119271b48dc8d3e1026daad5854c4428c469e88` (T15/T17 e T20 em junção). Minhas horas consulta `days` para tarefas/batidas de hoje e dos dias abertos, semana passada, mês e datas de até 31 dias; CLT pode informar/remover ponto pendente. O Painel marca batida justificada, mostra pontos não ajustados, abre com faltas no Monday e oferece semana passada. A prévia individual envia apenas `personId`; a coletiva confere convites pendentes. Colaboradores oculta removidos por padrão. No WPF, Incluir ponto ficou só na aba e a fonte das abas foi igualada.
 

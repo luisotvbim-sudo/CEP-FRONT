@@ -93,7 +93,7 @@ try
     Check(JustificationRules.StateLabel(pending with { State = "nao_ajustada" }).Contains("RH"), "unadjusted action");
     Check(TodayPresentation.StatusLabel("fora_do_limite") == "Fora da tolerância", "API state wording");
     Check(TodayPresentation.Duration(null) == "—" && TodayPresentation.Duration(90000) == "25h00", "duration presentation");
-    Check(TodayPresentation.StatusLabel("incomplete") == "Faltam dados", "plain language state");
+    Check(TodayPresentation.StatusLabel("incomplete") == "A conferir", "plain language state");
     Check(ApiPaths.Allows(HttpMethod.Get, $"/me/time-control/days?from={prior}&to={date}"), "days allowlist");
     Check(!ApiPaths.Allows(HttpMethod.Get, "/me/time-control/days?from=x&to=y"), "invalid days blocked");
     Check(LegacyMsiDetector.IsInstalled((_, _, _) => 0), "legacy MSI detected");

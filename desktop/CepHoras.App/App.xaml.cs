@@ -25,6 +25,12 @@ public partial class App : System.Windows.Application
     {
 #if DEBUG || CEP_LOCAL
         var args = Environment.GetCommandLineArgs();
+        var selftestIndex = Array.FindIndex(args, value => value.Equals("--selftest", StringComparison.OrdinalIgnoreCase));
+        if (selftestIndex >= 0 && selftestIndex + 1 < args.Length)
+        {
+            new App { ShutdownMode = ShutdownMode.OnExplicitShutdown }.RunSelfTest(args[selftestIndex + 1]);
+            return;
+        }
 #if DEBUG
         var smokeIndex = Array.FindIndex(args, value => value.Equals("--smoke-local", StringComparison.OrdinalIgnoreCase));
         if (smokeIndex >= 0 && smokeIndex + 3 < args.Length)
@@ -49,6 +55,16 @@ public partial class App : System.Windows.Application
     }
 
 #if DEBUG || CEP_LOCAL
+    private void RunSelfTest(string path)
+    {
+        Startup += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+        {
+            var code = await ConnectedSelfTest.RunAsync(this, path);
+            Shutdown(code);
+        });
+        Run();
+    }
+
 #if DEBUG
     private void RunSmoke(string certificatePath, string passwordPath, string capturePath)
     {
@@ -182,6 +198,7 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
 #if DEBUG || CEP_LOCAL
         if (e.Args.Contains("--preview-screens", StringComparer.OrdinalIgnoreCase)) return;
+        if (e.Args.Contains("--selftest", StringComparer.OrdinalIgnoreCase)) return;
 #if DEBUG
         if (e.Args.Contains("--smoke-local", StringComparer.OrdinalIgnoreCase)) return;
 #endif
