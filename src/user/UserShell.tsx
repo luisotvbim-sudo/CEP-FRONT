@@ -50,7 +50,7 @@ export function UserShell({
   })
   const [teamId, setTeamId] = useState<string | null>(null)
   const [teamView, setTeamView] = useState<'summary' | 'history'>('summary')
-  const webTeamSummary = !window.__CEP_DESKTOP__
+  const webTeamSummary = true
   const [historyRevision, setHistoryRevision] = useState(0)
   const onSyncCompleted = useCallback(() => {
     reloadPeople()
