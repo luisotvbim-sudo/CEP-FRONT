@@ -249,6 +249,8 @@ export class HttpAuthClient implements AuthClient {
       if (!(error instanceof AuthError) || error.status !== 401 || epoch !== this.epoch) throw error
       if (token === this.accessToken) await this.refresh()
       else if (this.refreshFlight) await this.refreshFlight
+      // A write is never sent twice. The refreshed token is used by the next action.
+      if (method !== 'GET') throw error
       try {
         response = await this.send(method, path, body, this.accessToken)
       } catch (retryError) {
