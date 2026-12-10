@@ -40,13 +40,11 @@ export function DailyHistory({
   return (
     <>
       <p className="muted">
-        Diferença = Monday − VR Mais. Totais dos dados importados, sem garantia de cobertura
-        completa ou atualização das fontes.
+        Diferença = Monday − VR Mais. Confira os lançamentos e pontos de cada dia.
       </p>
       {source && (
         <p className="muted">
-          O filtro mostra os detalhes de {sourceLabel(source)}. O resumo diário considera as duas
-          fontes.
+          O filtro mostra os detalhes de {sourceLabel(source)}. O resumo diário considera Monday e VR.
         </p>
       )}
       {!person.days && (
@@ -103,9 +101,9 @@ export function DailyHistory({
                         </span>
                       </button>
                     </th>
-                    <td className="duration-cell">{duration(summary?.mondaySeconds)}</td>
-                    <td className="duration-cell">{duration(summary?.vrSeconds)}</td>
-                    <td className="duration-cell">
+                    <td className="duration-cell" title={summary?.mondaySeconds == null ? 'Horas do Monday ainda não disponíveis' : undefined}>{duration(summary?.mondaySeconds)}</td>
+                    <td className="duration-cell" title={summary?.vrSeconds == null ? 'Horas do VR ainda não disponíveis' : undefined}>{duration(summary?.vrSeconds)}</td>
+                    <td className="duration-cell" title={summary?.deltaSeconds == null ? 'Diferença ainda não disponível' : undefined}>
                       {dailyDifference(summary?.deltaSeconds)}
                       {!!summary?.issues?.length && (
                         <small>
@@ -129,8 +127,8 @@ export function DailyHistory({
                                 {!entries.length && (
                                   <p className="muted">
                                     {source && source !== kind
-                                      ? 'Detalhes ocultos pelo filtro de fonte.'
-                                      : 'Nenhum registro importado nesta fonte; não significa zero horas.'}
+                                      ? 'Detalhes ocultos pelo filtro.'
+                                      : 'Nenhum registro importado aqui.'}
                                   </p>
                                 )}
                                 {entries.map((record, recordIndex) => (

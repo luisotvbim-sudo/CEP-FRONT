@@ -52,7 +52,7 @@ export function HistoryFields({
         />
       </div>
       <div>
-        <label htmlFor={`${idPrefix}-source`}>Fonte</label>
+        <label htmlFor={`${idPrefix}-source`}>Origem</label>
         <select
           id={`${idPrefix}-source`}
           value={source}
@@ -61,7 +61,7 @@ export function HistoryFields({
             changed()
           }}
         >
-          <option value="">Todas as fontes</option>
+          <option value="">Monday e VR</option>
           <option value="monday">Monday</option>
           <option value="vrMais">VR Mais</option>
         </select>

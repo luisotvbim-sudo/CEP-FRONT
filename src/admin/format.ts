@@ -13,10 +13,10 @@ export const daysBeforeToday = (days: number) =>
 export function date(value?: string | null) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value)
     ? value.split('-').reverse().join('/')
-    : 'Indisponível'
+    : '—'
 }
 export function timestamp(value?: string | null) {
-  if (!value || !Number.isFinite(Date.parse(value))) return 'Indisponível'
+  if (!value || !Number.isFinite(Date.parse(value))) return '—'
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -24,16 +24,16 @@ export function timestamp(value?: string | null) {
   }).format(new Date(value))
 }
 export function duration(seconds?: number | null) {
-  if (seconds == null || !Number.isFinite(seconds)) return 'Indisponível'
+  if (seconds == null || !Number.isFinite(seconds)) return '—'
   const value = Math.abs(Math.trunc(seconds))
   return `${seconds < 0 ? '−' : ''}${String(Math.floor(value / 3600)).padStart(2, '0')}:${String(Math.floor((value % 3600) / 60)).padStart(2, '0')}${value % 60 ? ':' + String(value % 60).padStart(2, '0') : ''}`
 }
 export function mondayDifference(seconds?: number | null) {
   if (seconds == null || !Number.isFinite(seconds))
     return {
-      label: 'Diferença indisponível',
-      duration: 'Indisponível',
-      signedDuration: 'Indisponível',
+      label: 'Diferença',
+      duration: '—',
+      signedDuration: '—',
       known: false,
     }
   const absolute = duration(Math.abs(seconds))
@@ -67,7 +67,7 @@ export function invitationState(person: Person, invitation?: Invitation, now = D
   return { label: invitation ? 'Aguardando aceite' : 'Aceite não registrado', tone: 'warning' }
 }
 export const sourceLabel = (source?: string) =>
-  source === 'monday' ? 'Monday' : source === 'vrMais' ? 'VR Mais' : 'Fonte indisponível'
+  source === 'monday' ? 'Monday' : source === 'vrMais' ? 'VR Mais' : '—'
 export const syncLabels: Record<string, string> = {
   running: 'Em andamento',
   succeeded: 'Concluída',

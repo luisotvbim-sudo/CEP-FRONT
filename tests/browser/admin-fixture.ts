@@ -1,33 +1,21 @@
 import { expect, type Page } from '@playwright/test'
 import { personalOverview } from '../fixtures/overview'
 import type { OverviewPeriod, OverviewStatus } from '../../src/user/overview-api'
-import type { HoursSummary, HoursTotals } from '../../src/admin/hours-api'
 
 export async function openCoordinatorPage(page: Page, label: string) {
-  const areas: Record<string, string> = {
-    Times: 'Pessoas',
-    Usuários: 'Pessoas',
-    Histórico: 'Horas',
-    Sincronização: 'Horas',
-    'Análises e erros': 'Horas',
-    'Enviar aviso': 'Comunicação',
-    'Configurações globais': 'Configurações',
-    Auditoria: 'Configurações',
-  }
-  const area = areas[label]
   const navigation = page.getByRole('navigation', { name: 'Navegação administrativa' })
   await expect(navigation).toBeVisible()
-  if (area && (await navigation.getByRole('button', { name: area, exact: true }).isVisible())) {
-    await navigation.getByRole('button', { name: area, exact: true }).click()
-    if (label === 'Enviar aviso') return
+  if (label === 'Enviar aviso') return navigation.getByRole('button', { name: 'Avisos' }).click()
+  if (label === 'Configurações globais') return navigation.getByRole('button', { name: 'Configurações' }).click()
+  if (label === 'Auditoria') {
+    await navigation.getByRole('button', { name: 'Configurações' }).click()
+    return page.getByRole('button', { name: 'Auditoria' }).click()
   }
-  await page.getByRole('button', { name: label, exact: true }).click()
   if (label === 'Minhas notificações') {
-    const bell = page.getByRole('button', { name: label, exact: true })
-    if ((await bell.getAttribute('aria-expanded')) === 'true') {
-      await page.getByRole('button', { name: 'Ver todas as notificações', exact: true }).click()
-    }
+    await page.getByRole('button', { name: label, exact: true }).click()
+    return page.getByRole('button', { name: 'Ver todas as notificações', exact: true }).click()
   }
+  return navigation.getByRole('button', { name: label, exact: true }).click()
 }
 
 export const ids = {
@@ -36,56 +24,10 @@ export const ids = {
   person: '30000000-0000-0000-0000-000000000001',
   monday: '40000000-0000-0000-0000-000000000001',
   vr: '50000000-0000-0000-0000-000000000001',
-  team: '60000000-0000-0000-0000-000000000001',
   batch: '70000000-0000-0000-0000-000000000001',
-  assignment: '80000000-0000-0000-0000-000000000001',
   invitation: '90000000-0000-0000-0000-000000000001',
-  memberUser: '20000000-0000-0000-0000-000000000002',
-  memberPerson: '30000000-0000-0000-0000-000000000002',
 }
 
-const totals = (hours: number, days: number): HoursTotals => ({
-  mondaySeconds: hours * 3600,
-  vrSeconds: hours * 3600,
-  deltaSeconds: 0,
-  absoluteDivergenceSeconds: 0,
-  personDays: days,
-  mondayDays: days,
-  vrDays: days,
-  comparableDays: days,
-  aboveToleranceDays: 0,
-})
-
-export const mockHours: HoursSummary = {
-  from: '2026-09-19',
-  to: '2026-09-20',
-  generatedAt: '2026-09-21T13:00:00Z',
-  toleranceMinutes: 30,
-  organization: totals(16, 2),
-  people: [
-    {
-      id: ids.person,
-      name: 'Pessoa teste horas',
-      totals: totals(16, 2),
-      days: ['2026-09-19', '2026-09-20'].map((day) => ({
-        day,
-        mondaySeconds: 28800,
-        vrSeconds: 28800,
-        deltaSeconds: 0,
-        partial: false,
-        issues: [],
-      })),
-    },
-  ],
-  teams: [
-    {
-      id: ids.team,
-      name: 'Time teste horas',
-      totals: totals(8, 1),
-      members: [{ personId: ids.person, totals: totals(8, 1), days: ['2026-09-20'] }],
-    },
-  ],
-}
 export const admin = {
   id: ids.user,
   displayName: 'Admin de teste',
@@ -122,20 +64,8 @@ export const person = {
   invitationId: ids.invitation,
   invitationExpiresAt: '2099-01-01T00:00:00Z',
   invitationAcceptedAt: null,
-}
-export const memberPerson = {
-  ...person,
-  id: ids.memberPerson,
-  userId: ids.memberUser,
-  displayName: 'Bia Exemplo',
-  email: 'bia@example.invalid',
-}
-export const team = {
-  id: ids.team,
-  name: 'Projetos de teste',
+  employmentType: 'clt',
   isActive: true,
-  activeMembers: 1,
-  activeManagers: 0,
 }
 export const disabledBatch = {
   id: ids.batch,
@@ -159,7 +89,6 @@ export async function fixture(
   options: {
     role?: string
     empty?: boolean
-    leader?: boolean
     overviewStatus?: OverviewStatus
   } = {},
 ) {
@@ -172,18 +101,6 @@ export async function fixture(
       method = request.method()
     const body = request.postData() ? request.postDataJSON() : undefined
     calls.push({ path: path + url.search, method, body })
-    if (path === '/api/v1/admin/organizations' && method === 'GET')
-      return route.fulfill({
-        json: {
-          items: [
-            { id: ids.org, name: 'Organização A', status: 'active' },
-            { id: '10000000-0000-0000-0000-000000000002', name: 'Organização B', status: 'active' },
-          ],
-          total: 2,
-          page: 1,
-          pageSize: 20,
-        },
-      })
     if (path === '/api/v1/auth/web/refresh')
       return route.fulfill({ status: 401, json: { code: 'session_expired' } })
     if (path === '/api/v1/auth/web/login')
@@ -231,20 +148,19 @@ export async function fixture(
     if (path.endsWith('/people/invitations'))
       return route.fulfill({
         status: 201,
-        json: { person, invitation: { id: ids.invitation, expiresAt: person.invitationExpiresAt } },
+        json: { person: { ...person, displayName: body?.displayName, email: body?.email, employmentType: body?.employmentType, vrMais: body?.employmentType === 'pj' ? null : vr }, invitation: { id: ids.invitation, expiresAt: person.invitationExpiresAt } },
       })
+    if (path.endsWith(`/people/${ids.person}/employment-type`) && method === 'PATCH')
+      return route.fulfill({ json: { ...person, employmentType: body.employmentType, vrMais: body.employmentType === 'pj' ? null : vr } })
+    if (path.endsWith(`/people/${ids.person}`) && method === 'DELETE')
+      return route.fulfill({ status: 204 })
     if (path.endsWith('/people'))
       return route.fulfill({
         json: {
-          items: options.empty
-            ? []
-            : [
-                { ...person, userId: options.role === 'user' ? ids.user : null },
-                ...(options.leader ? [memberPerson] : []),
-              ],
-          total: options.empty ? 0 : options.leader ? 2 : 1,
+          items: options.empty ? [] : [{ ...person, userId: options.role === 'user' ? ids.user : null }],
+          total: options.empty ? 0 : 1,
           page: Number(url.searchParams.get('page') || 1),
-          pageSize: 12,
+          pageSize: Number(url.searchParams.get('pageSize') || 20),
         },
       })
     if (path.endsWith('/external-identities'))
@@ -273,74 +189,6 @@ export async function fixture(
           },
         ],
       })
-    if (path.endsWith('/assignments/' + ids.assignment + '/end'))
-      return route.fulfill({ json: { id: ids.assignment, effectiveTo: body.effectiveTo } })
-    if (path.endsWith('/assignments'))
-      return route.fulfill({
-        json:
-          method === 'GET'
-            ? [
-                {
-                  id: ids.assignment,
-                  userId: ids.user,
-                  userDisplayName: admin.displayName,
-                  userEmail: admin.email,
-                  role: 'member',
-                  effectiveFrom: '2026-01-01',
-                  effectiveTo: null,
-                },
-                ...(options.leader
-                  ? [
-                      {
-                        id: '80000000-0000-0000-0000-000000000002',
-                        userId: ids.memberUser,
-                        userDisplayName: memberPerson.displayName,
-                        userEmail: memberPerson.email,
-                        role: 'member',
-                        effectiveFrom: '2026-01-01',
-                        effectiveTo: null,
-                      },
-                    ]
-                  : []),
-              ]
-            : { id: ids.assignment, ...body },
-      })
-    if (path.endsWith('/teams'))
-      return route.fulfill({
-        json:
-          method === 'GET'
-            ? options.role === 'user' && !options.leader
-              ? []
-              : [team]
-            : { ...team, name: body.name },
-      })
-    if (path.endsWith('/teams/' + ids.team)) return route.fulfill({ json: { ...team, ...body } })
-    if (path.endsWith(`/teams/${ids.team}/hours-summary`) && method === 'GET') {
-      const { generatedAt, toleranceMinutes } = mockHours
-      const from = url.searchParams.get('from') ?? mockHours.from
-      const to = url.searchParams.get('to') ?? mockHours.to
-      const summaryTeam = mockHours.teams[0]!
-      const person = mockHours.people[0]!
-      const member = summaryTeam.members[0]!
-      return route.fulfill({
-        json: {
-          from,
-          to,
-          generatedAt,
-          toleranceMinutes,
-          team: summaryTeam,
-          people: [
-            {
-              ...person,
-              totals: member.totals,
-              days: person.days.filter(({ day }) => day !== undefined && member.days.includes(day)),
-            },
-          ],
-        },
-      })
-    }
-    if (path.endsWith('/hours-summary') && method === 'GET')
-      return route.fulfill({ json: mockHours })
     if (path.endsWith('/history'))
       return route.fulfill({
         json: {
@@ -351,18 +199,9 @@ export async function fixture(
             ? []
             : [
                 {
-                  workforcePersonId:
-                    url.searchParams.get('workforcePersonId') === ids.memberPerson
-                      ? ids.memberPerson
-                      : ids.person,
-                  displayName:
-                    url.searchParams.get('workforcePersonId') === ids.memberPerson
-                      ? memberPerson.displayName
-                      : person.displayName,
-                  email:
-                    url.searchParams.get('workforcePersonId') === ids.memberPerson
-                      ? memberPerson.email
-                      : person.email,
+                  workforcePersonId: ids.person,
+                  displayName: person.displayName,
+                  email: person.email,
                   days: [
                     {
                       day: '2026-09-20',
@@ -411,7 +250,7 @@ export async function fixture(
       return route.fulfill({ json: [] })
     throw new Error(`Unexpected API call: ${method} ${path}`)
   })
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.getByLabel('E-mail corporativo', { exact: true }).fill(admin.email)
   await page.getByLabel('Senha', { exact: true }).fill('Test-only-password')
   await page.getByRole('button', { name: 'Entrar na minha conta' }).click()

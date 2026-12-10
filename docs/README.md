@@ -1,16 +1,18 @@
-# Índice de documentação
+﻿# Documentação do CEP-FRONT
 
-O [plano de 10/12/2026 do CEP-ORQUESTRADOR](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR) prevalece para a reestruturação. Este índice aponta ao estado da worktree T10; documentos antigos de MSI e energia são históricos e permanecem no Git.
+O [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR) prevalece sobre os contratos históricos. Esta branch contém T7 e T10.
 
-| Fonte | Uso |
+| Documento | Uso |
 |---|---|
-| [Contexto atual](CONTEXTO-ATUAL.md) | Base, decisões T10, dependências T3/T5/T6 e publicação |
-| [Aplicativo Windows](aplicativo-windows.md) | Projeto WPF, sessão, notificações e Velopack |
-| [Especificação funcional](produto/especificacao-funcional.md) | IDs RF/RN/CA/D e requisitos de produto; plano novo prevalece em conflitos |
-| [Compatibilidade](compatibilidade-backend.md) | Procedimento de alinhamento com a API |
-| [OpenAPI real](openapi-backend-current.json) e [consumido](openapi.json) | Snapshots ainda anteriores a T3/T5/T6 |
-| [Análises e notificações](contrato-analises-notificacoes.md) | Contrato antigo de avisos ainda consumido pelo adaptador T10 |
-| [Acompanhamento pessoal](acompanhamento-pessoal.md) | Contrato antigo de overview diário |
-| [Deploy web](../deploy/README.md) | Publicação separada da web |
+| [Contexto atual](CONTEXTO-ATUAL.md) | Escopo implementado e dependências |
+| [Colaboradores](colaboradores.md) | Cadastro CLT/PJ, remoção e rotas consumidas |
+| [Compatibilidade da API](compatibilidade-backend.md) | Snapshots e contrato pendente |
+| [OpenAPI real](openapi-backend-current.json) / [consumido](openapi.json) | Contratos técnicos anteriores à integração T1+T2 |
+| [Aplicativo Windows](aplicativo-windows.md) | WPF nativo, sessão e Velopack |
+| [Especificação funcional](produto/especificacao-funcional.md) | IDs RF/RN/CA/D históricos, sujeitos ao plano novo |
+| [Ativação](contrato-ativacao-convite.md) / [reenvio](contrato-reenvio-convite.md) | Convites e sessão |
+| [Histórico diário](historico-diario.md) / [acompanhamento pessoal](acompanhamento-pessoal.md) | Telas pessoais atuais até a T9 |
+| [Análises e notificações](contrato-analises-notificacoes.md) | Contrato anterior de avisos ainda consumido |
+| [Deploy web](../deploy/README.md) | Publicação independente da web |
 
-O histórico de `instalador-corporativo.md`, `menu-energia.md`, `CONTEXTO-INSTALADOR.md`, `atualizador-msi.md` e demais relatos datados não descreve o novo app. O sucessor é [aplicativo-windows.md](aplicativo-windows.md); as versões anteriores seguem acessíveis no Git.
+Os documentos antigos de MSI, WebView e energia permanecem no Git como histórico; o sucessor para Windows é [aplicativo-windows.md](aplicativo-windows.md).

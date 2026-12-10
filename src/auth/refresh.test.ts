@@ -155,4 +155,33 @@ describe('rotating sessions', () => {
     })
     expect(fetcher).toHaveBeenCalledTimes(4)
   })
+
+  it('refreshes after a rejected write without sending it again', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(tokens('old')))
+      .mockResolvedValueOnce(Response.json(user))
+      .mockResolvedValueOnce(Response.json({ code: 'session_expired' }, { status: 401 }))
+      .mockResolvedValueOnce(Response.json(tokens('new')))
+      .mockResolvedValueOnce(Response.json({ items: [] }))
+    const client = new HttpAuthClient(fetcher)
+    await client.login(credentials)
+    await expect(client.request('POST', '/organization/time-control/people/invitations', {}))
+      .rejects.toMatchObject({ status: 401 })
+    expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith('/people/invitations'))).toHaveLength(1)
+    await expect(client.request('GET', '/organization/time-control/people')).resolves.toEqual({ items: [] })
+    expect((fetcher.mock.calls[4][1]?.headers as Record<string, string>).Authorization).toBe('Bearer new')
+  })
+
+  it('accepts a successful removal with HTTP 200 and an empty body', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(tokens('access')))
+      .mockResolvedValueOnce(Response.json(user))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+    const client = new HttpAuthClient(fetcher)
+    await client.login(credentials)
+    await expect(client.request('DELETE', '/organization/time-control/people/person-id'))
+      .resolves.toBeUndefined()
+  })
 })

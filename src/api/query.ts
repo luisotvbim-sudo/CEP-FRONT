@@ -9,16 +9,6 @@ export function query(values: QueryValues): string {
   return params.size ? `?${params}` : ''
 }
 
-// Global settings and the personal inbox must never inherit a selected organization.
-export function organizationPath(path: string, organizationId?: string): string {
-  if (!organizationId) return path
-  if (!path.startsWith('/organization/')) throw new Error('Expected an organization route')
-  const [route, search] = path.split('?')
-  const params = new URLSearchParams(search)
-  params.set('organizationId', organizationId)
-  return `${route}?${params}`
-}
-
 // Fetch in small batches instead of opening one connection per page.
 // Fail as a whole: a partial directory must not look like the complete recipient list.
 export async function collectPages<T>(

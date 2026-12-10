@@ -80,7 +80,7 @@ export function HistoryView({
             </HistoryFields>
           </fieldset>
           <p className="muted">
-            Até 90 dias inclusivos para consulta. A revalidação pessoal coleta os últimos 20 dias inclusivos.
+            Consulte até 90 dias. Atualizar dados busca os últimos 20 dias.
           </p>
           <FormNotice error={validation || action.error} />
         </form>
@@ -105,7 +105,7 @@ export function HistoryView({
             <div className="admin-panel">
               <Empty title="Nenhum registro importado neste período">
                 <p>
-                  Isso não significa zero horas. Confira a associação e a atualização das fontes.
+                  Confira se há lançamentos no Monday ou ponto no VR neste período.
                 </p>
               </Empty>
             </div>
@@ -116,8 +116,7 @@ export function HistoryView({
             </section>
           )}
           <p className="page-footnote">
-            Duração indisponível não foi convertida em zero. Não há conclusão trabalhista ou
-            comparação oficial nesta consulta.
+            Dados ainda indisponíveis aparecem como —.
           </p>
         </>
       )}

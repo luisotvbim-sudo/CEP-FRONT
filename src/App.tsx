@@ -6,7 +6,6 @@ import { BrandPanel } from './components/BrandPanel'
 import { LoginForm } from './components/LoginForm'
 import { FormNotice } from './components/FormNotice'
 import { AdminShell } from './admin/AdminShell'
-import { SystemAdminShell } from './admin/SystemAdminShell'
 import { UserShell } from './user/UserShell'
 
 export function App({ client }: { client: AuthClient }) {
@@ -82,25 +81,39 @@ export function App({ client }: { client: AuthClient }) {
   if (session) {
     const onLogout = () => {
       setSession(null)
-      if (session.user.role !== 'systemAdmin') setNotice('Você saiu da sua conta com segurança.')
+      setNotice('Você saiu da sua conta com segurança.')
     }
     const props = { client, session, onLogout }
-    if (session.user.role === 'systemAdmin') authenticated = <SystemAdminShell {...props} />
-    else if (session.user.organizationId) {
+    if (session.user.role !== 'systemAdmin' && session.user.organizationId) {
       if (session.user.role === 'organizationAdmin') authenticated = <AdminShell {...props} />
       else if (session.user.role === 'user') authenticated = <UserShell {...props} />
     }
   }
   if (authenticated) return authenticated
+  if (session?.user.role === 'systemAdmin')
+    return (
+      <div className="app-shell">
+        <header className="page-header"><strong>CEP Horas · Conceito Engenharia</strong></header>
+        <main className="login-layout">
+          <section className="form-panel" aria-label="Conta técnica">
+            <div className="login-content success-content">
+              <p>Esta conta é técnica. Entre com uma conta de ADM da Conceito.</p>
+              <FormNotice error={error} />
+              <button className="primary-button" onClick={logout} disabled={pending}>
+                {pending ? 'Saindo…' : <>Sair da conta <LogOut size={18} /></>}
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    )
   return (
     <div className="app-shell">
       <header className="page-header">
         <img src={logo} alt="Conceito Engenharia" width="1174" height="376" />
         <div className="header-product">
           <span className="header-divider" />
-          <span>
-            CEP <strong>Horas</strong>
-          </span>
+          <span>CEP <strong>Horas</strong> · Conceito Engenharia</span>
         </div>
         <span className="header-caption">PORTAL DO COLABORADOR</span>
       </header>
@@ -109,9 +122,7 @@ export function App({ client }: { client: AuthClient }) {
         <section className="form-panel" aria-label="Acesso ao CEP Horas">
           {session ? (
             <div className="login-content success-content" role="status">
-              <div className="form-symbol">
-                <Check size={26} />
-              </div>
+              <div className="form-symbol"><Check size={26} /></div>
               <div className="eyebrow">ACESSO CONFIRMADO</div>
               <h2>Olá, {session.user.displayName || 'bem-vindo'}.</h2>
               <p>Você está conectado ao CEP Horas.</p>
@@ -119,10 +130,7 @@ export function App({ client }: { client: AuthClient }) {
                 <span>Conta conectada</span>
                 <strong>{session.user.email}</strong>
               </div>
-              <p className="small-copy">
-                Sua conta não possui um perfil ou vínculo de organização compatível com esta área.
-                Peça ao coordenador para conferir seu acesso.
-              </p>
+              <p className="small-copy">Sua conta não tem acesso a esta área. Peça ao ADM para conferir seu cadastro.</p>
               <FormNotice error={error} />
               <button className="primary-button" onClick={logout} disabled={pending}>
                 {pending ? (

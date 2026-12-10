@@ -267,6 +267,24 @@
   align-items: center;
   gap: 9px;
 }
+.employment-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0 0;
+}
+.employment-options legend { font-weight: 700; margin-bottom: 9px; }
+.employment-options label { display: inline-flex; align-items: center; gap: 7px; }
+.collaborator-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.collaborator-form .identity-picker { min-width: 0; }
+.collaborator-form .identity-options { max-height: 320px; overflow-y: auto; }
+.admin-app button:focus-visible,
+.admin-app a:focus-visible,
+.admin-app summary:focus-visible {
+  outline: 2px solid #bd591c;
+  outline-offset: 3px;
+}
 .admin-panel p {
   font-size: 12px;
   line-height: 1.8;
@@ -741,62 +759,6 @@
 .source-coverage small {
   font-size: 10px;
 }
-.create-team,
-.team-edit {
-  display: flex;
-  align-items: flex-end;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.create-team > div:first-child,
-.team-edit > div:first-child {
-  flex: 1;
-  min-width: 220px;
-}
-.create-team .form-notice,
-.team-edit .form-notice {
-  width: 100%;
-  margin: 0;
-}
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
-}
-.team-card {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 14px;
-  text-align: left;
-  padding: 23px;
-  border: 1px solid #e3e3e3;
-  border-radius: 10px;
-  background: #fff;
-  color: #585858;
-}
-.team-card:hover {
-  border-color: #d39264;
-  background: #fffaf4;
-}
-.team-card > strong {
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-.team-card > span:last-child {
-  font-size: 10px;
-  color: #666666;
-  line-height: 1.7;
-}
-.team-icon {
-  width: 37px;
-  height: 37px;
-  background: #f2f2f2;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  color: #666666;
-}
 .user-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -961,9 +923,6 @@
   .admin-page-heading h1 {
     font-size: 26px;
   }
-  .team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .history-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1114,7 +1073,6 @@
   .form-grid,
   .form-grid.three,
   .history-fields,
-  .team-grid,
   .user-options {
     grid-template-columns: 1fr;
   }

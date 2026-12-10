@@ -94,7 +94,7 @@ test('global settings update and versioned deletion remain explicitly global', a
   await expect.poll(() => saves.length).toBe(1)
   expect(saves[0]).toEqual({ version, toleranceMinutes: 45, automaticEnabled: false })
   await page.getByRole('button', { name: 'Excluir', exact: true }).click()
-  await expect(page.getByText('Isso afeta todas as organizações.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Isso afeta os avisos da Conceito Engenharia.', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Confirmar exclusão' }).click()
   await expect(page.getByText('Nenhum agendamento', { exact: true })).toBeVisible()
   expect(
@@ -184,7 +184,7 @@ test('inbox preserves unknown totals and original analysis; expanding does not m
   await openCoordinatorPage(page, 'Minhas notificações')
   await page.getByText('Ver análise anexada').click()
   await expect(page.getByText('Dados insuficientes', { exact: true })).toBeVisible()
-  await expect(page.getByText('Indisponível', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('—', { exact: true }).first()).toBeVisible()
   expect(read).toBe(false)
   await page.getByRole('button', { name: 'Marcar como lida' }).click()
   await expect(page.getByText('Nenhuma notificação neste filtro')).toBeVisible()
@@ -314,65 +314,6 @@ test('dispatch polling keeps the visible history and message draft while updatin
   await expect(message).toHaveValue('Rascunho ainda em edição')
 })
 
-test('an organization switch cannot restore dispatches from the previous pending poll', async ({
-  page,
-}) => {
-  await fixture(page, { role: 'systemAdmin' })
-  await page.clock.install()
-  let oldRequests = 0
-  let releaseOld!: () => void
-  let releaseNew!: () => void
-  let newStarted = false
-  await page.route('**/notification-dispatches**', async (route) => {
-    if (route.request().url().includes('/preview')) {
-      await route.fulfill({ json: { from: '2026-09-22', to: '2026-09-22', recipientCount: 2 } })
-      return
-    }
-    const previous = new URL(route.request().url()).searchParams.get('organizationId') === ids.org
-    if (previous) {
-      oldRequests++
-      if (oldRequests === 2)
-        await new Promise<void>((resolve) => {
-          releaseOld = resolve
-        })
-      await route.fulfill({ json: dispatchPage('Histórico da organização anterior') })
-    } else {
-      newStarted = true
-      await new Promise<void>((resolve) => {
-        releaseNew = resolve
-      })
-      await route.fulfill({ json: dispatchPage('Histórico da organização atual') })
-    }
-  })
-  const select = async (name: string) => {
-    await page
-      .getByRole('listitem')
-      .filter({ hasText: name })
-      .getByRole('button', { name: 'Administrar' })
-      .click()
-    await openCoordinatorPage(page, 'Enviar aviso')
-  }
-  await select('Organização A')
-  await expect(page.getByText('Histórico da organização anterior', { exact: true })).toBeVisible()
-  await page.getByLabel('Mensagem', { exact: true }).fill('Rascunho da organização anterior')
-  await page.clock.runFor(15_000)
-  await expect.poll(() => oldRequests).toBe(2)
-  await page.getByRole('button', { name: 'Trocar organização' }).click()
-  await select('Organização B')
-  await expect.poll(() => newStarted).toBe(true)
-  await expect(page.getByText('Histórico da organização anterior', { exact: true })).toHaveCount(0)
-  await expect(page.getByLabel('Mensagem', { exact: true })).toHaveValue('')
-  const oldResponse = page.waitForResponse(
-    (response) =>
-      response.url().includes('/notification-dispatches?') && response.url().includes(ids.org),
-  )
-  releaseOld()
-  await oldResponse
-  await expect(page.getByText('Histórico da organização anterior', { exact: true })).toHaveCount(0)
-  releaseNew()
-  await expect(page.getByText('Histórico da organização atual', { exact: true })).toBeVisible()
-})
-
 test('logout and another account discard an outstanding inbox poll', async ({ page }) => {
   await fixture(page)
   await page.clock.install()
@@ -400,7 +341,7 @@ test('logout and another account discard an outstanding inbox poll', async ({ pa
   nextAccount = true
   const nextUser = {
     ...admin,
-    id: ids.memberUser,
+    id: '20000000-0000-0000-0000-000000000002',
     email: 'other@example.invalid',
     displayName: 'Outra conta de teste',
   }

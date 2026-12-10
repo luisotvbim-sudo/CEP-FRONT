@@ -8,7 +8,7 @@ test('public Windows download keeps only the title and download card without a s
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/api/')) apiCalls.push(request.url())
   })
-  await page.goto('/download/')
+  await page.goto('/download/', { waitUntil: 'domcontentloaded' })
   await expect(page).toHaveTitle('Download para Windows · CEP Horas')
   await expect(
     page.getByRole('heading', { name: 'Seu CEP Horas. Agora no Windows.' }),
@@ -23,7 +23,6 @@ test('public Windows download keeps only the title and download card without a s
   await expect(page.getByText('Windows 10 22H2 / Windows 11 24H2+ · x64', { exact: true })).toBeVisible()
   await expect(page.getByText('Baixe, abra e pronto — não precisa de administrador.', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Baixar .NET Desktop Runtime' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Baixar WebView2 Runtime' })).toHaveCount(0)
   await expect(page.locator('main section')).toHaveCount(1)
   await expect(page.locator('main details')).toHaveCount(0)
   expect(apiCalls).toEqual([])

@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import { NotificationApi } from './api'
 
-describe('notification scoping and command safety', () => {
+describe('notification routes and command safety', () => {
   const make = () => {
     const request = vi.fn().mockResolvedValue({})
     return {
       request,
-      api: new NotificationApi({ request }, 'org-selected'),
+      api: new NotificationApi({ request }),
     }
   }
-  it('never scopes global settings or schedules to the selected organization', async () => {
+  it('uses settings and schedule routes', async () => {
     const { request, api } = make()
     await api.saveSettings({ toleranceMinutes: 30, automaticEnabled: false, version: 'version-1' })
     expect(request).toHaveBeenCalledWith('PATCH', '/time-control/settings', {
@@ -30,12 +30,12 @@ describe('notification scoping and command safety', () => {
       '/time-control/notification-schedules/schedule-id?version=old-version',
     )
   })
-  it('scopes dispatch preview and submission, retaining the caller idempotency key', async () => {
+  it('uses dispatch routes, retaining the caller idempotency key', async () => {
     const { request, api } = make()
     await api.preview('sprint', '')
     expect(request).toHaveBeenLastCalledWith(
       'GET',
-      '/organization/time-control/notification-dispatches/preview?period=sprint&organizationId=org-selected',
+      '/organization/time-control/notification-dispatches/preview?period=sprint',
     )
     const body = {
       userId: null,
@@ -47,11 +47,11 @@ describe('notification scoping and command safety', () => {
     await api.send(body)
     expect(request).toHaveBeenLastCalledWith(
       'POST',
-      '/organization/time-control/notification-dispatches?organizationId=org-selected',
+      '/organization/time-control/notification-dispatches',
       body,
     )
   })
-  it('always reads the authenticated personal inbox, without organization override', async () => {
+  it('reads the authenticated personal inbox', async () => {
     const { request, api } = make()
     await api.inbox(2, true)
     expect(request).toHaveBeenLastCalledWith(

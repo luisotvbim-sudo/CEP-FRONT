@@ -1,22 +1,18 @@
-# CEP Horas — front web e app Windows
+﻿# CEP Horas — web e aplicativo Windows
 
-Esta worktree `feature/reestruturacao-t10` substitui o host WPF/WebView2, o serviço e o MSI corporativo pelo projeto [CepHoras.App](desktop/CepHoras.App). A decisão de produto está no `PLANO-REESTRUTURACAO-2026-12-10.md` do CEP-ORQUESTRADOR. T3, T5 e T6 da API ainda não entregaram o contrato final; o app usa temporariamente o snapshot atual e não inventa dados de PJ, tarefas ou refresh pessoal.
+Esta branch reúne a T7 e a T10 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web tem o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações**. Colaboradores permite incluir CLT/PJ, trocar tipo, remover e reenviar convite. Painel e Relatórios aguardam a T8; as telas pessoais atuais aguardam a T9. Uma conta técnica recebe somente a orientação para entrar com uma conta ADM da Conceito e o botão de saída.
+
+O projeto [CepHoras.App](desktop/CepHoras.App) é WPF nativo, sem WebView, serviço ou controle de energia. A página pública `/download` aponta para o instalador por usuário do canal estável. Publicar os assets Velopack da versão nova é etapa separada do build e da publicação web.
 
 ## Desenvolvimento
 
-Web: Node 22.12+ e pnpm 11.19.0. Execute `pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm lint`, `pnpm test`, `pnpm build` e `pnpm test:e2e` conforme a alteração. O proxy Vite envia `/api` a `http://127.0.0.1:8080`.
+Web: Node 22.12+ e pnpm 11.19.0. Sem Node local, use Docker:
 
-Windows: SDK .NET 10 e Windows x64. Execute `dotnet build desktop/CepHoras.App -c Release`, `dotnet run --project desktop/CepHoras.App.Tests -c Release` e `dotnet run --project desktop/CepHoras.App -c Debug`. No Debug, `CEP_API_URL` aceita HTTPS ou HTTP somente em loopback; no Release o destino é `https://api.cep.lat`.
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app node:24 sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm lint && pnpm test && pnpm build"
+docker run --rm --ipc=host -v "${PWD}:/app" -w /app mcr.microsoft.com/playwright:v1.63.0-noble sh -c "corepack enable && pnpm test:e2e"
+```
 
-Para gerar o instalador e o pacote de atualização: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-app.ps1 -Version 1.0.0`. Nas versões seguintes, passe `-PreviousReleaseDir .local/app/<versão-anterior>/release` para gerar também o delta. Artefatos ficam em `.local/app/<versão>/release`; essa pasta é local e não deve entrar no Git. Na release GitHub, publicar o instalador, manifesto e os pacotes da versão nova; o pacote anterior copiado para gerar o delta pertence à release anterior. Publicação é uma etapa separada.
+Windows: SDK .NET 10 e Windows x64. Execute `dotnet build desktop/CepHoras.App -c Release`, `dotnet run --project desktop/CepHoras.App.Tests -c Release` e `dotnet run --project desktop/CepHoras.App -c Debug`. Para empacotar: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-app.ps1 -Version 1.0.0`. Veja [aplicativo Windows](docs/aplicativo-windows.md).
 
-## Estado e contratos
-
-- [Contexto desta branch](docs/CONTEXTO-ATUAL.md)
-- [App Windows e distribuição](docs/aplicativo-windows.md)
-- [Especificação funcional](docs/produto/especificacao-funcional.md)
-- [Compatibilidade da API](docs/compatibilidade-backend.md)
-- [Índice de contratos](docs/README.md)
-- [Deploy web](deploy/README.md)
-
-Código, CI, instalação local, release GitHub e produção são evidências distintas. Sem a API nova e uma conta de teste autorizada, não há validação autenticada de ponta a ponta do dia.
+O Vite encaminha `/api` a `http://127.0.0.1:8080`. Testes com fixtures verificam interface e contrato; não comprovam integração real, release ou produção. Veja [contexto atual](docs/CONTEXTO-ATUAL.md), [compatibilidade da API](docs/compatibilidade-backend.md), [Colaboradores](docs/colaboradores.md), [índice de contratos](docs/README.md) e [deploy web](deploy/README.md).

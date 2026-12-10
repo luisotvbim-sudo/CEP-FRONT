@@ -2,13 +2,12 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { fixture, ids } from './admin-fixture'
 
-for (const leader of [false, true]) {
-  test(`personal bell preserves explicit reading and accessible navigation (${leader ? 'leader' : 'member'})`, async ({
+test('personal bell preserves explicit reading and accessible navigation', async ({
     page,
   }) => {
     let read = false
     const writes: string[] = []
-    await fixture(page, { role: 'user', leader })
+    await fixture(page, { role: 'user' })
     await expect(
       page.getByRole('button', { name: 'Minhas notificações', exact: true }),
     ).toBeVisible()
@@ -69,7 +68,7 @@ for (const leader of [false, true]) {
     expect(box!.x).toBeGreaterThanOrEqual(0)
     expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
     await page.screenshot({
-      path: `test-results/bell-${leader ? 'leader' : 'member'}-${test.info().project.name}.png`,
+      path: `test-results/bell-${test.info().project.name}.png`,
     })
     await page.getByRole('heading', { name: 'Minha jornada', exact: true }).click()
     await expect(panel).toHaveCount(0)
@@ -78,5 +77,4 @@ for (const leader of [false, true]) {
     await expect(
       page.getByRole('heading', { name: 'Minhas notificações', exact: true }),
     ).toBeVisible()
-  })
-}
+})

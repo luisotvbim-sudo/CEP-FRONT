@@ -1,247 +1,88 @@
-import { useLogout } from '../auth/useLogout'
-import { AccountControls } from '../components/AccountControls'
 import { useCallback, useMemo, useState } from 'react'
-import {
-  ClipboardList,
-  History,
-  Link2,
-  Megaphone,
-  RefreshCw,
-  ShieldCheck,
-  UserRoundCog,
-  Users,
-  UsersRound,
-} from 'lucide-react'
+import { Bell, ChartNoAxesCombined, FileText, Settings, Users } from 'lucide-react'
 import logo from '../assets/conceito-logo.png'
 import type { AuthClient, AuthSession } from '../auth/auth-client'
+import { useLogout } from '../auth/useLogout'
+import { AccountControls } from '../components/AccountControls'
 import { FormNotice } from '../components/FormNotice'
-import { AdminApi, type Person } from './api'
-import { PeoplePage } from './PeoplePage'
-import { InvitePage } from './InvitePage'
-import { SyncPage } from './SyncPage'
-import { TeamsPage } from './TeamsPage'
-import { HistoryPage } from './HistoryPage'
-import { HoursSummaryPage } from './HoursSummaryPage'
-import { UsersPage } from './UsersPage'
+import { Inbox, NotificationBell, NotificationSettings, SendNotification, useNotificationApi } from '../notifications'
+import { AdminApi } from './api'
+import { CollaboratorsPage } from './CollaboratorsPage'
 import { AuditPage } from './AuditPage'
-
+import { IntegrationStatus } from './IntegrationStatus'
 import './admin.css'
-import {
-  Analyses,
-  Inbox,
-  NotificationBell,
-  NotificationSettings,
-  SendNotification,
-  useNotificationApi,
-  useOpenInbox,
-} from '../notifications'
 
 const navigation = [
-  { id: 'people', label: 'Pessoas', icon: Users },
-  { id: 'invite', label: 'Associar e convidar', icon: Link2 },
-  { id: 'sync', label: 'Sincronização', icon: RefreshCw },
-  { id: 'teams', label: 'Times', icon: UsersRound },
-  { id: 'history', label: 'Histórico', icon: History },
-  { id: 'users', label: 'Usuários', icon: UserRoundCog },
-  { id: 'audit', label: 'Auditoria', icon: ClipboardList },
-  { id: 'notifications', label: 'Minhas notificações', icon: ClipboardList },
-  { id: 'analyses', label: 'Análises e erros', icon: History },
-  { id: 'send', label: 'Enviar aviso', icon: ClipboardList },
-  { id: 'settings', label: 'Configurações globais', icon: ShieldCheck },
-  { id: 'hoursSummary', label: 'Resumo', icon: History },
+  { id: 'dashboard', label: 'Painel', icon: ChartNoAxesCombined },
+  { id: 'collaborators', label: 'Colaboradores', icon: Users },
+  { id: 'reports', label: 'Relatórios', icon: FileText },
+  { id: 'notices', label: 'Avisos', icon: Bell },
+  { id: 'settings', label: 'Configurações', icon: Settings },
 ] as const
 type Page = (typeof navigation)[number]['id']
-  const desktopNavigation = navigation.filter(({ id }) => id !== 'hoursSummary')
 
-const workspaces: {
-  label: string
-  icon: typeof Users
-  pages: [Page, ...Page[]]
-  related?: Page
-}[] = [
-  { label: 'Pessoas', icon: Users, pages: ['people', 'teams', 'users'], related: 'invite' },
-  { label: 'Horas', icon: History, pages: ['hoursSummary', 'history', 'analyses', 'sync'] },
-  { label: 'Comunicação', icon: Megaphone, pages: ['send'] },
-  { label: 'Configurações', icon: ShieldCheck, pages: ['settings', 'audit'] },
-]
-
-function pageLabel(page: Page) {
-  return navigation.find((item) => item.id === page)?.label
+function ComingSoon({ title }: { title: string }) {
+  return <section className="admin-panel"><h1>{title}</h1><p>Em construção.</p></section>
 }
 
-export function AdminShell({
-  client,
-  session,
-  onLogout,
-  organization,
-  onChangeOrganization,
-}: {
+export function AdminShell({ client, session, onLogout }: {
   client: AuthClient
   session: AuthSession
   onLogout(): void
-  organization?: { id: string; name: string }
-  onChangeOrganization?(): void
 }) {
-  const api = useMemo(() => new AdminApi(client, organization?.id), [client, organization?.id])
-  const notifications = useNotificationApi(client, organization?.id)
-  useOpenInbox(() => setPage('notifications'))
-  const [page, setPage] = useState<Page>('people')
-  const [person, setPerson] = useState<Person | null>(null)
+  const api = useMemo(() => new AdminApi(client), [client])
+  const notifications = useNotificationApi(client)
+  const [page, setPage] = useState<Page>('dashboard')
+  const [settingsSection, setSettingsSection] = useState<'rules' | 'audit' | 'integrations'>('rules')
+  const [noticesSection, setNoticesSection] = useState<'send' | 'inbox'>('send')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notificationRevision, setNotificationRevision] = useState(0)
   const closeNotifications = useCallback(() => setNotificationsOpen(false), [])
-  const web = true
-  const workspace = workspaces.find((area) => area.pages.includes(page) || area.related === page)
-  const action = useLogout(client, onLogout)
+  const logout = useLogout(client, onLogout)
   function navigate(next: Page) {
     setPage(next)
-    if (next !== 'history') setPerson(null)
     window.scrollTo({ top: 0 })
   }
-  return (
-    <div className="admin-app">
-      <aside className={web ? 'admin-sidebar coordinator-sidebar' : 'admin-sidebar'}>
-        <img src={logo} alt="Conceito Engenharia" />
-        <div className="admin-product">
-          <span className="product-mark">C</span>
-          <div>
-            <strong>CEP Horas</strong>
-            <span>Coordenação</span>
-          </div>
+  const title = navigation.find((item) => item.id === page)?.label
+  return <div className="admin-app">
+    <aside className="admin-sidebar coordinator-sidebar">
+      <img src={logo} alt="Conceito Engenharia" />
+      <div className="admin-product"><span className="product-mark">C</span><div><strong>CEP Horas</strong><span>ADM</span></div></div>
+      <nav aria-label="Navegação administrativa">
+        {navigation.map((item) => <button key={item.id} aria-current={page === item.id ? 'page' : undefined} onClick={() => navigate(item.id)}>
+          <item.icon size={18} strokeWidth={1.6} aria-hidden="true" />{item.label}
+        </button>)}
+      </nav>
+    </aside>
+    <div className="admin-main">
+      <header className="admin-header">
+        <div><span className="breadcrumb">ADM <span>/</span> <strong>{title}</strong></span>
+          <div><strong>CEP Horas · Conceito Engenharia</strong></div>
         </div>
-        {!web && <div className="nav-label">ORGANIZAÇÃO</div>}
-        <nav aria-label="Navegação administrativa">
-          {web
-            ? workspaces.map((area) => (
-                <button
-                  key={area.label}
-                  aria-current={workspace === area ? 'page' : undefined}
-                  onClick={() => {
-                    if (page !== area.pages[0]) navigate(area.pages[0])
-                  }}
-                >
-                  <area.icon size={18} strokeWidth={1.6} aria-hidden="true" />
-                  {area.label}
-                </button>
-              ))
-            : desktopNavigation.map((item) => (
-                <button
-                  key={item.id}
-                  aria-current={page === item.id ? 'page' : undefined}
-                  onClick={() => navigate(item.id)}
-                >
-                  <item.icon size={18} strokeWidth={1.6} />
-                  {item.label}
-                </button>
-              ))}
-        </nav>
-        {!web && (
-          <div className="sidebar-bottom">
-            <ShieldCheck size={18} />
-            <span>
-              {organization
-                ? 'Administrador técnico · organização selecionada'
-                : 'Acesso de coordenador restrito à organização da sessão'}
-            </span>
-          </div>
-        )}
-      </aside>
-      <div className="admin-main">
-        <header className="admin-header">
-          <div>
-            <span className="breadcrumb">
-              Coordenação <span>/</span> <strong>{pageLabel(page)}</strong>
-            </span>
-            {organization && (
-              <div>
-                <strong>{organization.name}</strong>{' '}
-                <button className="text-button" onClick={onChangeOrganization}>
-                  Trocar organização
-                </button>
-              </div>
-            )}
-          </div>
-          <AccountControls
-            displayName={session.user.displayName}
-            fallbackName="Coordenador"
-            fallbackInitial="A"
-            roleLabel={organization ? 'Administrador técnico' : 'Coordenador da organização'}
-            pending={action.pending}
-            onLogout={action.logout}
-          >
-            {web && (
-              <NotificationBell
-                api={notifications}
-                open={notificationsOpen}
-                revision={notificationRevision}
-                poll={page !== 'notifications'}
-                onOpen={() => setNotificationsOpen(true)}
-                onClose={closeNotifications}
-                onAll={() => {
-                  closeNotifications()
-                  navigate('notifications')
-                }}
-              />
-            )}
-          </AccountControls>
-        </header>
-        {web && workspace && workspace.pages.length > 1 && (
-          <nav className="coordinator-sections" aria-label={`Seções de ${workspace.label}`}>
-            {workspace.pages.map((section) => (
-              <button
-                key={section}
-                aria-current={page === section ? 'page' : undefined}
-                onClick={() => {
-                  if (page !== section) navigate(section)
-                }}
-              >
-                {section === 'people' ? 'Diretório' : pageLabel(section)}
-              </button>
-            ))}
-          </nav>
-        )}
-        <main className="admin-content">
-          <FormNotice error={action.error} />
-          {page === 'people' && (
-            <PeoplePage
-              api={api}
-              onAssociate={() => navigate('invite')}
-              onHistory={(value) => {
-                setPerson(value)
-                navigate('history')
-              }}
-            />
-          )}
-          {page === 'invite' && (
-            <InvitePage
-              api={api}
-              onPeople={() => navigate('people')}
-              onSync={() => navigate('sync')}
-            />
-          )}
-          {page === 'sync' && <SyncPage api={api} />}
-          {page === 'teams' && <TeamsPage api={api} />}
-          {page === 'history' && <HistoryPage api={api} initialPerson={person} />}
-          {web && page === 'hoursSummary' && (
-            <HoursSummaryPage client={client} organizationId={organization?.id} />
-          )}
-          {page === 'users' && <UsersPage api={api} />}
-          {page === 'audit' && <AuditPage api={api} />}
-          {page === 'notifications' && (
-            <Inbox
-              api={notifications}
-              onRead={() => setNotificationRevision((revision) => revision + 1)}
-            />
-          )}
-          {page === 'settings' && <NotificationSettings api={notifications} />}
-          {page === 'send' && <SendNotification api={notifications} peopleApi={api} />}
-          {page === 'analyses' && <Analyses api={notifications} peopleApi={api} />}
-        </main>
-        <footer className="admin-footer">
-          <span>CEP Horas · Conceito Engenharia</span>
-          <span>Fuso de apresentação: America/Sao_Paulo</span>
-        </footer>
-      </div>
+        <AccountControls displayName={session.user.displayName} fallbackName="ADM" fallbackInitial="A" roleLabel="ADM" pending={logout.pending} onLogout={logout.logout}>
+          <NotificationBell api={notifications} open={notificationsOpen} revision={notificationRevision} poll={page !== 'notices' || noticesSection !== 'inbox'} onOpen={() => setNotificationsOpen(true)} onClose={closeNotifications} onAll={() => { closeNotifications(); setNoticesSection('inbox'); navigate('notices') }} />
+        </AccountControls>
+      </header>
+      {page === 'settings' && <nav className="coordinator-sections" aria-label="Seções de Configurações">
+        {([['rules', 'Tolerância e agendamentos'], ['audit', 'Auditoria'], ['integrations', 'Integrações']] as const).map(([id, label]) =>
+          <button key={id} aria-current={settingsSection === id ? 'page' : undefined} onClick={() => setSettingsSection(id)}>{label}</button>)}
+      </nav>}
+      {page === 'notices' && <nav className="coordinator-sections" aria-label="Seções de Avisos">
+        <button aria-current={noticesSection === 'send' ? 'page' : undefined} onClick={() => setNoticesSection('send')}>Enviar aviso e histórico</button>
+        <button aria-current={noticesSection === 'inbox' ? 'page' : undefined} onClick={() => setNoticesSection('inbox')}>Meus avisos</button>
+      </nav>}
+      <main className="admin-content">
+        <FormNotice error={logout.error} />
+        {page === 'dashboard' && <ComingSoon title="Painel" />}
+        {page === 'collaborators' && <CollaboratorsPage client={client} />}
+        {page === 'reports' && <ComingSoon title="Relatórios" />}
+        {page === 'notices' && noticesSection === 'send' && <SendNotification api={notifications} peopleApi={api} />}
+        {page === 'notices' && noticesSection === 'inbox' && <Inbox api={notifications} onRead={() => setNotificationRevision((v) => v + 1)} />}
+        {page === 'settings' && settingsSection === 'rules' && <NotificationSettings api={notifications} />}
+        {page === 'settings' && settingsSection === 'audit' && <AuditPage api={api} />}
+        {page === 'settings' && settingsSection === 'integrations' && <IntegrationStatus api={api} />}
+      </main>
+      <footer className="admin-footer"><span>CEP Horas · Conceito Engenharia</span><span>Fuso de apresentação: America/Sao_Paulo</span></footer>
     </div>
-  )
+  </div>
 }

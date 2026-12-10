@@ -121,7 +121,7 @@ export function LoginForm({
         <p>
           Ainda não tem acesso?
           <br />
-          <span>Solicite um convite ao coordenador da sua organização.</span>
+          <span>Peça um convite ao ADM.</span>
         </p>
       </div>
       <button

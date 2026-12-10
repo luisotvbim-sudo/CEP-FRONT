@@ -34,7 +34,7 @@ function PeriodRecords({
             person && <DailyHistory key={`${from}:${to}`} person={person} source="" />
           ) : (
             <Empty title="Nenhum registro importado neste período">
-              <p>Isso não significa zero horas. Confira a atualização das fontes em Meu histórico.</p>
+              <p>Confira se há lançamentos no Monday ou ponto no VR em Meu histórico.</p>
             </Empty>
           )}
         </>
@@ -65,17 +65,17 @@ export function PersonalPeriodHistory({
       <h2>Histórico do período</h2>
       <p className="muted">
         Registros importados de Monday e VR Mais de {date(from)} a {date(to)}. A conferência acima
-        lê as fontes agora; este histórico pode ter outro horário de atualização.
+        usa os dados atuais; este histórico pode ter outro horário de atualização.
       </p>
       {associationPending ? (
-        <Loading text="Localizando sua associação…" />
+        <Loading text="Localizando seu cadastro…" />
       ) : associationError ? (
         <QueryError error={associationError} retry={retryAssociation} />
       ) : personId ? (
         <PeriodRecords api={api} personId={personId} from={from} to={to} />
       ) : (
         <Empty title="Seus registros ainda não estão disponíveis">
-          <p>Não encontramos uma pessoa associada à sua conta. Peça ao coordenador para conferir.</p>
+          <p>Peça ao ADM para conferir seu cadastro.</p>
         </Empty>
       )}
     </section>

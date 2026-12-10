@@ -14,7 +14,7 @@ export type ActivateInvitation = {
 }
 export type AuthSession = { user: User; expiresAt: string }
 
-// The web UI consumes this interface through same-origin HTTP.
+// The web UI keeps its access token only in memory.
 export interface AuthClient {
   login(credentials: Credentials): Promise<AuthSession>
   logout(): Promise<void>
@@ -234,7 +234,6 @@ export class HttpAuthClient implements AuthClient {
       !/^\/time-control\/(settings|notification-schedules(?:\/[0-9a-f-]{36})?)(\?|$)/i.test(path) &&
       !/^\/me\/notifications(?:\/received|\/[0-9a-f-]{36}\/read)?(\?|$)/i.test(path) &&
       !(method === 'GET' && /^\/me\/time-control\/overview(\?|$)/.test(path)) &&
-      path.split('?')[0] !== '/admin/organizations' &&
       path !== '/me'
     )
       throw new Error('Unsupported API route')
@@ -249,6 +248,8 @@ export class HttpAuthClient implements AuthClient {
       if (!(error instanceof AuthError) || error.status !== 401 || epoch !== this.epoch) throw error
       if (token === this.accessToken) await this.refresh()
       else if (this.refreshFlight) await this.refreshFlight
+      // A write is never sent twice. The refreshed token is used by the next action.
+      if (method !== 'GET') throw error
       try {
         response = await this.send(method, path, body, this.accessToken)
       } catch (retryError) {
@@ -259,7 +260,9 @@ export class HttpAuthClient implements AuthClient {
     }
     if (epoch !== this.epoch)
       throw new AuthError('Sua sessão foi encerrada.', undefined, 'session_expired', 401)
-    return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
+    if (response.status === 204) return undefined as T
+    const payload = await response.text()
+    return payload ? (JSON.parse(payload) as T) : (undefined as T)
   }
 
   async login(credentials: Credentials): Promise<AuthSession> {

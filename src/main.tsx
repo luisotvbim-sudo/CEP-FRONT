@@ -9,11 +9,15 @@ import { DownloadPage } from './download/DownloadPage'
 const root = createRoot(document.getElementById('root')!)
 
 if (location.pathname.replace(/\/$/, '') === '/download') {
-  root.render(<StrictMode><DownloadPage /></StrictMode>)
-} else if (import.meta.env.DEV && new URLSearchParams(location.search).get('preview') === 'analysis') {
-  void import('./preview/AnalysisPreview').then(({ AnalysisPreview }) => {
-    root.render(<StrictMode><AnalysisPreview /></StrictMode>)
-  })
+  root.render(
+    <StrictMode>
+      <DownloadPage />
+    </StrictMode>,
+  )
 } else {
-  root.render(<StrictMode><App client={new HttpAuthClient()} /></StrictMode>)
+  root.render(
+    <StrictMode>
+      <App client={new HttpAuthClient()} />
+    </StrictMode>,
+  )
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { collectPages, organizationPath, query } from './query'
+import { collectPages, query } from './query'
 
-describe('query and organization boundaries', () => {
+describe('query parameters', () => {
   it('encodes user input and keeps false and zero while dropping absent filters', () => {
     const values = new URLSearchParams(
       query({
@@ -19,19 +19,6 @@ describe('query and organization boundaries', () => {
     })
     expect(query({ empty: '' })).toBe('')
   })
-  it('replaces an existing scope, without duplicate organization parameters', () => {
-    const path = organizationPath('/organization/users?search=a%26b&organizationId=old', 'org/new')
-    const values = new URLSearchParams(path.split('?')[1])
-    expect(values.get('search')).toBe('a&b')
-    expect(values.getAll('organizationId')).toEqual(['org/new'])
-  })
-  it.each(['/me/notifications', '/time-control/settings', '/admin/organizations'])(
-    'never applies selected scope to %s',
-    (path) => {
-      expect(() => organizationPath(path, 'org')).toThrow('organization route')
-      expect(organizationPath(path)).toBe(path)
-    },
-  )
 })
 
 describe('complete paginated directories', () => {

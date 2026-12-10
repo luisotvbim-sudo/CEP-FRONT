@@ -6,9 +6,9 @@ import { Badge, Empty, Loading, PageHeading, QueryError } from './ui'
 import { FormNotice } from '../components/FormNotice'
 
 const sourceAdvice: Record<string, string> = {
-  monday_responsible_column_unavailable: 'Peça ao coordenador para revisar a coluna de responsável configurada no Monday.',
+  monday_responsible_column_unavailable: 'Peça ao ADM para revisar a coluna de responsável no Monday.',
   monday_multiple_responsibles: 'Há item com vários responsáveis. Corrija a atribuição na origem antes de atualizar novamente.',
-  monday_invalid_configuration: 'Peça ao coordenador para revisar a configuração do Monday no servidor.',
+  monday_invalid_configuration: 'Peça ao ADM para revisar a configuração do Monday.',
 }
 
 export function SyncPage({ api, allowFull = true, embedded = false, onCompleted }: {
@@ -40,10 +40,10 @@ export function SyncPage({ api, allowFull = true, embedded = false, onCompleted 
           onClick={() => void start()}
         >
           <RefreshCw size={17} aria-hidden="true" className={running ? 'spin' : ''} />
-          {running ? 'Reprocessando dados…' : 'Revalidar Monday e VR Mais (20 dias)'}
+          {running ? 'Atualizando dados…' : 'Atualizar Monday e VR (20 dias)'}
         </button>
         <p id="history-reprocess-help" className="muted">
-          Revalida os últimos 20 dias inclusivos das duas fontes. Confira o resultado de Monday e VR Mais abaixo.
+          Atualiza os últimos 20 dias. Confira o resultado do Monday e do VR abaixo.
         </p>
         <FormNotice error={error} />
         <QueryError error={pollError} retry={() => void refresh()} />
@@ -69,7 +69,7 @@ export function SyncPage({ api, allowFull = true, embedded = false, onCompleted 
       />
       <div className="admin-panel sync-control">
         <div>
-          <h2>Atualizar dados das fontes</h2>
+          <h2>Atualizar Monday e VR</h2>
           <p>
             A coleta é feita pela API. Uma falha no Monday não descarta o resultado válido do VR
             Mais, e vice-versa.
@@ -111,7 +111,7 @@ export function SyncPage({ api, allowFull = true, embedded = false, onCompleted 
           <Empty title={error?.code === 'sync_already_running' ? 'Outra atualização está em andamento' : 'Nenhuma sincronização registrada'}>
             <p>{error?.code === 'sync_already_running'
               ? 'Aguarde e tente novamente. Seu histórico anterior não foi atualizado por esta tentativa.'
-              : 'Inicie a coleta para verificar a disponibilidade das fontes e importar os perfis.'}</p>
+              : 'Atualize para ver os perfis disponíveis.'}</p>
           </Empty>
         </div>
       ) : (
@@ -246,7 +246,7 @@ export function SyncPage({ api, allowFull = true, embedded = false, onCompleted 
               })}
             </div>
             <p className="page-footnote">
-              A data desta tentativa não equivale ao último sucesso de todas as fontes. Resultados
+              A data desta tentativa não equivale ao último sucesso do Monday e do VR. Resultados
               parciais não confirmam cobertura completa.
             </p>
           </>

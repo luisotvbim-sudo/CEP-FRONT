@@ -32,7 +32,7 @@ export function Inbox({
       ) : (
         <PageHeading
           title="Minhas notificações"
-          description="Mensagens e análises no horário original. Avisos recuperados depois de uma desconexão não representam uma conferência atual."
+          description="Leia seus avisos e confira os detalhes."
           action={
             <button className="secondary-button" onClick={result.reload}>
               Atualizar
@@ -67,8 +67,7 @@ export function Inbox({
                   </strong>
                   {row.deliveredAt && (
                     <p className="muted">
-                      Recebimento registrado em {timestamp(row.deliveredAt)}. A análise mantém o
-                      corte original abaixo.
+                      Recebido em {timestamp(row.deliveredAt)}.
                     </p>
                   )}
                   <p>{row.message}</p>

@@ -15,6 +15,7 @@ export function SendNotification({
   peopleApi: AdminApi
 }) {
   const people = useQuery(() => peopleApi.visiblePeople(), [peopleApi])
+  const [recipientScope, setRecipientScope] = useState<'all' | 'person'>('all')
   const [userId, setUserId] = useState('')
   const [period, setPeriod] = useState<Period>('daily')
   const [message, setMessage] = useState('')
@@ -22,7 +23,10 @@ export function SendNotification({
   const [notice, setNotice] = useState('')
   const [page, setPage] = useState(1)
   const dispatches = useQuery(() => api.dispatches(page), [api, page])
-  const preview = useQuery(() => api.preview(period, userId), [api, period, userId])
+  const preview = useQuery(
+    () => recipientScope === 'person' && !userId ? Promise.resolve(null) : api.preview(period, recipientScope === 'all' ? '' : userId),
+    [api, period, recipientScope, userId],
+  )
   const action = useAction()
   // The same key is retained after an uncertain network response; never resend blindly.
   const requestId = useRef(crypto.randomUUID())
@@ -45,10 +49,10 @@ export function SendNotification({
         className="admin-panel notification-form"
         onSubmit={(event) => {
           event.preventDefault()
-          if (!confirmed || !preview.data?.recipientCount) return
+          if (!confirmed || !preview.data?.recipientCount || (recipientScope === 'person' && !userId)) return
           void action.run(async () => {
             const result = await api.send({
-              userId: userId || null,
+              userId: recipientScope === 'person' ? userId : null,
               period,
               message: message.trim(),
               requestId: requestId.current,
@@ -63,26 +67,20 @@ export function SendNotification({
         }}
       >
         <QueryError error={people.error} retry={people.reload} />
-        <label>
-          Destinatário
-          <select
-            value={userId}
-            onChange={(e) => {
-              setUserId(e.target.value)
-              changed()
-            }}
-            disabled={action.pending}
-          >
-            <option value="">Todos do escopo autorizado</option>
-            {people.data
-              ?.filter((person) => person.userId)
-              .map((person) => (
-                <option key={person.id} value={person.userId!}>
-                  {person.displayName} · {person.email}
-                </option>
-              ))}
+        <fieldset className="unframed employment-options">
+          <legend>Destinatário</legend>
+          <label><input type="radio" name="recipientScope" checked={recipientScope === 'all'} onChange={() => { setRecipientScope('all'); changed() }} /> Todos</label>
+          <label><input type="radio" name="recipientScope" checked={recipientScope === 'person'} onChange={() => { setRecipientScope('person'); changed() }} /> Uma pessoa</label>
+        </fieldset>
+        {recipientScope === 'person' && <label>
+          Escolha a pessoa
+          <select value={userId} onChange={(e) => { setUserId(e.target.value); changed() }} disabled={action.pending}>
+            <option value="">Selecione</option>
+            {people.data?.filter((person) => person.userId).map((person) => (
+              <option key={person.id} value={person.userId!}>{person.displayName} · {person.email}</option>
+            ))}
           </select>
-        </label>
+        </label>}
         <label>
           Análise
           <select
@@ -122,8 +120,7 @@ export function SendNotification({
           preview.data && (
             <p>
               Prévia: {preview.data.recipientCount} destinatário(s), de {date(preview.data.from)} a{' '}
-              {date(preview.data.to)}. Corte da prévia: {timestamp(preview.data.cutoff)}. A análise
-              usará o corte do processamento.
+              {date(preview.data.to)}. Dados consultados em {timestamp(preview.data.cutoff)}.
             </p>
           )
         )}
@@ -144,7 +141,8 @@ export function SendNotification({
             !confirmed ||
             preview.pending ||
             !preview.data?.recipientCount ||
-            !message.trim()
+            !message.trim() ||
+            (recipientScope === 'person' && !userId)
           }
         >
           Enviar notificação

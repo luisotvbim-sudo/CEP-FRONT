@@ -39,8 +39,7 @@ function SettingsForm({
     <form className="admin-panel notification-form" onSubmit={submit}>
       <h2>Regras globais</h2>
       <p>
-        Estas alterações afetam todas as organizações. Dados e destinatários permanecem restritos ao
-        escopo autorizado.
+        Estas alterações valem para toda a aplicação.
       </p>
       <label>
         Tolerância diária em minutos
@@ -63,7 +62,7 @@ function SettingsForm({
       </label>
       <p className="muted">
         Última alteração: {timestamp(value.updatedAt)}. Ao ativar, os horários cadastrados passam a
-        valer para todas as organizações.
+        valer para a Conceito Engenharia.
       </p>
       <FormNotice error={action.error} />
       {notice && <p role="status">{notice}</p>}
@@ -218,8 +217,7 @@ export function NotificationSettings({ api }: { api: NotificationApi }) {
         {deleting && (
           <div role="alert" className="admin-panel">
             <p>
-              Excluir o agendamento global das {deleting.localTime.slice(0, 5)}? Isso afeta todas as
-              organizações.
+              Excluir o agendamento das {deleting.localTime.slice(0, 5)}? Isso afeta os avisos da Conceito Engenharia.
             </p>
             <div className="button-row">
               <button
