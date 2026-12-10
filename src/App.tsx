@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Check, LoaderCircle, LogOut } from 'lucide-react'
 import logo from './assets/conceito-logo.png'
 import { errorMessage, type AuthClient, type AuthError, type AuthSession } from './auth/auth-client'
@@ -8,8 +8,6 @@ import { FormNotice } from './components/FormNotice'
 import { AdminShell } from './admin/AdminShell'
 import { SystemAdminShell } from './admin/SystemAdminShell'
 import { UserShell } from './user/UserShell'
-
-const DesktopPowerLayout = lazy(() => import('./power/PowerMenu'))
 
 export function App({ client }: { client: AuthClient }) {
   const [session, setSession] = useState<AuthSession | null>(null)
@@ -59,31 +57,6 @@ export function App({ client }: { client: AuthClient }) {
     document.title = session ? 'CEP Horas' : 'Entrar · CEP Horas'
   }, [session, client])
 
-  useEffect(() => {
-    if (!window.__CEP_DESKTOP__ || session || restoring) return
-    let active = true
-    const resume = () => {
-      void client
-        .restore()
-        .then((value) => {
-          if (active && value) {
-            setSession(value)
-            setNotice(undefined)
-          }
-        })
-        .catch(() => {
-          /* The login form remains available after an uncertain refresh. */
-        })
-    }
-    window.addEventListener('online', resume)
-    const timer = setInterval(resume, 60_000)
-    return () => {
-      active = false
-      clearInterval(timer)
-      window.removeEventListener('online', resume)
-    }
-  }, [client, session, restoring])
-
   async function logout() {
     if (pending) return
     setPending(true)
@@ -118,14 +91,7 @@ export function App({ client }: { client: AuthClient }) {
       else if (session.user.role === 'user') authenticated = <UserShell {...props} />
     }
   }
-  if (authenticated)
-    return window.__CEP_DESKTOP__ && window.chrome?.webview ? (
-      <Suspense fallback={<div role="status">Carregando aplicativo…</div>}>
-        <DesktopPowerLayout client={client}>{authenticated}</DesktopPowerLayout>
-      </Suspense>
-    ) : (
-      authenticated
-    )
+  if (authenticated) return authenticated
   return (
     <div className="app-shell">
       <header className="page-header">
@@ -154,8 +120,7 @@ export function App({ client }: { client: AuthClient }) {
                 <strong>{session.user.email}</strong>
               </div>
               <p className="small-copy">
-                Sua conta não possui um perfil ou vínculo de organização compatível com esta área.
-                Peça ao coordenador para conferir seu acesso.
+                Sua conta não tem acesso a esta área. Peça ao ADM para conferir seu cadastro.
               </p>
               <FormNotice error={error} />
               <button className="primary-button" onClick={logout} disabled={pending}>
@@ -185,13 +150,7 @@ export function App({ client }: { client: AuthClient }) {
       </main>
       <footer className="page-footer">
         <span>© {new Date().getFullYear()} Conceito Engenharia</span>
-        {!window.__CEP_DESKTOP__ ? (
-          <a className="login-download-link" href="/download">
-            Baixar aplicativo para Windows
-          </a>
-        ) : (
-          <span>Feito para conectar pessoas, projetos e tempo.</span>
-        )}
+        <a className="login-download-link" href="/download">Baixar aplicativo para Windows</a>
       </footer>
     </div>
   )

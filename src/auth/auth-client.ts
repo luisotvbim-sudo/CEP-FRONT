@@ -14,8 +14,7 @@ export type ActivateInvitation = {
 }
 export type AuthSession = { user: User; expiresAt: string }
 
-// The UI consumes this interface in the browser and in WebView2.
-// A native host can provide an adapter without exposing tokens to React.
+// The web UI keeps its access token only in memory.
 export interface AuthClient {
   login(credentials: Credentials): Promise<AuthSession>
   logout(): Promise<void>
@@ -234,9 +233,6 @@ export class HttpAuthClient implements AuthClient {
       !path.startsWith('/organization/') &&
       !/^\/time-control\/(settings|notification-schedules(?:\/[0-9a-f-]{36})?)(\?|$)/i.test(path) &&
       !/^\/me\/notifications(?:\/received|\/[0-9a-f-]{36}\/read)?(\?|$)/i.test(path) &&
-      !(method === 'POST' && path === '/me/time-control/power-action-check') &&
-      !(method === 'POST' && path === '/me/time-control/power-action-unlock') &&
-      !(method === 'GET' && /^\/me\/time-control\/power-action-status(\?|$)/.test(path)) &&
       !(method === 'GET' && /^\/me\/time-control\/overview(\?|$)/.test(path)) &&
       path.split('?')[0] !== '/admin/organizations' &&
       path !== '/me'
