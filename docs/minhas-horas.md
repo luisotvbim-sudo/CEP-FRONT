@@ -9,3 +9,7 @@ CLT pode informar um horário esquecido com `POST /api/v1/me/time-control/punch-
 O sino continua em `GET /me/notifications`, `POST /{id}/read` e `POST /read-all`. Atualizar agora chama `POST /me/time-control/refresh` uma vez por clique; resposta incerta não provoca repetição. O browser conserva apenas o access token em memória, com refresh em cookie protegido de mesma origem.
 
 Na API local observada em 10/12/2026, Alice e Hugo receberam HTTP 200 em `days` e `punch-justifications`, mas HTTP 403 em `holidays`; o ADM recebeu HTTP 200 em `holidays`. Portanto, a explicação nominal do feriado na sessão pessoal ainda depende da autorização da API executada. As capturas em `testes/ui/rodada-2-correcoes/` mostram a leitura real dessa instância, sem comprovar fontes externas ou produção.
+
+## T22
+
+`incomplete` ou VR desconhecido aparece como **A conferir — falta dado do ponto**, `folga` como **Folga** e `odd_punches` com orientação para conferir batidas ímpares. A indisponibilidade de feriados só aparece quando a consulta falha e o recorte contém um dia marcado como feriado; um recorte sem feriado não exibe esse aviso.

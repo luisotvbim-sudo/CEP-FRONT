@@ -136,7 +136,7 @@ test('instant dispatch uses server preview, confirmation and one retained key af
   await openCoordinatorPage(page, 'Enviar aviso')
   await page.getByRole('combobox', { name: 'Análise', exact: true }).selectOption('sprint')
   await page.getByLabel('Mensagem', { exact: true }).fill('Confira a sprint')
-  await expect(page.getByText('Prévia: 2 destinatário(s)', { exact: false })).toBeVisible()
+  await expect(page.getByText('Prévia: 2 pessoas podem receber', { exact: false })).toBeVisible()
   const send = page.getByRole('button', { name: 'Enviar notificação', exact: true })
   await expect(send).toBeDisabled()
   await page.getByLabel('Confirmo a mensagem').check()
@@ -312,6 +312,25 @@ test('dispatch polling keeps the visible history and message draft while updatin
   await expect(page.getByText('Concluído · Diário', { exact: true })).toBeVisible()
   await expect(message).toBeFocused()
   await expect(message).toHaveValue('Rascunho ainda em edição')
+})
+
+test('histórico mostra destinatário e contexto de envio do painel', async ({ page }) => {
+  await fixture(page)
+  await page.route('**/notification-dispatches**', async (route) => {
+    if (route.request().url().includes('/preview')) {
+      await route.fulfill({ json: { from: '2026-12-09', to: '2026-12-09', recipientCount: 1 } })
+      return
+    }
+    await route.fulfill({ json: {
+      items: [{ ...dispatchPage('Confira o dia', 'succeeded').items[0], recipientCount: 1,
+        panelPersonId: ids.person, panelCriterion: 'saldo', panelFrom: '2026-12-09', panelTo: '2026-12-09',
+        recipients: [{ personId: ids.person, userId: ids.user, name: 'Alice Exemplo',
+          from: '2026-12-09', to: '2026-12-09', days: ['2026-12-09'], message: 'Confira o dia' }] }],
+      total: 1, page: 1, pageSize: 20,
+    } })
+  })
+  await openCoordinatorPage(page, 'Enviar aviso')
+  await expect(page.getByText('Alice Exemplo · Índice: saldo · 09/12', { exact: false })).toBeVisible()
 })
 
 test('logout and another account discard an outstanding inbox poll', async ({ page }) => {

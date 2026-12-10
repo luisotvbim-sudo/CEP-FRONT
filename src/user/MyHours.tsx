@@ -7,23 +7,13 @@ import { hours, localToday, percent, updatedLabel } from '../admin/panel/panel-f
 import { overviewApi, type Overview, type OverviewPeriod } from './overview-api'
 import { createDaysApi, personalPeriod, validPersonalPeriod, type PersonalDays, type Holiday, type Justification, type PersonalDay } from './days-api'
 import './my-hours.css'
+import { dayStatus } from './day-status'
 
 type Choice = 'week' | 'previousWeek' | 'sprint' | 'month' | 'custom'
 const unknown = 'Horas ainda indisponíveis'
 function shown(value: number | null | undefined) { return <span title={value == null ? unknown : undefined}>{hours(value)}</span> }
 function date(day: string) { return `${day.slice(8, 10)}/${day.slice(5, 7)}` }
 function weekday(day: string) { const weekday = new Date(`${day}T12:00:00Z`).getUTCDay(); return weekday !== 0 && weekday !== 6 }
-function dayLabel(status?: string | null) {
-  switch (status?.toLowerCase()) {
-    case 'folga': return 'Folga'
-    case 'sem_ponto': return 'Sem ponto no VR'
-    case 'dia_morto': return 'Dia sem lançamento'
-    case 'feriado': return 'Feriado'
-    case 'fora_do_limite': return 'Fora do limite'
-    case 'contado': return 'Dentro do limite'
-    default: return 'A conferir'
-  }
-}
 function action(day: NonNullable<NonNullable<Overview['analysis']>['days']>[number]) {
   if (day.deltaSeconds == null || day.deltaSeconds === 0) return null
   const amount = hours(Math.abs(day.deltaSeconds))
@@ -172,7 +162,7 @@ export function MyHours({ client, person, associationPending, associationError, 
         {periodProblem && <p role="alert" className="my-hours-alert">{periodProblem}</p>}
         {period && <div className="my-hours-totals"><div><span>Monday</span><strong>{shown(period.analysis?.mondaySeconds)}</strong></div><div><span>{type === 'pj' ? 'Meta' : 'Ponto'}</span><strong>{shown(period.analysis?.baseSeconds)}</strong></div><div><span>Diferença</span><strong>{shown(period.analysis?.deltaSeconds)}</strong></div><div><span>Saldo %</span><strong>{percent(period.analysis?.saldoPercentual)}</strong></div><div><span>Diferença dos dias %</span><strong>{percent(period.analysis?.divergenciaPercentual)}</strong></div></div>}
           {!!actions.length && <aside className="my-hours-actions"><h2>O que ajustar</h2><ul>{actions.map((message, index) => <li key={index}><ArrowRight size={16} />{message}</li>)}</ul></aside>}
-          {!periodProblem && <div className="my-hours-days"><h2>Dias</h2>{days.map((item) => <article id={`dia-${item.day}`} key={item.day} className={expanded === item.day ? 'is-open' : ''}><button className="my-hours-day-button" aria-expanded={expanded === item.day} onClick={() => setExpanded(expanded === item.day ? null : item.day!)}><strong>{date(item.day!)}</strong><span>{dayLabel(item.status)}</span><span>Monday {hours(item.mondaySeconds)}</span><span>{type === 'pj' ? 'Meta' : 'Ponto'} {hours(type === 'pj' ? item.metaSeconds : item.vrSeconds)}</span><span>Diferença {hours(item.deltaSeconds)}</span></button>{expanded === item.day && <div className="my-hours-day-detail">{details(item, type)}</div>}</article>)}{holidays.filter((item) => item.date && item.date >= range.from && item.date <= range.to).map((item) => <p key={item.id}><strong>{date(item.date!)} · {item.name}</strong> — {item.countsAsHoliday ? 'Feriado' : 'Ponto facultativo'}</p>)}{holidayError && <p role="status">Feriados indisponíveis no momento.</p>}{!days.length && !loading && <p>Nenhum dia útil neste período.</p>}</div>}
+          {!periodProblem && <div className="my-hours-days"><h2>Dias</h2>{days.map((item) => <article id={`dia-${item.day}`} key={item.day} className={expanded === item.day ? 'is-open' : ''}><button className={`my-hours-day-button day-status-${dayStatus(item, type).color}`} aria-expanded={expanded === item.day} onClick={() => setExpanded(expanded === item.day ? null : item.day!)}><strong>{date(item.day!)}</strong><span>{dayStatus(item, type).label}</span><span>Monday {hours(item.mondaySeconds)}</span><span>{type === 'pj' ? 'Meta' : 'Ponto'} {hours(type === 'pj' ? item.metaSeconds : item.vrSeconds)}</span><span>Diferença {hours(item.deltaSeconds)}</span></button>{expanded === item.day && <div className="my-hours-day-detail">{item.status === 'odd_punches' && <p>Com este horário o dia ficou com batidas ímpares; confira.</p>}{details(item, type)}</div>}</article>)}{holidays.filter((item) => item.date && item.date >= range.from && item.date <= range.to).map((item) => <p key={item.id}><strong>{date(item.date!)} · {item.name}</strong> — {item.countsAsHoliday ? 'Feriado' : 'Ponto facultativo'}</p>)}{holidayError && days.some((item) => item.status === 'feriado') && <p role="status">Feriados indisponíveis no momento.</p>}{!days.length && !loading && <p>Nenhum dia útil neste período.</p>}</div>}
         {type === 'clt' && <section className="my-hours-points"><h2>Incluir ponto</h2><p>Esqueceu de bater o ponto? Informe o horário. Isso não altera seu ponto no VR Mais. Solicite a correção lá também.</p><form onSubmit={(event) => void includePoint(event)}><label>Dia <input type="date" value={pointDate} max={localToday()} onChange={(event) => setPointDate(event.target.value)} required /></label><label>Horário (HH:mm) <input type="time" value={pointTime} onChange={(event) => setPointTime(event.target.value)} required /></label><button disabled={pointBusy}>Informar horário esquecido</button></form>{pointError && <p role="alert">{pointError}</p>}<h3>Horários informados</h3>{justifications.map((item) => <div key={item.id}><strong>{date(item.date!)} · {item.time?.slice(0, 5)}</strong> · {item.state === 'pendente' ? `Pendente até ${new Date(item.expiraEm!).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : item.state === 'ajustada' ? 'Ajustado' : 'Não ajustado — peça o ajuste ao RH'} {item.state === 'pendente' && new Date(item.expiraEm!).getTime() > now && <button disabled={pointBusy} onClick={() => void removePoint(item.id!)}>Remover</button>}</div>)}</section>}
       </section>
       {selectedDay && !days.some((item) => item.day === selectedDay) && <p role="status" className="my-hours-alert">O aviso é de {date(selectedDay)}. Este dia ainda não pode ser aberto.</p>}

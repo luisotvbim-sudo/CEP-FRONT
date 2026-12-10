@@ -31,6 +31,9 @@
 .my-hours-days article { border-top:1px solid #e8e8e8; }
 .my-hours-day-button { display:grid; grid-template-columns:70px 1fr repeat(3,minmax(100px,auto)); gap:12px; width:100%; text-align:left; padding:12px 8px; border:0; background:transparent; font:inherit; cursor:pointer; align-items:center; }
 .my-hours-day-button:hover,.my-hours-days .is-open .my-hours-day-button { background:#fff6f0; }
+.my-hours-day-button.day-status-danger span:first-of-type { color:#b14332; font-weight:700; }
+.my-hours-day-button.day-status-warning span:first-of-type { color:#8d6000; font-weight:700; }
+.my-hours-day-button.day-status-success span:first-of-type { color:#277044; font-weight:700; }
 .my-hours-day-detail { padding:4px 16px 16px; color:#666; }
 .my-hours-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
 .my-hours-detail-grid h3 { color:#333; font-size:.95rem; margin:8px 0; }

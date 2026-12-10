@@ -15,6 +15,7 @@ import type { AuthClient } from '../../auth/auth-client'
 import { AuthError } from '../../auth/auth-client'
 import {
   createPanelApi,
+  exclusionLabel,
   type IndexKind,
   type NotifyPreview,
   type PanelData,
@@ -35,6 +36,7 @@ import {
   validatePanelPeriod,
 } from './panel-format'
 import './panel.css'
+import { dayStatus } from '../../user/day-status'
 
 type SortKey =
   | 'name'
@@ -49,14 +51,6 @@ type SortKey =
   | 'unadjusted'
   | 'situation'
 type Sort = { key: SortKey; direction: 'asc' | 'desc' }
-const dayLabels: Record<PanelDay['status'], string> = {
-  outside: 'Fora do limite',
-  dayOff: 'Folga',
-  missingPunch: 'Sem ponto no VR',
-  dead: 'Dia sem lançamento',
-  partial: 'Parcial',
-  ok: 'Dentro do limite',
-}
 const unknown = 'Dado ainda indisponível'
 
 function value(text: string) {
@@ -699,7 +693,7 @@ export function PanelPage({
                 {days.map((day) => (
                   <article key={day.day}>
                     <button
-                      className="limits-day-head"
+                      className={`limits-day-head day-status-${dayStatus(day, type).color}`}
                       aria-expanded={expandedDay === day.day}
                       onClick={() => setExpandedDay(expandedDay === day.day ? null : day.day)}
                     >
@@ -709,7 +703,7 @@ export function PanelPage({
                             timeZone: 'UTC',
                           })}
                         </strong>
-                        <small>{dayLabels[day.status]}</small>
+                        <small>{dayStatus(day, type).label}</small>
                       </span>
                       <span>
                         Monday {hours(day.mondaySeconds)} · {type === 'clt' ? 'VR' : 'Meta'}{' '}
@@ -730,6 +724,7 @@ export function PanelPage({
                         ) : (
                           <p>Sem tarefas neste dia.</p>
                         )}
+                        {day.status === 'odd_punches' && <p>Com este horário o dia ficou com batidas ímpares; confira.</p>}
                         {type === 'clt' && (
                           <>
                             <h3>Batidas do VR</h3>
@@ -785,6 +780,7 @@ export function PanelPage({
                   <div className="limits-recipient-list">
                     <p>{preview.people.length} {preview.people.length === 1 ? 'pessoa receberá' : 'pessoas receberão'} este aviso se o envio for confirmado.</p>
                     {notifyPerson === 'all' && !!preview.pendingInvites && <p>{preview.pendingInvites} pessoas não recebem: convite pendente. <button onClick={onCollaborators} disabled={!onCollaborators}>Reenviar convites</button></p>}
+                    {preview.excluded.map((person) => <p key={`excluded-${person.id}`}>{person.name}: {exclusionLabel(person.reason)}.</p>)}
                     {preview.people.length ? (
                       preview.people.map((person) => (
                         <article key={person.id}>
@@ -796,7 +792,7 @@ export function PanelPage({
                         </article>
                       ))
                     ) : (
-                      <p>Ninguém pode receber este aviso agora. Confira o índice e se a pessoa já aceitou o convite.</p>
+                      <p>Ninguém receberá este aviso neste período. {preview.excluded.length ? 'Veja os motivos acima.' : 'Não há problema elegível para avisar.'}</p>
                     )}
                   </div>
                 )}
@@ -822,7 +818,7 @@ export function PanelPage({
                     Confirmar envio
                   </button>
                 </div>
-                {preview && !preview.people.length && <p role="status">Nenhum destinatário disponível na prévia. Escolha outro período ou confira os convites.</p>}
+                {preview && !preview.people.length && <p role="status">Nenhum aviso será enviado neste período.</p>}
               </>
             )}
           </div>

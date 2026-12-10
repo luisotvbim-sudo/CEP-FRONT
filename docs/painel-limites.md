@@ -1,5 +1,9 @@
 # Painel de limites e Relatórios — T8/T9
 
+## T22
+
+O detalhe conserva o status da API; estados incompletos ou com VR desconhecido nunca viram **Dentro do limite**. Folga, feriado, dia sem lançamento, ponto ausente, batidas ímpares e dia em andamento têm rótulos e cores próprios. Batidas ímpares explicam que o horário informado precisa ser conferido. A prévia apresenta o motivo de cada pessoa que não receberá o aviso (`dentro_do_indice`, `sem_problema`, `convite_pendente`, `removido`, `sem_conta`); quando a API antiga omite o motivo, informa apenas que não há aviso elegível. O histórico usa destinatários e contexto do painel quando presentes no contrato T21.
+
 ## T19
 
 O painel abre com **Faltou lançar no Monday**: saldo do período negativo e pelo menos um dia fora do limite devolvido pela API. **Lançou a mais** e **Todas** ficam ao lado; a ordenação inicial põe a maior falta primeiro. O índice de 7% permanece em filtro separado. A exportação acompanha a visão e os filtros. O atalho **Semana passada** e as datas do período aparecem acima da tabela. Para CLT, `naoAjustadas` aparece por pessoa, no contador e no filtro; `vr.details[].justified` marca a batida no detalhe.
@@ -16,4 +20,4 @@ O botão individual e o coletivo chamam `POST .../notification-dispatches/panel-
 
 Base ou percentual ausente deixa a situação em **Dados insuficientes**, inclusive quando o sinalizador de destaque vier falso. Saldo % compara o total do Monday com a base; Divergência % soma as diferenças de cada dia. O exemplo na tela mostra −2h e +2h sobre 16h: saldo 0%, divergência 25%. Para PJ, a base é a meta e o dia útil sem Monday aparece como **Dia sem lançamento**. Até 480 px, as linhas são cartões com índices em expansão e ordenação própria. A tabela ampla conserva nome e cabeçalho durante a rolagem.
 
-O resultado de `panel-send` informa quantas pessoas a API aceitou no pedido, sem afirmar entrega. O histórico de envios disponível nesta versão da API não contém destinatário individual, dia afetado, texto final por pessoa ou horário de entrega/leitura. O Front não cria esses dados.
+O resultado de `panel-send` informa quantas pessoas a API aceitou no pedido, sem afirmar entrega. O contrato T21 acrescenta destinatários, dias, texto por pessoa e contexto do painel ao histórico, de modo opcional; a interface mostra somente os campos retornados.
