@@ -34,7 +34,7 @@ export function Analyses({
     <>
       <PageHeading
         title={ownUserId ? 'Minha análise' : 'Análises e relatórios de erros'}
-        description="Resultados calculados pelo backend, com corte e qualidade das fontes. Esta consulta não executa uma nova importação."
+        description="Confira os resultados do período e os dias que precisam de atenção."
         action={
           <button className="secondary-button" onClick={result.reload}>
             Atualizar consulta
@@ -121,8 +121,7 @@ export function Analyses({
         {!people.pending && !result.pending && result.data?.total === 0 && (
           <Empty title="Nenhuma análise disponível">
             <p>
-              O processamento diário e os envios geram análises. Ausência de resultado não significa
-              horas corretas ou zero horas.
+              Os resultados aparecerão depois da atualização dos dados.
             </p>
           </Empty>
         )}

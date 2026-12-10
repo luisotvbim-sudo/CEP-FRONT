@@ -10,27 +10,27 @@ import './overview.css'
 
 const messages: Record<OverviewStatus, { title: string; detail: string }> = {
   regular: {
-    title: 'Dentro da tolerância neste corte',
+    title: 'Dentro da tolerância',
     detail: 'Os dias consultados têm valores conhecidos dentro da tolerância.',
   },
   difference: {
     title: 'Há diferenças para conferir',
     detail:
-      'Revise os dias destacados e os registros nas fontes. Uma diferença não significa irregularidade.',
+      'Confira os dias destacados e os lançamentos no Monday e no VR.',
   },
   incomplete: {
     title: 'Ainda faltam informações',
     detail:
-      'A conferência não pôde concluir todo o período. Os valores indisponíveis não significam zero horas.',
+      'Confira os dias sem informação no Monday ou no VR.',
   },
   notAssociated: {
-    title: 'Sua associação precisa ser conferida',
-    detail: 'Peça ao coordenador para conferir a associação da sua conta ao Monday e ao VR Mais.',
+    title: 'Seu cadastro precisa ser conferido',
+    detail: 'Peça ao ADM para conferir seus perfis Monday e VR.',
   },
   inactiveIdentity: {
     title: 'Um cadastro de origem está inativo',
     detail:
-      'Peça ao coordenador para revisar seus cadastros nas fontes antes de conferir novamente.',
+      'Peça ao ADM para revisar seus perfis Monday e VR.',
   },
 }
 
@@ -96,7 +96,7 @@ export function PersonalOverview({
           </button>
         </div>
         {query.pending && (
-          <Loading text="Conferindo suas fontes. Esta consulta pode levar alguns instantes…" />
+          <Loading text="Conferindo Monday e VR…" />
         )}
         {query.error && (
           <div role="alert" className="overview-notice">
@@ -112,7 +112,7 @@ export function PersonalOverview({
                 ? 'Você pode continuar consultando seu histórico e seus avisos.'
                 : query.error.status === 429
                   ? 'O serviço limitou as consultas. O botão será liberado após a espera indicada.'
-                  : 'Tente novamente quando a conexão e as fontes estiverem disponíveis.'}
+                  : 'Tente novamente quando a conexão estiver disponível.'}
             </p>
             {value && (
               <p>O resultado abaixo é da conferência anterior, até {timestamp(value.cutoff)}.</p>
@@ -136,15 +136,15 @@ export function PersonalOverview({
               <dl className="overview-metrics">
                 <div>
                   <dt>Horas no VR Mais</dt>
-                  <dd>{duration(analysis.vrSeconds)}</dd>
+                  <dd title={analysis.vrSeconds == null ? 'Horas do VR ainda não disponíveis' : undefined}>{duration(analysis.vrSeconds)}</dd>
                 </div>
                 <div>
                   <dt>Horas no Monday</dt>
-                  <dd>{duration(analysis.mondaySeconds)}</dd>
+                  <dd title={analysis.mondaySeconds == null ? 'Horas do Monday ainda não disponíveis' : undefined}>{duration(analysis.mondaySeconds)}</dd>
                 </div>
                 <div>
                   <dt>{difference.label}</dt>
-                  <dd>{difference.duration}</dd>
+                  <dd title={!difference.known ? 'Diferença ainda não disponível' : undefined}>{difference.duration}</dd>
                 </div>
               </dl>
             )}

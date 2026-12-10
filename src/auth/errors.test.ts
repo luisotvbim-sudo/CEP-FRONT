@@ -8,7 +8,7 @@ describe('safe API errors', () => {
       correlationId: 'trace',
       detail: 'private SQL details',
     })
-    expect(failure.message).toContain('já está associado')
+    expect(failure.message).toContain('já está em uso')
     expect(failure).toMatchObject({
       code: 'external_identity_already_mapped',
       correlationId: 'trace',

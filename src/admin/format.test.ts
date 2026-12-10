@@ -3,7 +3,7 @@ import { date, duration, httpsUrl, invitationState, mondayDifference, timestamp,
 
 describe('administrative display rules', () => {
   it('distinguishes unknown duration, zero and totals greater than 24 hours', () => {
-    expect(duration(null)).toBe('Indisponível')
+    expect(duration(null)).toBe('—')
     expect(duration(0)).toBe('00:00')
     expect(duration(90061)).toBe('25:01:01')
   })
@@ -20,8 +20,8 @@ describe('administrative display rules', () => {
     })
     expect(mondayDifference(0)).toMatchObject({ label: 'Sem diferença', duration: '00:00' })
     expect(mondayDifference(null)).toMatchObject({
-      label: 'Diferença indisponível',
-      duration: 'Indisponível',
+      label: 'Diferença',
+      duration: '—',
       known: false,
     })
   })

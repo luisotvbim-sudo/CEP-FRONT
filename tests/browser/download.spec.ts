@@ -8,7 +8,7 @@ test('public Windows download keeps only the title and download card without a s
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/api/')) apiCalls.push(request.url())
   })
-  await page.goto('/download/')
+  await page.goto('/download/', { waitUntil: 'domcontentloaded' })
   await expect(page).toHaveTitle('Download para Windows · CEP Horas')
   await expect(
     page.getByRole('heading', { name: 'Seu CEP Horas. Agora no Windows.' }),

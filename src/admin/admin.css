@@ -267,6 +267,24 @@
   align-items: center;
   gap: 9px;
 }
+.employment-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0 0;
+}
+.employment-options legend { font-weight: 700; margin-bottom: 9px; }
+.employment-options label { display: inline-flex; align-items: center; gap: 7px; }
+.collaborator-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.collaborator-form .identity-picker { min-width: 0; }
+.collaborator-form .identity-options { max-height: 320px; overflow-y: auto; }
+.admin-app button:focus-visible,
+.admin-app a:focus-visible,
+.admin-app summary:focus-visible {
+  outline: 2px solid #bd591c;
+  outline-offset: 3px;
+}
 .admin-panel p {
   font-size: 12px;
   line-height: 1.8;

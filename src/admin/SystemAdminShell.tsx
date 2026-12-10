@@ -6,7 +6,7 @@ import { FormNotice } from '../components/FormNotice'
 import { AdminShell } from './AdminShell'
 import type { Paged } from './api'
 import './admin.css'
-import { Inbox, NotificationSettings, useNotificationApi, useOpenInbox } from '../notifications'
+import { Inbox, NotificationSettings, useNotificationApi } from '../notifications'
 
 type Organization = components['schemas']['OrganizationResponse']
 
@@ -25,9 +25,6 @@ export function SystemAdminShell({
   const [showCreate, setShowCreate] = useState(false)
   const [globalPage, setGlobalPage] = useState<'settings' | 'inbox' | null>(null)
   const notifications = useNotificationApi(client)
-  useOpenInbox(() => {
-    if (!selected) setGlobalPage('inbox')
-  })
 
   const list = useQuery(
     () =>
@@ -59,7 +56,7 @@ export function SystemAdminShell({
         products: ['revit', 'zwcad'],
       })
       setShowCreate(false)
-      setNotice('Organização criada. O convite do coordenador foi colocado na fila de envio.')
+      setNotice('Organização criada. O convite do ADM foi colocado na fila de envio.')
       reload(1)
     })
   }
@@ -98,7 +95,7 @@ export function SystemAdminShell({
       <div className="admin-main">
         <header className="admin-header">
           <div>
-            <strong>CEP Horas · Administração técnica da plataforma</strong>
+            <strong>CEP Horas · ADM</strong>
             <p>{session.user.displayName}</p>
           </div>
           <button
@@ -116,7 +113,7 @@ export function SystemAdminShell({
         </header>
         <main className="admin-content">
           <h1>Organizações</h1>
-          <p>Selecione a organização que deseja administrar. Seu acesso global permanece ativo.</p>
+          <p>Selecione a organização que deseja administrar.</p>
           <div className="button-row">
             <button className="secondary-button" onClick={() => setGlobalPage('settings')}>
               Configurações globais
@@ -155,11 +152,11 @@ export function SystemAdminShell({
                 />
               </label>
               <label>
-                E-mail do coordenador da organização
+                E-mail do ADM da organização
                 <input name="email" type="email" required maxLength={320} disabled={pending} />
               </label>
               <p>
-                Ao criar, será enviado um convite para este coordenador, com acesso a Revit e ZWCAD.
+                Ao criar, será enviado um convite para este ADM, com acesso a Revit e ZWCAD.
               </p>
               <button className="primary-button" disabled={pending}>
                 {pending ? 'Criando…' : 'Criar e convidar'}

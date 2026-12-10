@@ -39,8 +39,7 @@ function SettingsForm({
     <form className="admin-panel notification-form" onSubmit={submit}>
       <h2>Regras globais</h2>
       <p>
-        Estas alterações afetam todas as organizações. Dados e destinatários permanecem restritos ao
-        escopo autorizado.
+        Estas alterações valem para toda a aplicação.
       </p>
       <label>
         Tolerância diária em minutos

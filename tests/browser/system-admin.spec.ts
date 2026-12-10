@@ -12,7 +12,8 @@ test('global administrator selects and switches organization without mixing scop
     .filter({ hasText: 'Organização A' })
     .getByRole('button', { name: 'Administrar' })
     .click()
-  await expect(page.getByRole('heading', { name: 'Pessoas', exact: true })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Navegação administrativa' }).getByRole('button', { name: 'Colaboradores' }).click()
+  await expect(page.getByRole('heading', { name: 'Colaboradores', exact: true })).toBeVisible()
   await expect
     .poll(() =>
       calls.some(
@@ -27,6 +28,7 @@ test('global administrator selects and switches organization without mixing scop
     .filter({ hasText: 'Organização B' })
     .getByRole('button', { name: 'Administrar' })
     .click()
+  await page.getByRole('navigation', { name: 'Navegação administrativa' }).getByRole('button', { name: 'Colaboradores' }).click()
   await expect
     .poll(() =>
       calls.some(

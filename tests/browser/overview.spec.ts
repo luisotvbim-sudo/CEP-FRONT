@@ -4,10 +4,10 @@ import { fixture, ids } from './admin-fixture'
 import { personalOverview } from '../fixtures/overview'
 
 for (const [status, title] of [
-  ['regular', 'Dentro da tolerância neste corte'],
+  ['regular', 'Dentro da tolerância'],
   ['difference', 'Há diferenças para conferir'],
   ['incomplete', 'Ainda faltam informações'],
-  ['notAssociated', 'Sua associação precisa ser conferida'],
+  ['notAssociated', 'Seu cadastro precisa ser conferido'],
   ['inactiveIdentity', 'Um cadastro de origem está inativo'],
 ] as const) {
   test(`personal overview ${status} keeps the concise summary and period history`, async ({
@@ -20,8 +20,8 @@ for (const [status, title] of [
     await expect(page.getByText(/Conferido até/)).toBeVisible()
     expect(calls.filter((call) => call.path.includes('/overview')).length).toBe(1)
     if (status === 'incomplete') {
-      await expect(page.locator('.overview-metrics').getByText('Indisponível', { exact: true })).toHaveCount(3)
-      await expect(page.locator('.overview-metrics').getByText('Diferença indisponível')).toBeVisible()
+      await expect(page.locator('.overview-metrics').getByText('—', { exact: true })).toHaveCount(3)
+      await expect(page.locator('.overview-metrics').getByText('Diferença', { exact: true })).toBeVisible()
     } else if (status === 'difference') {
       await expect(page.locator('.overview-metrics').getByText('Faltando no Monday')).toBeVisible()
     } else if (status === 'regular') {
@@ -44,7 +44,7 @@ for (const [status, title] of [
 
 test('positive Monday delta is shown as extra time relative to VR Mais', async ({ page }) => {
   await fixture(page, { role: 'user' })
-  await expect(page.getByRole('heading', { name: 'Dentro da tolerância neste corte' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dentro da tolerância' })).toBeVisible()
   const response = personalOverview('difference')
   response.analysis = {
     ...response.analysis!,
@@ -65,7 +65,7 @@ test('failed refresh preserves previous cutoff and does not expose source intern
 }) => {
   await fixture(page, { role: 'user' })
   await expect(
-    page.getByRole('heading', { name: 'Dentro da tolerância neste corte' }),
+    page.getByRole('heading', { name: 'Dentro da tolerância' }),
   ).toBeVisible()
   await page.route('**/me/time-control/overview?**', (route) =>
     route.fulfill({ status: 503, json: { code: 'private_secret_diagnostic' } }),
@@ -84,7 +84,7 @@ test('failed refresh preserves previous cutoff and does not expose source intern
 test('older API and retry-after have explicit recovery without polling', async ({ page }) => {
   await fixture(page, { role: 'user' })
   await expect(
-    page.getByRole('heading', { name: 'Dentro da tolerância neste corte' }),
+    page.getByRole('heading', { name: 'Dentro da tolerância' }),
   ).toBeVisible()
   await page.route('**/me/time-control/overview?**', (route) =>
     route.fulfill({ status: 404, json: {} }),
@@ -108,7 +108,7 @@ test('rapid period selection reads only the last choice and logout removes perso
 }) => {
   const calls = await fixture(page, { role: 'user' })
   await expect(
-    page.getByRole('heading', { name: 'Dentro da tolerância neste corte' }),
+    page.getByRole('heading', { name: 'Dentro da tolerância' }),
   ).toBeVisible()
   await page.getByLabel('Período oficial').selectOption('weekly')
   await page.getByLabel('Período oficial').selectOption('sprint')
@@ -121,7 +121,7 @@ test('rapid period selection reads only the last choice and logout removes perso
     .toBe(1)
   await page.getByRole('button', { name: 'Sair da conta' }).click()
   await expect(page.getByRole('button', { name: 'Entrar na minha conta' })).toBeVisible()
-  await expect(page.getByText('Dentro da tolerância neste corte')).toHaveCount(0)
+  await expect(page.getByText('Dentro da tolerância')).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Histórico do período' })).toHaveCount(0)
 })
 
@@ -156,7 +156,7 @@ test('history failure offers retry without hiding the live overview', async ({ p
   })
   await page.getByLabel('Período oficial').selectOption('previousDay')
   await expect(history.getByRole('button', { name: 'Tentar novamente' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Dentro da tolerância neste corte' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dentro da tolerância' })).toBeVisible()
   await history.getByRole('button', { name: 'Tentar novamente' }).click()
   await expect(history.getByRole('button', { name: 'Expandir dia 20/09/2026' })).toBeVisible()
   expect(attempts).toBe(2)

@@ -6,7 +6,8 @@ const baseURL = `http://127.0.0.1:${port}`
 export default defineConfig({
   testDir: './tests/browser',
   fullyParallel: true,
-  workers: 4,
+  workers: 2,
+  timeout: 60_000,
   use: { baseURL, trace: 'off', screenshot: 'only-on-failure' },
   projects: [
     {

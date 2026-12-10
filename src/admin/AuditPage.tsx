@@ -14,13 +14,13 @@ export function AuditPage({ api }: { api: AdminApi }) {
     <>
       <PageHeading
         title="Auditoria"
-        description="Eventos administrativos da organização, não o histórico de justificativas ou conciliação."
+        description="Veja as ações administrativas registradas."
       />
       <div className="admin-panel">
         <div className="panel-toolbar">
           <div>
             <h2>Eventos recentes</h2>
-            <p>As ações são registradas pela API no escopo da organização selecionada.</p>
+            <p>As ações da organização aparecem aqui.</p>
           </div>
           <button className="secondary-button" onClick={events.reload} disabled={events.pending}>
             Atualizar

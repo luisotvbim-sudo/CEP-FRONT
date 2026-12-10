@@ -9,8 +9,6 @@ export type Person = Schema['WorkforcePersonResponse']
 export type Identity = Schema['ExternalWorkforceIdentityResponse']
 export type Source = Schema['ExternalWorkforceSource']
 export type Sync = Schema['WorkforceSyncResponse']
-export type Team = Schema['WorkforceTeamResponse']
-export type Assignment = Schema['TeamAssignmentResponse']
 export type TimeRecord = Schema['WorkforceTimeRecordResponse']
 export type Invitation = Schema['InvitationResponse']
 export type User = Schema['UserResponse']
@@ -60,30 +58,6 @@ export class AdminApi {
   synchronize(full: boolean) {
     return this.request<Sync>('POST', `${root}/synchronizations${query({ full })}`)
   }
-  teams(includeInactive: boolean, asOf: string) {
-    return this.request<Team[]>('GET', `${root}/teams${query({ includeInactive, asOf })}`)
-  }
-  createTeam(name: string) {
-    return this.request<Team>('POST', `${root}/teams`, { name })
-  }
-  updateTeam(id: string, name: string, isActive: boolean) {
-    return this.request<Team>('PATCH', `${root}/teams/${encodeURIComponent(id)}`, {
-      name,
-      isActive,
-    })
-  }
-  assignments(teamId: string, includeHistory: boolean, asOf: string) {
-    return this.request<Assignment[]>(
-      'GET',
-      `${root}/teams/${encodeURIComponent(teamId)}/assignments${query({ includeHistory, asOf })}`,
-    )
-  }
-  users(search: string, page = 1) {
-    return this.request<Paged<User>>(
-      'GET',
-      `/organization/users${query({ search, page, pageSize: 12, status: 'active' })}`,
-    )
-  }
   organizationUsers(search = '', status?: Schema['UserStatus'], page = 1) {
     return this.request<Paged<User>>(
       'GET',
@@ -100,20 +74,6 @@ export class AdminApi {
     return this.request<AuditEvent[]>(
       'GET',
       `/organization/audit${query({ before, pageSize: 50 })}`,
-    )
-  }
-  assign(teamId: string, body: Schema['CreateTeamAssignmentRequest']) {
-    return this.request<Assignment>(
-      'POST',
-      `${root}/teams/${encodeURIComponent(teamId)}/assignments`,
-      body,
-    )
-  }
-  endAssignment(teamId: string, id: string, effectiveTo: string) {
-    return this.request<Assignment>(
-      'PATCH',
-      `${root}/teams/${encodeURIComponent(teamId)}/assignments/${encodeURIComponent(id)}/end`,
-      { effectiveTo },
     )
   }
   history(input: {

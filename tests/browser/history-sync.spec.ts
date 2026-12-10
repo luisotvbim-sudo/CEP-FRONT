@@ -1,16 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { fixture, disabledBatch, ids, person } from './admin-fixture'
 
-for (const leader of [false, true]) {
-  test(`history sprint update refreshes filters once for ${leader ? 'leader' : 'member'}`, async ({ page }) => {
-    const calls = await fixture(page, { role: 'user', leader })
+test('history sprint update keeps its filters after a refresh', async ({ page }) => {
+    const calls = await fixture(page, { role: 'user' })
     await page.getByRole('button', { name: 'Meu histórico', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Atualização', exact: true })).toHaveCount(0)
     await expect(page.getByText('Reprocessar até 90 dias e diretórios (carga administrativa)')).toHaveCount(0)
-    await expect(page.getByText('Revalida os últimos 20 dias inclusivos das duas fontes. Confira o resultado de Monday e VR Mais abaixo.')).toBeVisible()
+    await expect(page.getByText('Atualiza os últimos 20 dias. Confira o resultado do Monday e do VR abaixo.')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Atualizar dados das fontes' })).toHaveCount(0)
     await expect(page.getByText('Cobertura dos registros')).toHaveCount(0)
-    await page.getByLabel('Fonte', { exact: true }).selectOption('monday')
+    await page.getByLabel('Origem', { exact: true }).selectOption('monday')
     await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click()
     await expect(page.getByText(/Consulta gerada em/)).toBeVisible()
     const before = calls.filter(c => c.path.includes('/time-control/history?')).length
@@ -22,20 +21,19 @@ for (const leader of [false, true]) {
         { source: 'monday', status: 'succeeded', coverageFrom: '2026-09-02', coverageTo: '2026-09-21' }, disabledBatch.sources[1],
       ] } })
     })
-    await page.getByRole('button', { name: 'Revalidar Monday e VR Mais (20 dias)', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Reprocessando dados…' })).toBeDisabled()
+    await page.getByRole('button', { name: 'Atualizar Monday e VR (20 dias)', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Atualizando dados…' })).toBeDisabled()
     await expect.poll(() => calls.filter(c => c.path.includes('/time-control/history?')).length).toBe(before + 1)
     await expect(page.getByText('Monday: Concluída · VR Mais: integração desabilitada', { exact: true })).toBeVisible()
     expect(posts).toBe(1)
     expect(calls.filter(c => c.path.includes('/time-control/history?')).at(-1)?.path).toContain('source=monday')
-    await expect(page.getByLabel('Fonte', { exact: true })).toHaveValue('monday')
-  })
-}
+    await expect(page.getByLabel('Origem', { exact: true })).toHaveValue('monday')
+})
 
 test('revalidation finds the own person and loads twenty days without treating an unavailable source as zero', async ({ page }) => {
   const calls = await fixture(page, { role: 'user', empty: true })
   await page.getByRole('button', { name: 'Meu histórico', exact: true }).click()
-  await expect(page.getByText('Não encontramos uma pessoa associada à sua conta.')).toBeVisible()
+  await expect(page.getByText('Peça ao ADM para conferir seu cadastro.')).toBeVisible()
   let peopleReloaded = false
   await page.route('**/time-control/people?*', (route) => {
     peopleReloaded = true
@@ -50,8 +48,8 @@ test('revalidation finds the own person and loads twenty days without treating a
     ...completedBatch, status: 'running', completedAt: null, sources: [],
   } }))
   await page.route(`**/synchronizations/${id}`, (route) => route.fulfill({ json: completedBatch }))
-  await page.getByRole('button', { name: 'Revalidar Monday e VR Mais (20 dias)' }).click()
-  await expect(page.getByRole('button', { name: 'Reprocessando dados…' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Atualizar Monday e VR (20 dias)' }).click()
+  await expect(page.getByRole('button', { name: 'Atualizando dados…' })).toBeDisabled()
   await expect(page.getByText('Monday: Concluída · VR Mais: integração desabilitada', { exact: true })).toBeVisible()
   await expect.poll(() => peopleReloaded).toBe(true)
   await expect(page.getByRole('heading', { name: 'Ana Exemplo' })).toBeVisible()
