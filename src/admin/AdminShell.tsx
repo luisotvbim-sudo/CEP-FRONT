@@ -71,7 +71,7 @@ export function AdminShell({ client, session, onLogout }: {
       </nav>}
       <main className="admin-content">
         <FormNotice error={logout.error} />
-        {page === 'dashboard' && <PanelPage client={client} />}
+        {page === 'dashboard' && <PanelPage client={client} onCollaborators={() => navigate('collaborators')} />}
         {page === 'collaborators' && <CollaboratorsPage client={client} />}
         {page === 'reports' && <ReportsPage client={client} />}
         {page === 'notices' && noticesSection === 'send' && <SendNotification api={notifications} peopleApi={api} />}

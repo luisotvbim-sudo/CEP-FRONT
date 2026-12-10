@@ -13,7 +13,7 @@ function iso(day: Date) {
   return day.toISOString().slice(0, 10)
 }
 export function selectedPeriod(
-  kind: 'today' | 'yesterday' | 'week' | 'sprint',
+  kind: 'today' | 'yesterday' | 'week' | 'previousWeek' | 'sprint',
   today = localToday(),
 ): Period {
   const day = new Date(`${today}T12:00:00Z`)
@@ -26,6 +26,13 @@ export function selectedPeriod(
     const monday = new Date(day)
     monday.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7))
     return { from: iso(monday), to: today }
+  }
+  if (kind === 'previousWeek') {
+    const monday = new Date(day)
+    monday.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7) - 7)
+    const sunday = new Date(monday)
+    sunday.setUTCDate(sunday.getUTCDate() + 6)
+    return { from: iso(monday), to: iso(sunday) }
   }
   return { from: `${today.slice(0, 8)}${Number(today.slice(8)) < 15 ? '01' : '15'}`, to: today }
 }

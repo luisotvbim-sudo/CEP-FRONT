@@ -392,6 +392,10 @@
   line-height: 1.6;
 }
 @media (max-width: 900px) { .table-scroll-hint { display: block; } }
+.limits-view { display:flex; flex-wrap:wrap; gap:4px; align-items:end; }
+.limits-view button { font:inherit; cursor:pointer; border:1px solid #d8d8d8; border-radius:8px; background:white; color:#333; padding:8px 10px; }
+.limits-view button[aria-pressed=true] { border-color:var(--action); background:#fff1e8; color:var(--action); font-weight:700; }
+.limits-view button:focus-visible { outline:2px solid var(--action); outline-offset:2px; }
 @media (max-width: 480px) {
   .limits-page .limits-table-scroll,.limits-page .table-scroll-hint { display: none; }
   .limits-mobile-cards { display: grid; gap: 12px; padding: 12px; }

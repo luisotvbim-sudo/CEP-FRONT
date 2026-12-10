@@ -8,13 +8,17 @@ export type WorkbookInput = {
   details: { person: PanelPerson; days: PanelDay[] }[]
   criterion: IndexKind
   onlyAbove: boolean
+  view?: 'missing' | 'extra' | 'all'
+  onlyUnadjusted?: boolean
   period: Period
 }
 function cell(value: string | number | null | undefined) {
   return value === '—' || value == null ? '' : value
 }
 function visible(person: PanelPerson, input: WorkbookInput) {
-  return !input.onlyAbove || above(person, input.criterion)
+  return (!input.onlyAbove || above(person, input.criterion)) &&
+    (!input.onlyUnadjusted || (person.unadjusted ?? 0) > 0) &&
+    (input.view === 'missing' ? person.differenceSeconds != null && person.differenceSeconds < 0 && person.outsideDays > 0 : input.view === 'extra' ? person.differenceSeconds != null && person.differenceSeconds > 0 && person.outsideDays > 0 : true)
 }
 function personRow(person: PanelPerson, type: 'clt' | 'pj', criterion: IndexKind) {
   return [
@@ -55,7 +59,7 @@ function sheet(
 }
 export async function buildPanelWorkbook(input: WorkbookInput) {
   const base = ['Colaborador', 'Monday']
-  const rest = ['Diferença', 'Saldo %', 'Divergência %', 'Dias fora']
+  const rest = ['Diferença', 'Saldo %', 'Diferença dos dias %', 'Dias fora']
   const tabs = [
     sheet(
       'CLT',
