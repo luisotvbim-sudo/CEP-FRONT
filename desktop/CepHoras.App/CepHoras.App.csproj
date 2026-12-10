@@ -14,6 +14,13 @@
     <StartupObject>CepHoras.App.App</StartupObject>
     <Version>1.0.0</Version>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(CepLocal)' == 'true'">
+    <DefineConstants>$(DefineConstants);CEP_LOCAL</DefineConstants>
+    <AssemblyTitle>CEP Horas (Local)</AssemblyTitle>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CepLocal)' == 'true'">
+    <AssemblyMetadata Include="CepLocalCertSha256" Value="$(CepLocalCertSha256)" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />

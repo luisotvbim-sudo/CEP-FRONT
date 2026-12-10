@@ -5,7 +5,11 @@ namespace CepHoras.App;
 internal static class StartupRegistration
 {
     private const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run";
+#if CEP_LOCAL
+    private const string Name = "CepHoras.App.Local";
+#else
     private const string Name = "CepHoras.App";
+#endif
     private const string Disabled = "startup.disabled";
     internal static bool IsEnabled(string directory) => !File.Exists(Path.Combine(directory, Disabled));
 

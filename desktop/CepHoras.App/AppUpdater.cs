@@ -8,6 +8,11 @@ internal sealed class AppUpdater
     private readonly SemaphoreSlim gate = new(1, 1);
     internal async Task CheckAsync()
     {
+#if CEP_LOCAL
+        // A variante local não se atualiza pelo GitHub.
+        await Task.CompletedTask;
+        return;
+#else
         if (!await gate.WaitAsync(0)) return;
         try
         {
@@ -23,5 +28,6 @@ internal sealed class AppUpdater
             // Network and local packaging errors are retried on the next scheduled check.
         }
         finally { gate.Release(); }
+#endif
     }
 }
