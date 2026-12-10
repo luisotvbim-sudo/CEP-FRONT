@@ -1,5 +1,7 @@
 # Instalador corporativo do CEP Horas
 
+> Histórico anterior à T10. O novo instalador por usuário está documentado em [aplicativo Windows](aplicativo-windows.md). A remoção do MSI antigo cabe à TI; o novo app não tenta removê-lo.
+
 Referência Windows conferida em 06/10/2026: [contexto do instalador](CONTEXTO-INSTALADOR.md) e [auditoria 0.4.12](AUDITORIA-INSTALADOR-2026-10-06.md). As matrizes datadas de 04/10 abaixo são históricas; a auditoria separa código, draft, checks e homologação pendente.
 
 

@@ -1,5 +1,7 @@
 # Menu de energia: contrato e execução
 
+> Histórico anterior à reestruturação de 10/12/2026. O novo app não contém menu, serviço ou política de energia. A API conserva temporariamente respostas liberadas para máquinas com MSI antigo, conforme a seção 7 do plano no CEP-ORQUESTRADOR.
+
 Referência Windows conferida em 06/10/2026: [contexto do instalador](CONTEXTO-INSTALADOR.md) e [auditoria 0.4.12](AUDITORIA-INSTALADOR-2026-10-06.md). As matrizes datadas de 04/10 abaixo são históricas; a auditoria separa código, draft, checks e homologação pendente.
 
 

@@ -1,5 +1,7 @@
 # Análises e notificações — integração atual
 
+> Estado T10: o novo app WPF usa `GET /me/notifications`, `POST /me/notifications/received` e leitura por ID do contrato anterior a T6. Guarda IDs vistos em DPAPI antes do ACK; o read-all dedicado e as novas mensagens dependem de T6. As referências abaixo ao host WebView/MSI são históricas; consultar [aplicativo Windows](aplicativo-windows.md).
+
 Contexto revisto em 04/10/2026. Código auditado: Front `eb63dbd`, API `b36c6e1`. Regras aprovadas em [contrato funcional](contrato-analises-notificacoes.md); visão e pendências em [especificação](produto/especificacao-funcional.md). Snapshots e tipos já incluem as operações deste recurso. Esta revisão não executou testes, envio ou homologação de produção.
 
 ## Interface autenticada

@@ -45,29 +45,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: dotnet build desktop/CepHoras.Desktop -c Debug
-      - run: dotnet build desktop/CepHoras.Desktop -c Release
-      - run: dotnet run --project desktop/CepHoras.Updates.Tests -c Release
-      - run: dotnet run --project desktop/CepHoras.Desktop.Tests -c Release
-      - run: dotnet build desktop/CepHoras.Control -c Release
-      - run: dotnet run --project desktop/CepHoras.Control.Tests -c Release
-      - name: Validate independent corporate MSI artifacts
+      - run: dotnet build desktop/CepHoras.App -c Release
+      - run: dotnet run --project desktop/CepHoras.App.Tests -c Release
+      - name: Package per-user Windows app
         shell: pwsh
-        run: |
-          ./scripts/build-corporate-msi.ps1 -Version 0.4.7
-          $bootstrap = '.local/corporate-msi/0.4.7/artifacts/CEP-Horas-Windows-win-x64.msi'
-          $originalHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $bootstrap).Hash
-          ./scripts/build-corporate-msi.ps1 -Version 0.4.8
-          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $bootstrap).Hash -ne $originalHash) {
-            throw 'Building 0.4.8 changed the previous 0.4.7 release artifact.'
-          }
-          ./scripts/test-corporate-msi.ps1 -PackagePath $bootstrap
+        run: ./scripts/build-app.ps1 -Version 1.0.0

@@ -20,25 +20,6 @@ export function Inbox({
   const result = useQuery(() => api.inbox(page, unread), [api, page, unread])
   const action = useAction()
   useEffect(() => {
-    // A navigation request is consumed only after this destination commits.
-    // Repeated intents also need acknowledgement when the Inbox is already open.
-    const acknowledge = () => {
-      const token = window.__CEP_INBOX_INTENT__
-      const documentId = window.__CEP_DOCUMENT_ID__
-      const bridge = window.chrome?.webview
-      if (!token || typeof documentId !== 'string' || !bridge) return
-      try {
-        bridge.postMessage({ type: 'cep-inbox-consumed', token, documentId })
-        if (window.__CEP_INBOX_INTENT__ === token) window.__CEP_INBOX_INTENT__ = undefined
-      } catch {
-        // A detached bridge must leave the intent available for another delivery.
-      }
-    }
-    window.addEventListener('cep-open-notifications', acknowledge)
-    acknowledge()
-    return () => window.removeEventListener('cep-open-notifications', acknowledge)
-  }, [])
-  useEffect(() => {
     const timer = setInterval(result.reload, 60_000)
     return () => clearInterval(timer)
   }, [result.reload])

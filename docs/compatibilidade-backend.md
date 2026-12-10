@@ -1,5 +1,7 @@
 # Compatibilidade CEP-FRONT × CEP-API
 
+> Estado T10 em 10/12/2026: `docs/openapi-backend-current.json`, `docs/openapi.json` e `src/auth/api-schema.d.ts` ainda refletem a API anterior a T3/T5/T6. O adaptador nativo consome apenas `overview?period=daily` e notificações existentes. Confirmar o commit da API nova antes de substituir snapshots e tipos; não copiar um contrato local antigo por cima deles. O plano de reestruturação do CEP-ORQUESTRADOR prevalece sobre as regras históricas abaixo.
+
 A correção da [Issue #30](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR/issues/30) depende da [API #27](https://github.com/luisotvbim-sudo/CEP-API/pull/27): a atualização normal passa a cobrir Monday e VR Mais por 20 dias inclusivos, e a própria associação/histórico ficam acessíveis sem vínculo vigente com time. A carga administrativa continua até 90 dias. Rotas e DTOs não mudam; os snapshots OpenAPI e tipos existentes permanecem válidos. A API local em `127.0.0.1:8080` não estava disponível nesta revisão, então a interface foi validada com fixtures, sem homologação de dados reais.
 
 Alteração de senha em 05/10/2026: ativação e recuperação permitem de 6 a 200 caracteres. Publicar primeiro a API com RequiredLength=6 e contratos atualizados; depois web/cliente Windows. Não muda rotas, payloads, tipos nem allowlist. Snapshots foram regenerados da API local da entrega: o gerador atual não publica limites de senha nos schemas desses records. Homologação com PostgreSQL e versão instalada permanece necessária.

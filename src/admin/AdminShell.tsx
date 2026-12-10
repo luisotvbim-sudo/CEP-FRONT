@@ -51,7 +51,7 @@ const navigation = [
   { id: 'hoursSummary', label: 'Resumo', icon: History },
 ] as const
 type Page = (typeof navigation)[number]['id']
-const desktopNavigation = navigation.filter(({ id }) => id !== 'hoursSummary')
+  const desktopNavigation = navigation.filter(({ id }) => id !== 'hoursSummary')
 
 const workspaces: {
   label: string
@@ -90,7 +90,7 @@ export function AdminShell({
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notificationRevision, setNotificationRevision] = useState(0)
   const closeNotifications = useCallback(() => setNotificationsOpen(false), [])
-  const web = !window.__CEP_DESKTOP__
+  const web = true
   const workspace = workspaces.find((area) => area.pages.includes(page) || area.related === page)
   const action = useLogout(client, onLogout)
   function navigate(next: Page) {

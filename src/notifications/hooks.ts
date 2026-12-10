@@ -13,7 +13,6 @@ export function useOpenInbox(open: () => void) {
       callback.current()
     }
     window.addEventListener('cep-open-notifications', listener)
-    if (window.__CEP_INBOX_INTENT__) listener()
     return () => window.removeEventListener('cep-open-notifications', listener)
   }, [])
 }

@@ -1,5 +1,7 @@
 # CEP Horas — especificação funcional
 
+> Reestruturação T10, 10/12/2026: esta especificação preserva IDs RF/RN/CA/D e a intenção histórica. Nos pontos de conflito (energia, perfis, times, CLT/PJ, app e distribuição), prevalece o `PLANO-REESTRUTURACAO-2026-12-10.md` do CEP-ORQUESTRADOR. Requisitos novos de T3/T5/T6 ainda não são funcionalidades implementadas nesta worktree.
+
 Revisão de contexto: 04/10/2026. Bases conferidas: CEP-API `b36c6e149b42253b44860d98c6ffe44f98c53dd6` e CEP-FRONT `eb63dbdc7f7bf83d0a4b51ee5567ed5aa80c138c`. Esta revisão preserva os IDs da visão original e incorpora as regras aprovadas em 29/09 e os contratos de energia. Descreve implementação e requisitos futuros separadamente; não comprova versão implantada, homologação das fontes ou funcionamento em uma máquina Windows.
 
 O [contrato de análises e notificações](../contrato-analises-notificacoes.md) registra as regras aprovadas. O [contexto atual do Front](../CONTEXTO-ATUAL.md) e os contratos especializados descrevem como foram implementadas. [Decisões e pendências](#9-decisões-d-01-a-d-13) conserva o que ainda exige definição ou validação. Para alterar comportamento, consulte o código e o OpenAPI da base de entrega.
