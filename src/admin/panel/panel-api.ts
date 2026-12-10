@@ -47,11 +47,13 @@ export function createPanelApi(client: AuthClient): PanelServices {
         const missing = new Set(request.candidateIds.filter((id) => !people.some((person) => person.id === id)))
         if (missing.size) {
           try {
+            const invitations = await client.request<{ id?: string; acceptedAt?: string | null; revokedAt?: string | null }[]>('GET', '/organization/invitations')
+            const pending = new Set(invitations.filter((item) => item.id && !item.acceptedAt && !item.revokedAt).map((item) => item.id))
             let page = 1
             let total = 0
             do {
-              const result = await client.request<{ items?: { id?: string; userId?: string | null }[]; total?: number }>('GET', `/organization/time-control/people${query({ page, pageSize: 100, includeRemoved: false })}`)
-              pendingInvites += (result.items ?? []).filter((person) => person.id && missing.has(person.id) && !person.userId).length
+              const result = await client.request<{ items?: { id?: string; userId?: string | null; invitationId?: string | null }[]; total?: number }>('GET', `/organization/time-control/people${query({ page, pageSize: 100, includeRemoved: false })}`)
+              pendingInvites += (result.items ?? []).filter((person) => person.id && missing.has(person.id) && !person.userId && person.invitationId && pending.has(person.invitationId)).length
               total = result.total ?? 0
               page++
             } while ((page - 1) * 100 < total)
