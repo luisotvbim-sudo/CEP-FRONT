@@ -10,6 +10,8 @@ import { AdminApi } from './api'
 import { CollaboratorsPage } from './CollaboratorsPage'
 import { AuditPage } from './AuditPage'
 import { IntegrationStatus } from './IntegrationStatus'
+import { PanelPage } from './panel/PanelPage'
+import { ReportsPage } from './reports/ReportsPage'
 import './admin.css'
 
 const navigation = [
@@ -20,10 +22,6 @@ const navigation = [
   { id: 'settings', label: 'Configurações', icon: Settings },
 ] as const
 type Page = (typeof navigation)[number]['id']
-
-function ComingSoon({ title }: { title: string }) {
-  return <section className="admin-panel"><h1>{title}</h1><p>Em construção.</p></section>
-}
 
 export function AdminShell({ client, session, onLogout }: {
   client: AuthClient
@@ -73,9 +71,9 @@ export function AdminShell({ client, session, onLogout }: {
       </nav>}
       <main className="admin-content">
         <FormNotice error={logout.error} />
-        {page === 'dashboard' && <ComingSoon title="Painel" />}
+        {page === 'dashboard' && <PanelPage client={client} />}
         {page === 'collaborators' && <CollaboratorsPage client={client} />}
-        {page === 'reports' && <ComingSoon title="Relatórios" />}
+        {page === 'reports' && <ReportsPage client={client} />}
         {page === 'notices' && noticesSection === 'send' && <SendNotification api={notifications} peopleApi={api} />}
         {page === 'notices' && noticesSection === 'inbox' && <Inbox api={notifications} onRead={() => setNotificationRevision((v) => v + 1)} />}
         {page === 'settings' && settingsSection === 'rules' && <NotificationSettings api={notifications} />}

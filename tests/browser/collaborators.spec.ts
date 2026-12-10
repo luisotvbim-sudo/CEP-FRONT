@@ -12,14 +12,25 @@ test('ADM menu has five items and no removed controls', async ({ page }) => {
   await fixture(page)
   const nav = page.getByRole('navigation', { name: 'Navegação administrativa' })
   await expect(nav.getByRole('button')).toHaveText(['Painel', 'Colaboradores', 'Relatórios', 'Avisos', 'Configurações'])
-  for (const label of ['Painel', 'Relatórios']) {
+  for (const [label, region] of [['Painel', 'Painel de limites'], ['Relatórios', 'Relatório da diferença de horas']]) {
     await nav.getByRole('button', { name: label }).click()
-    await expect(page.getByRole('heading', { name: label })).toBeVisible()
-    await expect(page.getByText('Em construção.')).toBeVisible()
+    await expect(page.getByRole('region', { name: region })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Painel em preparação' })).toBeVisible()
+    await expect(page.getByText('Os números chegam com a próxima atualização da API.')).toBeVisible()
   }
   await openCollaborators(page)
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(scan.violations).toEqual([])
+})
+
+test('Painel e Relatórios usam os dados da rota quando ela responde', async ({ page }) => {
+  const calls = await fixture(page, { panelReady: true })
+  await expect(page.getByRole('region', { name: 'Painel de limites' })).toContainText('Ana Martins')
+  await expect(page.getByRole('button', { name: 'Notificar', exact: true }).first()).toBeDisabled()
+  await page.getByRole('navigation', { name: 'Navegação administrativa' })
+    .getByRole('button', { name: 'Relatórios' }).click()
+  await expect(page.getByRole('region', { name: 'Relatório da diferença de horas' })).toContainText('Ana Martins')
+  expect(calls.filter((call) => call.path.startsWith('/api/v1/organization/time-control/limits-panel?')).length).toBeGreaterThanOrEqual(2)
 })
 
 test('incluir CLT exige perfil VR e envia o tipo escolhido', async ({ page }) => {

@@ -1,6 +1,6 @@
 # Compatibilidade CEP-FRONT × CEP-API
 
-A branch `feature/reestruturacao` reúne web T7 e app Windows T10. Painel e Relatórios aguardam a T8; as telas pessoais atuais aguardam a T9. O app nativo consome provisoriamente `overview?period=daily` e notificações existentes. O [contexto atual](CONTEXTO-ATUAL.md) delimita o que já funciona.
+A branch `feature/reestruturacao` reúne web T7/T8 e app Windows T10. Painel e Relatórios estão ligados, mas a leitura real aguarda a API T4; as telas pessoais atuais aguardam T9. O app nativo consome provisoriamente `overview?period=daily` e notificações existentes. O [contexto atual](CONTEXTO-ATUAL.md) delimita o que já funciona.
 
 ## Contrato consumido
 
@@ -10,6 +10,7 @@ Os arquivos [OpenAPI da API](openapi-backend-current.json), [OpenAPI consumido](
 |---|---|
 | Sessão | Login, refresh e logout web; refresh em cookie protegido de mesma origem, access token em memória |
 | Colaboradores | [Lista, inclusão CLT/PJ, troca de tipo, remoção e reenvio](colaboradores.md) pela API organizacional |
+| Painel e Relatórios | [Leituras T8 e exportação](painel-limites.md); rota T4 ainda ausente, 404 mostra preparação; prévia local usa fixtures |
 | Avisos | Prévia, envio para uma pessoa ou todos, histórico de envios e caixa pessoal |
 | Configurações | Tolerância, agendamentos, auditoria e último resultado das sincronizações |
 | Telas pessoais atuais | Visão pessoal, histórico e análises existentes até a T9 |

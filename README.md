@@ -1,6 +1,6 @@
 ﻿# CEP Horas — web e aplicativo Windows
 
-Esta branch reúne a T7 e a T10 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web tem o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações**. Colaboradores permite incluir CLT/PJ, trocar tipo, remover e reenviar convite. Painel e Relatórios aguardam a T8; as telas pessoais atuais aguardam a T9. Uma conta técnica recebe somente a orientação para entrar com uma conta ADM da Conceito e o botão de saída.
+Esta branch reúne T7, T8 e T10 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web tem o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações**. Colaboradores permite incluir CLT/PJ, trocar tipo, remover e reenviar convite. Painel e Relatórios usam a T8 e mostram preparação enquanto a rota da API T4 não está publicada; `?preview=panel` exibe dados fictícios apenas em desenvolvimento. O envio de avisos pelo painel aguarda T6. As telas pessoais atuais aguardam T9. Uma conta técnica recebe somente a orientação para entrar com uma conta ADM da Conceito e o botão de saída.
 
 O projeto [CepHoras.App](desktop/CepHoras.App) é WPF nativo, sem WebView, serviço ou controle de energia. A página pública `/download` aponta para o instalador por usuário do canal estável. Publicar os assets Velopack da versão nova é etapa separada do build e da publicação web.
 

@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { personalOverview } from '../fixtures/overview'
 import type { OverviewPeriod, OverviewStatus } from '../../src/user/overview-api'
+import { createPanelFixture } from '../../src/admin/panel/panel-fixture'
 
 export async function openCoordinatorPage(page: Page, label: string) {
   const navigation = page.getByRole('navigation', { name: 'Navegação administrativa' })
@@ -90,6 +91,7 @@ export async function fixture(
     role?: string
     empty?: boolean
     overviewStatus?: OverviewStatus
+    panelReady?: boolean
   } = {},
 ) {
   const calls: { path: string; method: string; body: any }[] = []
@@ -248,6 +250,14 @@ export async function fixture(
       })
     if (path === '/api/v1/time-control/notification-schedules' && method === 'GET')
       return route.fulfill({ json: [] })
+    if (path === '/api/v1/organization/time-control/limits-panel' && method === 'GET') {
+      if (!options.panelReady)
+        return route.fulfill({ status: 404, json: { code: 'route_not_found' } })
+      return route.fulfill({ json: await createPanelFixture().load(
+        url.searchParams.get('type') === 'pj' ? 'pj' : 'clt',
+        { from: url.searchParams.get('from') || '', to: url.searchParams.get('to') || '' },
+      ) })
+    }
     throw new Error(`Unexpected API call: ${method} ${path}`)
   })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
