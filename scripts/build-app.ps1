@@ -23,6 +23,6 @@ if (-not (Test-Path $vpk)) {
     dotnet tool install vpk --version 1.2.161 --tool-path $tools
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar vpk.' }
 }
-& $vpk pack --packId Conceito.CepHoras --packVersion $Version --packDir $publish --mainExe CepHoras.App.exe --packTitle 'CEP Horas' --channel stable --runtime win-x64 --outputDir $release
+& $vpk pack --packId Conceito.CepHoras --packVersion $Version --packDir $publish --mainExe CepHoras.App.exe --packTitle 'CEP Horas' --icon (Join-Path $root 'desktop/CepHoras.App/Assets/conceito.ico') --channel stable --runtime win-x64 --outputDir $release
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar instalador Velopack.' }
 Get-ChildItem -LiteralPath $release -File | Select-Object Name,Length,FullName
