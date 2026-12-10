@@ -1,19 +1,20 @@
 # Documentação do CEP-FRONT
 
-O [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR) prevalece sobre os contratos históricos. Esta branch contém T7, T8 e T10.
+O plano de reestruturação de 10/12/2026 no CEP-ORQUESTRADOR prevalece sobre os contratos históricos. Esta branch reúne a base T7/T8/T10 e a tela T9.
 
 | Documento | Uso |
 |---|---|
-| [Contexto atual](CONTEXTO-ATUAL.md) | Escopo implementado e dependências |
-| [Painel de limites](painel-limites.md) | Painel, Relatórios, prévia e contratos pendentes T4/T5/T6 |
-| [Colaboradores](colaboradores.md) | Cadastro CLT/PJ, remoção e rotas consumidas |
-| [Compatibilidade da API](compatibilidade-backend.md) | Snapshots e contrato pendente |
-| [OpenAPI real](openapi-backend-current.json) / [consumido](openapi.json) | Contratos técnicos anteriores à integração T1+T2/T4 |
+| [Contexto atual](CONTEXTO-ATUAL.md) | Escopo implementado e lacunas |
+| [Minhas horas](minhas-horas.md) | Tela pessoal e contrato consumido |
+| [Painel de limites](painel-limites.md) | Painel, Relatórios, prévia e envio |
+| [Colaboradores](colaboradores.md) | Cadastro CLT/PJ, remoção e rotas |
+| [Compatibilidade da API](compatibilidade-backend.md) | Snapshots, integração e limites |
+| [OpenAPI real](openapi-backend-current.json) / [consumido](openapi.json) | Contrato técnico da API integrada |
 | [Aplicativo Windows](aplicativo-windows.md) | WPF nativo, sessão e Velopack |
 | [Especificação funcional](produto/especificacao-funcional.md) | IDs RF/RN/CA/D históricos, sujeitos ao plano novo |
 | [Ativação](contrato-ativacao-convite.md) / [reenvio](contrato-reenvio-convite.md) | Convites e sessão |
-| [Histórico diário](historico-diario.md) / [acompanhamento pessoal](acompanhamento-pessoal.md) | Telas pessoais atuais até a T9 |
-| [Análises e notificações](contrato-analises-notificacoes.md) | Contrato anterior de avisos ainda consumido |
+| [Histórico diário](historico-diario.md) / [acompanhamento pessoal](acompanhamento-pessoal.md) | Contratos históricos; sucessor visual: Minhas horas |
+| [Análises e notificações](contrato-analises-notificacoes.md) | Regras anteriores; consultar OpenAPI integrado para a web atual |
 | [Deploy web](../deploy/README.md) | Publicação independente da web |
 
 Os documentos antigos de MSI, WebView e energia permanecem no Git como histórico; o sucessor para Windows é [aplicativo-windows.md](aplicativo-windows.md).

@@ -10,10 +10,12 @@ export function Inbox({
   api,
   compact = false,
   onRead,
+  onSelect,
 }: {
   api: NotificationApi
   compact?: boolean
   onRead?(): void
+  onSelect?(day: string): void
 }) {
   const [page, setPage] = useState(1)
   const [unread, setUnread] = useState(true)
@@ -41,6 +43,7 @@ export function Inbox({
         />
       )}
       <section className="admin-panel">
+        <button className="secondary-button" disabled={action.pending || !result.data?.items?.some((item) => !item.readAt)} onClick={() => void action.run(async () => { await api.readAll(); result.reload(); onRead?.() })}>Marcar todas como lidas</button>
         <label className="notification-check">
           <input
             type="checkbox"
@@ -71,6 +74,7 @@ export function Inbox({
                     </p>
                   )}
                   <p>{row.message}</p>
+                  {onSelect && row.affectedDates?.[0] && <button className="secondary-button" disabled={action.pending} onClick={() => void action.run(async () => { if (!row.readAt) await api.read(row.id); onRead?.(); onSelect(row.affectedDates![0]) })}>Abrir dia {row.affectedDates[0].slice(8, 10)}/{row.affectedDates[0].slice(5, 7)}</button>}
                   <details>
                     <summary>Ver análise anexada</summary>
                     <AnalysisDetails value={row.analysis} />

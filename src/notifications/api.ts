@@ -9,6 +9,7 @@ export const periodLabels: Record<Period, string> = {
   weekly: 'Semanal',
   sprint: 'Sprint',
   previousDay: 'Dia anterior',
+  custom: 'Datas livres',
 }
 export type Settings = Required<Schema['TimeSettingsResponse']>
 export type Schedule = Required<Schema['TimeScheduleResponse']>
@@ -16,6 +17,8 @@ export const kindLabels = {
   previousDay: 'Pendências de ontem',
   lunch: 'Conferência antes do almoço',
   endOfDay: 'Conferência antes de encerrar',
+  pjPreviousWeek: 'Semana anterior do PJ',
+  pjWeekProgress: 'Semana atual do PJ',
 }
 export type ScheduleInput = Schema['TimeScheduleRequest']
 export type Dispatch = Required<Schema['TimeDispatchResponse']>
@@ -73,6 +76,9 @@ export class NotificationApi {
   }
   read(id: string) {
     return this.client.request<void>('POST', `/me/notifications/${encodeURIComponent(id)}/read`, {})
+  }
+  readAll() {
+    return this.client.request<void>('POST', '/me/notifications/read-all', {})
   }
   reports(period: Period, page: number, workforcePersonId?: string, day?: string, issue?: string) {
     return this.client.request<Paged<Report>>(

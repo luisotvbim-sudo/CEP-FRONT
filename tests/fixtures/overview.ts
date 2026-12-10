@@ -19,6 +19,8 @@ export function personalOverview(
       deltaSeconds: delta,
       partial: period !== 'previousDay',
       issues,
+      status: status === 'difference' ? 'fora_do_limite' : status === 'regular' ? 'contado' : 'incomplete',
+      baseSeconds: status === 'incomplete' ? null : 7200,
     },
   ]
   const noPerson = status === 'notAssociated' || status === 'inactiveIdentity'
@@ -45,6 +47,10 @@ export function personalOverview(
           deltaSeconds: delta,
           absoluteDivergenceSeconds: delta === null ? null : Math.abs(delta),
           hasIssues: issues.length > 0,
+          employmentType: 'clt',
+          baseSeconds: status === 'incomplete' ? 0 : 7200,
+          saldoPercentual: delta == null ? null : delta / 7200 * 100,
+          divergenciaPercentual: delta == null ? null : Math.abs(delta) / 7200 * 100,
           settingsVersion: '00000000-0000-0000-0000-000000000001',
           sources: [
             { source: 'monday', status: 'complete', observedAt: cutoff, errorCode: null },
