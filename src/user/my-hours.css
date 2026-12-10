@@ -32,6 +32,17 @@
 .my-hours-day-button { display:grid; grid-template-columns:70px 1fr repeat(3,minmax(100px,auto)); gap:12px; width:100%; text-align:left; padding:12px 8px; border:0; background:transparent; font:inherit; cursor:pointer; align-items:center; }
 .my-hours-day-button:hover,.my-hours-days .is-open .my-hours-day-button { background:#fff6f0; }
 .my-hours-day-detail { padding:4px 16px 16px; color:#666; }
+.my-hours-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.my-hours-detail-grid h3 { color:#333; font-size:.95rem; margin:8px 0; }
+.my-hours-detail-grid p { margin:5px 0; }
+.my-hours-detail-grid strong { color:var(--action); }
+.my-hours-dates,.my-hours-points form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:12px 0; }
+.my-hours-dates label,.my-hours-points label { display:grid; gap:5px; }
+.my-hours-points { border-top:1px solid #e8e8e8; padding-top:18px; margin-top:24px; }
+.my-hours-points h2 { font-size:1.15rem; }
+.my-hours-points>div { padding:8px 0; border-top:1px solid #eee; }
+.my-hours-points button,.my-hours-dates input,.my-hours-points input { font:inherit; padding:7px 10px; border:1px solid #bbb; border-radius:8px; background:#fff; }
+.my-hours-points button { cursor:pointer; border-color:var(--action); color:var(--action); }
 .my-hours-alert { background:#fff4ed; border:1px solid #f2c3a7; border-radius:10px; padding:12px 16px; margin:0; }
 .my-hours-skeleton { display: grid; gap: 20px; }
 .my-hours-skeleton .my-hours-today { min-height: 230px; }
@@ -41,4 +52,4 @@
 .my-hours .limits-primary,.my-hours-period-tabs button[aria-pressed=true] { background: var(--action); border-color: var(--action); color: #fff; }
 .my-hours :is(button,input,select):focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 @media(max-width:900px) { .my-hours-totals { grid-template-columns:repeat(2,minmax(0,1fr)); } .my-hours-day-button { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:600px) { .my-hours-hero { display:grid; padding:24px; } .my-hours-update { justify-items:start; } .my-hours-today-grid,.my-hours-progress { grid-template-columns:1fr; } .my-hours-today,.my-hours-period { padding:18px; } }
+@media(max-width:600px) { .my-hours-hero { display:grid; padding:24px; } .my-hours-update { justify-items:start; } .my-hours-today-grid,.my-hours-progress,.my-hours-detail-grid { grid-template-columns:1fr; } .my-hours-today,.my-hours-period { padding:18px; } }

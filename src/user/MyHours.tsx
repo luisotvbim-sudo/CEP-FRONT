@@ -5,9 +5,10 @@ import { errorMessage } from '../auth/auth-client'
 import type { Person } from '../admin/api'
 import { hours, localToday, percent, updatedLabel } from '../admin/panel/panel-format'
 import { overviewApi, type Overview, type OverviewPeriod } from './overview-api'
+import { createDaysApi, personalPeriod, validPersonalPeriod, type PersonalDays, type Holiday, type Justification, type PersonalDay } from './days-api'
 import './my-hours.css'
 
-type Choice = 'week' | 'sprint' | 'month' | 'custom'
+type Choice = 'week' | 'previousWeek' | 'sprint' | 'month' | 'custom'
 const unknown = 'Horas ainda indisponíveis'
 function shown(value: number | null | undefined) { return <span title={value == null ? unknown : undefined}>{hours(value)}</span> }
 function date(day: string) { return `${day.slice(8, 10)}/${day.slice(5, 7)}` }
@@ -29,6 +30,10 @@ function action(day: NonNullable<NonNullable<Overview['analysis']>['days']>[numb
   return day.deltaSeconds < 0 ? `${date(day.day!)}: faltam ${amount} no Monday` : `${date(day.day!)}: há ${amount} a mais no Monday`
 }
 function periodFor(choice: Choice): OverviewPeriod | null { return choice === 'week' ? 'weekly' : choice === 'sprint' ? 'sprint' : null }
+function taskTime(value?: string | null) { if (!value) return '—'; const parsed = new Date(value); return Number.isNaN(parsed.valueOf()) ? '—' : new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(parsed) }
+function details(day: PersonalDay | undefined, type: string | undefined) {
+  return <div className="my-hours-detail-grid"><div><h3>Tarefas do Monday</h3>{day?.mondayTasks?.length ? day.mondayTasks.map((task, index) => <p key={index}>{task.title || 'Tarefa'} · {hours(task.durationSeconds)} · {taskTime(task.startedAt)}–{task.running ? 'em andamento' : taskTime(task.endedAt)}</p>) : <p>Sem tarefas neste dia.</p>}</div>{type === 'clt' && <div><h3>Batidas do ponto</h3>{day?.vr?.details?.length ? day.vr.details.map((punch, index) => <p key={index}>{punch.time?.slice(0, 5) || '—'} {punch.justified && <strong title="Horário informado por você; confira o ajuste no VR Mais.">· Ponto informado</strong>}</p>) : day?.vr?.punches?.length ? day.vr.punches.map((time, index) => <p key={index}>{time.slice(0, 5)}</p>) : <p>Sem batidas neste dia.</p>}</div>}</div>
+}
 
 export function MyHours({ client, person, associationPending, associationError, selectedDay }: {
   client: AuthClient; person?: Person; associationPending: boolean; associationError: AuthError | null; selectedDay: string | null
@@ -36,6 +41,16 @@ export function MyHours({ client, person, associationPending, associationError, 
   const [choice, setChoice] = useState<Choice>('week')
   const [today, setToday] = useState<Overview | null>(null)
   const [period, setPeriod] = useState<Overview | null>(null)
+  const [daysData, setDaysData] = useState<PersonalDays | null>(null)
+  const [todayData, setTodayData] = useState<PersonalDays | null>(null)
+  const [holidays, setHolidays] = useState<Holiday[]>([])
+  const [holidayError, setHolidayError] = useState(false)
+  const [justifications, setJustifications] = useState<Justification[]>([])
+  const [custom, setCustom] = useState({ from: localToday(), to: localToday() })
+  const [pointDate, setPointDate] = useState(localToday())
+  const [pointTime, setPointTime] = useState('')
+  const [pointBusy, setPointBusy] = useState(false)
+  const [pointError, setPointError] = useState('')
   const [revision, setRevision] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -47,12 +62,15 @@ export function MyHours({ client, person, associationPending, associationError, 
   const periodCache = useRef(new Map<string, Overview>())
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(timer) }, [])
   useEffect(() => {
-    if (selectedDay) setExpanded(selectedDay)
+    if (selectedDay) {
+      setExpanded(selectedDay)
+      setCustom({ from: selectedDay, to: selectedDay })
+      setChoice('custom')
+    }
   }, [selectedDay])
   useEffect(() => {
     let active = true
     const requestedPeriod = periodFor(choice)
-    if (!requestedPeriod) { setPeriod(null); setLoading(false); return }
     setLoading(true)
     setError('')
     void (async () => {
@@ -61,15 +79,50 @@ export function MyHours({ client, person, associationPending, associationError, 
         if (!active) return
         todayCache.current = { revision, value: daily }
         setToday(daily)
-        const cacheKey = `${revision}:${requestedPeriod}`
-        const result = periodCache.current.get(cacheKey) ?? await overviewApi(client).load(requestedPeriod)
-        if (active) { periodCache.current.set(cacheKey, result); setPeriod(result) }
+        if (requestedPeriod) {
+          const cacheKey = `${revision}:${requestedPeriod}`
+          const result = periodCache.current.get(cacheKey) ?? await overviewApi(client).load(requestedPeriod)
+          if (active) { periodCache.current.set(cacheKey, result); setPeriod(result) }
+        } else if (active) setPeriod(null)
       } catch (failure) {
         if (active) setError(errorMessage(failure).status === 429 ? 'Aguarde antes de consultar novamente.' : 'Não foi possível carregar suas horas. Tente novamente.')
       } finally { if (active) setLoading(false) }
     })()
     return () => { active = false }
   }, [client, choice, revision])
+  const range = personalPeriod(choice, localToday(), custom)
+  const periodProblem = choice === 'custom' ? validPersonalPeriod(range.from, range.to, localToday()) : null
+  useEffect(() => {
+    if (choice === 'custom' && validPersonalPeriod(range.from, range.to, localToday())) return
+    let active = true
+    const api = createDaysApi(client)
+    void Promise.allSettled([api.days(range.from, range.to), api.days(localToday(), localToday()), api.holidays(range.from, range.to), person?.employmentType === 'clt' ? api.justifications() : Promise.resolve([])]).then(([periodResult, todayResult, holidayResult, pointsResult]) => {
+      if (!active) return
+      if (periodResult.status === 'fulfilled') setDaysData(periodResult.value)
+      else setError('Não foi possível carregar os dias. Tente novamente.')
+      if (todayResult.status === 'fulfilled') setTodayData(todayResult.value)
+      if (holidayResult.status === 'fulfilled') { setHolidays(holidayResult.value); setHolidayError(false) }
+      else { setHolidays([]); setHolidayError(true) }
+      if (pointsResult.status === 'fulfilled') setJustifications(pointsResult.value)
+    })
+    return () => { active = false }
+  }, [client, choice, custom.from, custom.to, revision, range.from, range.to, person?.employmentType])
+  async function includePoint(event: React.FormEvent) {
+    event.preventDefault()
+    setPointError('')
+    const lower = new Date(`${localToday()}T12:00:00Z`); lower.setUTCDate(lower.getUTCDate() - 6)
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(pointTime) || pointDate < lower.toISOString().slice(0, 10) || pointDate > localToday() || !weekday(pointDate)) { setPointError('Escolha um dia útil dos últimos 7 dias e informe HH:mm.'); return }
+    setPointBusy(true)
+    try { await createDaysApi(client).include(pointDate, pointTime); setPointTime(''); setJustifications(await createDaysApi(client).justifications()); setRevision((value) => value + 1) }
+    catch { setPointError('Não foi possível confirmar o horário. Confira a lista antes de tentar novamente.') }
+    finally { setPointBusy(false) }
+  }
+  async function removePoint(id: string) {
+    setPointBusy(true)
+    try { await createDaysApi(client).remove(id); setJustifications(await createDaysApi(client).justifications()); setRevision((value) => value + 1) }
+    catch { setPointError('Não foi possível confirmar a remoção. Atualize a lista antes de tentar novamente.') }
+    finally { setPointBusy(false) }
+  }
   async function refresh() {
     if (refreshing || retryAt > now) return
     setRefreshing(true)
@@ -88,10 +141,10 @@ export function MyHours({ client, person, associationPending, associationError, 
   const type = person?.employmentType ?? today?.analysis?.employmentType
   const todayAnalysis = today?.analysis
   const day = todayAnalysis?.days?.find((item) => item.day === localToday())
-  const days = (period?.analysis?.days ?? []).filter((item) => item.day && weekday(item.day))
-  const actions = days.filter((item) => item.issues?.includes('above_tolerance')).map(action).filter(Boolean)
-  const weekProgress = type === 'pj' && period?.period === 'weekly' ? period.analysis?.mondaySeconds : null
-  const unsupported = choice === 'month' || choice === 'custom'
+  const todayDetail = todayData?.days?.find((item) => item.day === localToday())
+  const days = (daysData?.days ?? []).filter((item) => item.day && weekday(item.day))
+  const actions = (period?.analysis?.days ?? []).filter((item) => item.issues?.includes('above_tolerance')).map(action).filter(Boolean)
+  const weekProgress = type === 'pj' ? todayData?.week?.mondaySeconds : null
   const noProfile = !associationPending && !associationError && (!person || person.isActive === false || today?.status === 'notAssociated' || today?.status === 'inactiveIdentity')
   return <section className="my-hours" aria-label="Minhas horas">
     <header className="my-hours-hero">
@@ -110,15 +163,17 @@ export function MyHours({ client, person, associationPending, associationError, 
           <div><span>Semana</span><strong>{shown(weekProgress)} de 40h00</strong>{weekProgress != null && <progress max={144000} value={weekProgress} aria-label="Progresso da semana" />}</div>
         </div> : <div className="my-hours-today-grid"><div><span>Monday</span><strong>{shown(day?.mondaySeconds)}</strong></div><div><span>Ponto até agora</span><strong>{shown(day?.vrSeconds)}</strong></div><div><span>Diferença</span><strong>{shown(day?.deltaSeconds)}</strong></div></div>}
         {type === 'clt' && day?.deltaSeconds != null && <p className="my-hours-direct">{day.deltaSeconds < 0 ? `Você está ${hours(Math.abs(day.deltaSeconds))} abaixo do ponto até agora.` : day.deltaSeconds > 0 ? `Você está ${hours(day.deltaSeconds)} acima do ponto até agora.` : 'Monday e ponto estão iguais até agora.'}</p>}
-        <div className="my-hours-tasks"><h3>Tarefas do Monday hoje</h3><p>Tarefas de hoje ainda indisponíveis.</p></div>
+        <div className="my-hours-tasks">{details(todayDetail, type)}</div>
       </section>
       <section className="my-hours-period" aria-label="Período"><div className="my-hours-section-title"><CalendarDays size={19} /><h2>Período</h2></div>
-        <div className="my-hours-period-tabs">{([['week', 'Semana'], ['sprint', 'Sprint'], ['month', 'Mês'], ['custom', 'Escolher datas']] as const).map(([key, label]) => <button key={key} aria-pressed={choice === key} onClick={() => setChoice(key)}>{label}</button>)}</div>
-        {unsupported ? <p className="my-hours-alert">Este período ainda não pode ser consultado.</p> : <>
-          <div className="my-hours-totals"><div><span>Monday</span><strong>{shown(period?.analysis?.mondaySeconds)}</strong></div><div><span>{type === 'pj' ? 'Meta' : 'Ponto'}</span><strong>{shown(period?.analysis?.baseSeconds)}</strong></div><div><span>Diferença</span><strong>{shown(period?.analysis?.deltaSeconds)}</strong></div><div><span>Saldo %</span><strong>{percent(period?.analysis?.saldoPercentual)}</strong></div><div><span>Diferença dos dias %</span><strong>{percent(period?.analysis?.divergenciaPercentual)}</strong></div></div>
+        <div className="my-hours-period-tabs">{([['week', 'Semana'], ['previousWeek', 'Semana passada'], ['sprint', 'Quinzena'], ['month', 'Mês'], ['custom', 'Escolher datas']] as const).map(([key, label]) => <button key={key} aria-pressed={choice === key} onClick={() => setChoice(key)}>{label}</button>)}</div>
+        {choice === 'custom' && <div className="my-hours-dates"><label>Início <input type="date" value={custom.from} max={localToday()} onChange={(event) => setCustom({ ...custom, from: event.target.value })} /></label><label>Fim <input type="date" value={custom.to} max={localToday()} onChange={(event) => setCustom({ ...custom, to: event.target.value })} /></label></div>}
+        <p>{date(range.from)} a {date(range.to)} · {range.from.slice(0, 4)}</p>
+        {periodProblem && <p role="alert" className="my-hours-alert">{periodProblem}</p>}
+        {period && <div className="my-hours-totals"><div><span>Monday</span><strong>{shown(period.analysis?.mondaySeconds)}</strong></div><div><span>{type === 'pj' ? 'Meta' : 'Ponto'}</span><strong>{shown(period.analysis?.baseSeconds)}</strong></div><div><span>Diferença</span><strong>{shown(period.analysis?.deltaSeconds)}</strong></div><div><span>Saldo %</span><strong>{percent(period.analysis?.saldoPercentual)}</strong></div><div><span>Diferença dos dias %</span><strong>{percent(period.analysis?.divergenciaPercentual)}</strong></div></div>}
           {!!actions.length && <aside className="my-hours-actions"><h2>O que ajustar</h2><ul>{actions.map((message, index) => <li key={index}><ArrowRight size={16} />{message}</li>)}</ul></aside>}
-          <div className="my-hours-days"><h2>Dias</h2>{days.map((item) => <article id={`dia-${item.day}`} key={item.day} className={expanded === item.day ? 'is-open' : ''}><button className="my-hours-day-button" aria-expanded={expanded === item.day} onClick={() => setExpanded(expanded === item.day ? null : item.day!)}><strong>{date(item.day!)}</strong><span>{dayLabel(item.status)}</span><span>Monday {hours(item.mondaySeconds)}</span><span>{type === 'pj' ? 'Meta' : 'Ponto'} {hours(item.baseSeconds)}</span><span>Diferença {hours(item.deltaSeconds)}</span></button>{expanded === item.day && <div className="my-hours-day-detail"><p>{type === 'pj' ? 'Confira o lançamento deste dia no Monday.' : 'Confira as horas no Monday e o ponto no VR.'}</p></div>}</article>)}{!days.length && !loading && <p>Nenhum dia útil neste período.</p>}</div>
-        </>}
+          {!periodProblem && <div className="my-hours-days"><h2>Dias</h2>{days.map((item) => <article id={`dia-${item.day}`} key={item.day} className={expanded === item.day ? 'is-open' : ''}><button className="my-hours-day-button" aria-expanded={expanded === item.day} onClick={() => setExpanded(expanded === item.day ? null : item.day!)}><strong>{date(item.day!)}</strong><span>{dayLabel(item.status)}</span><span>Monday {hours(item.mondaySeconds)}</span><span>{type === 'pj' ? 'Meta' : 'Ponto'} {hours(type === 'pj' ? item.metaSeconds : item.vrSeconds)}</span><span>Diferença {hours(item.deltaSeconds)}</span></button>{expanded === item.day && <div className="my-hours-day-detail">{details(item, type)}</div>}</article>)}{holidays.filter((item) => item.date && item.date >= range.from && item.date <= range.to).map((item) => <p key={item.id}><strong>{date(item.date!)} · {item.name}</strong> — {item.countsAsHoliday ? 'Feriado' : 'Ponto facultativo'}</p>)}{holidayError && <p role="status">Feriados indisponíveis no momento.</p>}{!days.length && !loading && <p>Nenhum dia útil neste período.</p>}</div>}
+        {type === 'clt' && <section className="my-hours-points"><h2>Incluir ponto</h2><p>Esqueceu de bater o ponto? Informe o horário. Isso não altera seu ponto no VR Mais. Solicite a correção lá também.</p><form onSubmit={(event) => void includePoint(event)}><label>Dia <input type="date" value={pointDate} max={localToday()} onChange={(event) => setPointDate(event.target.value)} required /></label><label>Horário (HH:mm) <input type="time" value={pointTime} onChange={(event) => setPointTime(event.target.value)} required /></label><button disabled={pointBusy}>Informar horário esquecido</button></form>{pointError && <p role="alert">{pointError}</p>}<h3>Horários informados</h3>{justifications.map((item) => <div key={item.id}><strong>{date(item.date!)} · {item.time?.slice(0, 5)}</strong> · {item.state === 'pendente' ? `Pendente até ${new Date(item.expiraEm!).toLocaleString('pt-BR')}` : item.state === 'ajustada' ? 'Ajustado' : 'Não ajustado — peça o ajuste ao RH'} {item.state === 'pendente' && new Date(item.expiraEm!).getTime() > now && <button disabled={pointBusy} onClick={() => void removePoint(item.id!)}>Remover</button>}</div>)}</section>}
       </section>
       {selectedDay && !days.some((item) => item.day === selectedDay) && <p role="status" className="my-hours-alert">O aviso é de {date(selectedDay)}. Este dia ainda não pode ser aberto.</p>}
     </>}

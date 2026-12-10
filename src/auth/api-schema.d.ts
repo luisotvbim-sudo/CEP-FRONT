@@ -4,6 +4,49 @@
  */
 
 export interface paths {
+    "/api/v1/organization/time-control/punch-justifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    personId?: string;
+                    from?: string;
+                    to?: string;
+                    state?: string;
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PunchJustificationResponse"][];
+                        "application/json": components["schemas"]["PunchJustificationResponse"][];
+                        "text/json": components["schemas"]["PunchJustificationResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organization/audit": {
         parameters: {
             query?: never;
@@ -693,240 +736,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organization/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    search?: string;
-                    status?: components["schemas"]["UserStatus"];
-                    role?: components["schemas"]["UserRole"];
-                    product?: components["schemas"]["Product"];
-                    page?: number;
-                    pageSize?: number;
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["UserResponsePagedResponse"];
-                        "application/json": components["schemas"]["UserResponsePagedResponse"];
-                        "text/json": components["schemas"]["UserResponsePagedResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/invitations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["InvitationResponse"][];
-                        "application/json": components["schemas"]["InvitationResponse"][];
-                        "text/json": components["schemas"]["InvitationResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["InviteUserRequest"];
-                    "text/json": components["schemas"]["InviteUserRequest"];
-                    "application/*+json": components["schemas"]["InviteUserRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["InvitationResponse"];
-                        "application/json": components["schemas"]["InvitationResponse"];
-                        "text/json": components["schemas"]["InvitationResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/invitations/{invitationId}/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    invitationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/invitations/{invitationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    invitationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organization/users/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: {
-            parameters: {
-                query?: {
-                    organizationId?: string;
-                };
-                header?: never;
-                path: {
-                    userId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["UpdateUserRequest"];
-                    "text/json": components["schemas"]["UpdateUserRequest"];
-                    "application/*+json": components["schemas"]["UpdateUserRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["UserResponse"];
-                        "application/json": components["schemas"]["UserResponse"];
-                        "text/json": components["schemas"]["UserResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
     "/api/v1/admin/organizations": {
         parameters: {
             query?: never;
@@ -1193,6 +1002,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organization/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                    status?: components["schemas"]["UserStatus"];
+                    role?: components["schemas"]["UserRole"];
+                    product?: components["schemas"]["Product"];
+                    page?: number;
+                    pageSize?: number;
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserResponsePagedResponse"];
+                        "application/json": components["schemas"]["UserResponsePagedResponse"];
+                        "text/json": components["schemas"]["UserResponsePagedResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InvitationResponse"][];
+                        "application/json": components["schemas"]["InvitationResponse"][];
+                        "text/json": components["schemas"]["InvitationResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["InviteUserRequest"];
+                    "text/json": components["schemas"]["InviteUserRequest"];
+                    "application/*+json": components["schemas"]["InviteUserRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InvitationResponse"];
+                        "application/json": components["schemas"]["InvitationResponse"];
+                        "text/json": components["schemas"]["InvitationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/invitations/{invitationId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    invitationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/invitations/{invitationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    invitationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateUserRequest"];
+                    "text/json": components["schemas"]["UpdateUserRequest"];
+                    "application/*+json": components["schemas"]["UpdateUserRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserResponse"];
+                        "application/json": components["schemas"]["UserResponse"];
+                        "text/json": components["schemas"]["UserResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/v1/auth/password/forgot": {
         parameters: {
             query?: never;
@@ -1346,6 +1389,68 @@ export interface paths {
                 };
                 /** @description Service Unavailable */
                 503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/time-control/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PersonalTimeDaysResponse"];
+                        "application/json": components["schemas"]["PersonalTimeDaysResponse"];
+                        "text/json": components["schemas"]["PersonalTimeDaysResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1587,6 +1692,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/time-control/punch-justifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PunchJustificationResponse"][];
+                        "application/json": components["schemas"]["PunchJustificationResponse"][];
+                        "text/json": components["schemas"]["PunchJustificationResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreatePunchJustificationRequest"];
+                    "text/json": components["schemas"]["CreatePunchJustificationRequest"];
+                    "application/*+json": components["schemas"]["CreatePunchJustificationRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PunchJustificationResponse"];
+                        "application/json": components["schemas"]["PunchJustificationResponse"];
+                        "text/json": components["schemas"]["PunchJustificationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/time-control/punch-justifications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit": {
         parameters: {
             query?: never;
@@ -1682,7 +1886,10 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2824,6 +3031,11 @@ export interface components {
             pluginVersion?: string | null;
             installationId?: string | null;
         };
+        CreatePunchJustificationRequest: {
+            /** Format: date */
+            date?: string;
+            time?: string | null;
+        };
         /** @enum {string} */
         EmploymentType: "clt" | "pj";
         ExternalWorkforceIdentityResponse: {
@@ -2902,6 +3114,8 @@ export interface components {
             issues?: string[] | null;
             mondayTasks?: components["schemas"]["LimitsPanelMondayTask"][] | null;
             vr?: components["schemas"]["LimitsPanelVrPunches"];
+            /** Format: int32 */
+            toleranceSeconds?: number;
         };
         LimitsPanelDaysResponse: {
             /** Format: uuid */
@@ -2958,6 +3172,13 @@ export interface components {
             parciais?: number;
             /** Format: int32 */
             semanasForaDoLimite?: number;
+            /** Format: int32 */
+            naoAjustadas?: number;
+        };
+        LimitsPanelPunch: {
+            /** Format: time */
+            time?: string;
+            justified?: boolean;
         };
         LimitsPanelResponse: {
             /** Format: date */
@@ -2976,11 +3197,14 @@ export interface components {
             /** Format: date-time */
             atualizadoEm?: string | null;
             people?: components["schemas"]["LimitsPanelPersonResponse"][] | null;
+            /** Format: int32 */
+            naoAjustadas?: number;
         };
         LimitsPanelVrPunches: {
             punches?: string[] | null;
             /** Format: int64 */
             durationSeconds?: number | null;
+            details?: components["schemas"]["LimitsPanelPunch"][] | null;
         };
         LoginRequest: {
             email?: string | null;
@@ -2993,7 +3217,7 @@ export interface components {
         /** @enum {string} */
         NotificationDispatchStatus: "pending" | "completed" | "failed";
         /** @enum {string} */
-        NotificationScheduleKind: "previousDay" | "lunch" | "endOfDay" | "pjPreviousWeek" | "pjWeekProgress";
+        NotificationScheduleKind: "previousDay" | "lunch" | "endOfDay" | "pjPreviousWeek" | "pjWeekProgress" | "punchJustification";
         OrganizationResponse: {
             /** Format: uuid */
             id?: string;
@@ -3014,6 +3238,12 @@ export interface components {
         };
         /** @enum {string} */
         OrganizationStatus: "active" | "suspended" | "archived";
+        PanelNoticeExcludedItem: {
+            /** Format: uuid */
+            personId?: string;
+            name?: string | null;
+            reason?: string | null;
+        };
         PanelNoticePreviewItem: {
             /** Format: uuid */
             personId?: string;
@@ -3033,12 +3263,19 @@ export interface components {
             /** Format: int32 */
             recipientCount?: number;
             recipients?: components["schemas"]["PanelNoticePreviewItem"][] | null;
+            /** Format: int32 */
+            excludedCount?: number;
+            excluded?: components["schemas"]["PanelNoticeExcludedItem"][] | null;
         };
         PanelNoticeSendResponse: {
             /** Format: uuid */
             dispatchId?: string;
             /** Format: int32 */
             recipientCount?: number;
+            status?: components["schemas"]["NotificationDispatchStatus"];
+            /** Format: int32 */
+            excludedCount?: number;
+            excluded?: components["schemas"]["PanelNoticeExcludedItem"][] | null;
         };
         PanelNotificationRequest: {
             /** Format: uuid */
@@ -3087,6 +3324,34 @@ export interface components {
             /** Format: int64 */
             mondaySeconds: number | null;
         };
+        PersonalTimeDaysResponse: {
+            /** Format: uuid */
+            personId?: string;
+            type?: components["schemas"]["EmploymentType"];
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: date-time */
+            atualizadoEm?: string | null;
+            week?: components["schemas"]["PersonalWeekResponse"];
+            days?: components["schemas"]["LimitsPanelDayResponse"][] | null;
+        };
+        PersonalWeekResponse: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            partial?: boolean;
+            /** Format: int64 */
+            mondaySeconds?: number | null;
+            /** Format: int64 */
+            vrSeconds?: number | null;
+            /** Format: int64 */
+            metaSeconds?: number | null;
+            /** Format: int64 */
+            deltaSeconds?: number | null;
+        };
         PluginGrantResponse: {
             grantToken?: string | null;
             /** Format: date-time */
@@ -3121,6 +3386,20 @@ export interface components {
         };
         /** @enum {string} */
         Product: "revit" | "zwcad";
+        PunchJustificationResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: date */
+            date?: string;
+            time?: string | null;
+            state?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiraEm?: string;
+            /** Format: date-time */
+            resolvedAt?: string | null;
+        };
         ReceiveTimeNotificationsRequest: {
             ids?: string[] | null;
         };
@@ -3233,6 +3512,25 @@ export interface components {
             /** Format: int32 */
             recipientCount?: number;
         };
+        TimeDispatchRecipientResponse: {
+            /** Format: uuid */
+            personId?: string;
+            /** Format: uuid */
+            userId?: string;
+            name?: string | null;
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            days?: string[] | null;
+            message?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            deliveredAt?: string | null;
+            /** Format: date-time */
+            readAt?: string | null;
+        };
         TimeDispatchResponse: {
             /** Format: uuid */
             id?: string;
@@ -3248,6 +3546,7 @@ export interface components {
             message?: string | null;
             /** Format: uuid */
             userId?: string | null;
+            recipients?: components["schemas"]["TimeDispatchRecipientResponse"][] | null;
         };
         TimeDispatchResponsePagedResponse: {
             items?: components["schemas"]["TimeDispatchResponse"][] | null;
@@ -3290,6 +3589,7 @@ export interface components {
             deliveredAt?: string | null;
             analysis?: components["schemas"]["TimeAnalysisResponse"];
             affectedDates?: string[] | null;
+            type?: string | null;
         };
         TimeNotificationResponsePagedResponse: {
             items?: components["schemas"]["TimeNotificationResponse"][] | null;
