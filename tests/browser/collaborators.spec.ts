@@ -26,11 +26,25 @@ test('ADM menu has five items and no removed controls', async ({ page }) => {
 test('Painel e Relatórios usam os dados da rota quando ela responde', async ({ page }) => {
   const calls = await fixture(page, { panelReady: true })
   await expect(page.getByRole('region', { name: 'Painel de limites' })).toContainText('Ana Martins')
-  await expect(page.getByRole('button', { name: 'Notificar', exact: true }).first()).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Notificar', exact: true }).first()).toBeEnabled()
   await page.getByRole('navigation', { name: 'Navegação administrativa' })
     .getByRole('button', { name: 'Relatórios' }).click()
   await expect(page.getByRole('region', { name: 'Relatório da diferença de horas' })).toContainText('Ana Martins')
   expect(calls.filter((call) => call.path.startsWith('/api/v1/organization/time-control/limits-panel?')).length).toBeGreaterThanOrEqual(2)
+})
+
+test('Painel autenticado abre prévia, envia e mostra o resultado', async ({ page }) => {
+  const calls = await fixture(page, { panelReady: true })
+  await page.getByRole('row', { name: /Ana Martins/ }).getByRole('button', { name: 'Notificar' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
+  await expect(dialog).toContainText('Faltam 1h20 no Monday em 08/12')
+  const preview = calls.find((call) => call.path.endsWith('/panel-preview'))
+  expect(preview?.body).toMatchObject({ type: 'clt', personId: 'ana', criterion: 'divergencia' })
+  expect(preview?.body.requestId).toMatch(/^[0-9a-f-]{36}$/)
+  await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
+  await expect(page.locator('.limits-alert[role="status"]')).toContainText('1 aviso enviado')
+  const send = calls.find((call) => call.path.endsWith('/panel-send'))
+  expect(send?.body.requestId).toBe(preview?.body.requestId)
 })
 
 test('incluir CLT exige perfil VR e envia o tipo escolhido', async ({ page }) => {

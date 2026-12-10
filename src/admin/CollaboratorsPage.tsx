@@ -9,7 +9,7 @@ import { Badge, Empty, Loading, PageHeading, Pagination, QueryError, SearchBox }
 import { CollaboratorsApi, type Collaborator, type EmploymentType } from './collaborators-api'
 
 const emailKey = (value?: string | null) => value?.trim().toLowerCase() ?? ''
-const active = (person: Collaborator) => person.isActive !== false && person.status?.toLowerCase() !== 'removed'
+const active = (person: Collaborator) => person.isActive !== false
 const typeLabel = (type?: EmploymentType | null) => type === 'clt' ? 'CLT' : type === 'pj' ? 'PJ' : '—'
 
 function ProfilePicker({ api, source, selected, onSelect }: {

@@ -67,6 +67,7 @@ function signed(valueSeconds: number | null) {
 }
 function clock(valueAt: string | null) {
   if (!valueAt) return '—'
+  if (/^\d{2}:\d{2}(?::\d{2})?$/.test(valueAt)) return valueAt.slice(0, 5)
   const parsed = new Date(valueAt)
   return Number.isNaN(parsed.valueOf())
     ? '—'
@@ -766,7 +767,7 @@ export function PanelPage({
                 <label>
                   Texto adicional (opcional)
                   <textarea
-                    maxLength={280}
+                    maxLength={200}
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
                   />

@@ -15,4 +15,4 @@ Somente o ADM da Conceito usa as rotas organizacionais nesta web. A conta técni
 
 A T2 da API não publica edição de nome/e-mail da pessoa. Essa ação fica fora da interface até existir rota e contrato. A situação das integrações usa `GET /organization/time-control/synchronizations/latest`; não foi inventada uma rota de saúde separada.
 
-Os campos temporários em `src/admin/collaborators-api.ts` estão marcados para troca pelos tipos gerados após incorporar o OpenAPI combinado de T1+T2. Testes usam perfis fictícios e não são homologação com Monday, VR ou SMTP.
+`src/admin/collaborators-api.ts` usa os tipos gerados do OpenAPI integrado. Testes usam perfis fictícios e não são homologação com Monday, VR ou SMTP.

@@ -377,6 +377,206 @@
         }
       }
     },
+    "/api/v1/organization/time-control/limits-panel": {
+      "get": {
+        "tags": [
+          "LimitsPanel"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsPanelResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsPanelResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsPanelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/time-control/limits-panel/{personId}/days": {
+      "get": {
+        "tags": [
+          "LimitsPanel"
+        ],
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsPanelDaysResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsPanelDaysResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsPanelDaysResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -540,6 +740,324 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/users": {
+      "get": {
+        "tags": [
+          "OrganizationUsers"
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/UserStatus"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/UserRole"
+            }
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponsePagedResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponsePagedResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponsePagedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/invitations": {
+      "post": {
+        "tags": [
+          "OrganizationUsers"
+        ],
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteUserRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteUserRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "OrganizationUsers"
+        ],
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/invitations/{invitationId}/resend": {
+      "post": {
+        "tags": [
+          "OrganizationUsers"
+        ],
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/invitations/{invitationId}": {
+      "delete": {
+        "tags": [
+          "OrganizationUsers"
+        ],
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/users/{userId}": {
+      "patch": {
+        "tags": [
+          "OrganizationUsers"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -874,324 +1392,6 @@
         }
       }
     },
-    "/api/v1/organization/users": {
-      "get": {
-        "tags": [
-          "OrganizationUsers"
-        ],
-        "parameters": [
-          {
-            "name": "search",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/UserStatus"
-            }
-          },
-          {
-            "name": "role",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/UserRole"
-            }
-          },
-          {
-            "name": "product",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Product"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 20
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponsePagedResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponsePagedResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponsePagedResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organization/invitations": {
-      "post": {
-        "tags": [
-          "OrganizationUsers"
-        ],
-        "parameters": [
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InviteUserRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InviteUserRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/InviteUserRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvitationResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvitationResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvitationResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "OrganizationUsers"
-        ],
-        "parameters": [
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/InvitationResponse"
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/InvitationResponse"
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/InvitationResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organization/invitations/{invitationId}/resend": {
-      "post": {
-        "tags": [
-          "OrganizationUsers"
-        ],
-        "parameters": [
-          {
-            "name": "invitationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/organization/invitations/{invitationId}": {
-      "delete": {
-        "tags": [
-          "OrganizationUsers"
-        ],
-        "parameters": [
-          {
-            "name": "invitationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/organization/users/{userId}": {
-      "patch": {
-        "tags": [
-          "OrganizationUsers"
-        ],
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateUserRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateUserRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateUserRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/auth/password/forgot": {
       "post": {
         "tags": [
@@ -1392,6 +1592,55 @@
         }
       }
     },
+    "/api/v1/me/time-control/refresh": {
+      "post": {
+        "tags": [
+          "PersonalTimeRefresh"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforceSyncResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforceSyncResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforceSyncResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plugin/grants": {
       "post": {
         "tags": [
@@ -1444,175 +1693,6 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PluginGrantResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/me/time-control/power-action-unlock": {
-      "post": {
-        "tags": [
-          "PowerAction"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PowerActionUnlockRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PowerActionUnlockRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PowerActionUnlockRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/PowerActionUnlockResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PowerActionUnlockResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PowerActionUnlockResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1705,68 +1785,9 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/me/time-control/power-action-status": {
@@ -1844,68 +1865,9 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/admin/audit": {
@@ -2060,45 +2022,10 @@
         }
       }
     },
-    "/api/v1/organization/time-control/teams/{teamId}/assignments": {
+    "/api/v1/time-control/holidays": {
       "get": {
         "tags": [
-          "TimeControlTeamAssignments"
-        ],
-        "parameters": [
-          {
-            "name": "teamId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "includeHistory",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "asOf",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
+          "TimeHolidays"
         ],
         "responses": {
           "200": {
@@ -2108,7 +2035,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/TeamAssignmentResponse"
+                    "$ref": "#/components/schemas/TimeHolidayResponse"
                   }
                 }
               },
@@ -2116,7 +2043,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/TeamAssignmentResponse"
+                    "$ref": "#/components/schemas/TimeHolidayResponse"
                   }
                 }
               },
@@ -2124,7 +2051,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/TeamAssignmentResponse"
+                    "$ref": "#/components/schemas/TimeHolidayResponse"
                   }
                 }
               }
@@ -2134,42 +2061,23 @@
       },
       "post": {
         "tags": [
-          "TimeControlTeamAssignments"
-        ],
-        "parameters": [
-          {
-            "name": "teamId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
+          "TimeHolidays"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTeamAssignmentRequest"
+                "$ref": "#/components/schemas/TimeHolidayRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTeamAssignmentRequest"
+                "$ref": "#/components/schemas/TimeHolidayRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTeamAssignmentRequest"
+                "$ref": "#/components/schemas/TimeHolidayRequest"
               }
             }
           }
@@ -2180,17 +2088,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamAssignmentResponse"
+                  "$ref": "#/components/schemas/TimeHolidayResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamAssignmentResponse"
+                  "$ref": "#/components/schemas/TimeHolidayResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamAssignmentResponse"
+                  "$ref": "#/components/schemas/TimeHolidayResponse"
                 }
               }
             }
@@ -2198,33 +2106,16 @@
         }
       }
     },
-    "/api/v1/organization/time-control/teams/{teamId}/assignments/{assignmentId}/end": {
+    "/api/v1/time-control/holidays/{id}": {
       "patch": {
         "tags": [
-          "TimeControlTeamAssignments"
+          "TimeHolidays"
         ],
         "parameters": [
           {
-            "name": "teamId",
+            "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "assignmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -2235,17 +2126,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EndTeamAssignmentRequest"
+                "$ref": "#/components/schemas/TimeHolidayRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/EndTeamAssignmentRequest"
+                "$ref": "#/components/schemas/TimeHolidayRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/EndTeamAssignmentRequest"
+                "$ref": "#/components/schemas/TimeHolidayRequest"
               }
             }
           }
@@ -2256,90 +2147,57 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamAssignmentResponse"
+                  "$ref": "#/components/schemas/TimeHolidayResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamAssignmentResponse"
+                  "$ref": "#/components/schemas/TimeHolidayResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamAssignmentResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organization/time-control/teams": {
-      "get": {
-        "tags": [
-          "TimeControlTeams"
-        ],
-        "parameters": [
-          {
-            "name": "includeInactive",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "asOf",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkforceTeamResponse"
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkforceTeamResponse"
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkforceTeamResponse"
-                  }
+                  "$ref": "#/components/schemas/TimeHolidayResponse"
                 }
               }
             }
           }
         }
       },
+      "delete": {
+        "tags": [
+          "TimeHolidays"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organization/time-control/notification-dispatches/panel-preview": {
       "post": {
         "tags": [
-          "TimeControlTeams"
+          "TimeNotificationDispatches"
         ],
         "parameters": [
           {
@@ -2355,17 +2213,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateWorkforceTeamRequest"
+                "$ref": "#/components/schemas/PanelNotificationRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateWorkforceTeamRequest"
+                "$ref": "#/components/schemas/PanelNotificationRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateWorkforceTeamRequest"
+                "$ref": "#/components/schemas/PanelNotificationRequest"
               }
             }
           }
@@ -2376,17 +2234,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
+                  "$ref": "#/components/schemas/PanelNoticePreviewResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
+                  "$ref": "#/components/schemas/PanelNoticePreviewResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
+                  "$ref": "#/components/schemas/PanelNoticePreviewResponse"
                 }
               }
             }
@@ -2394,75 +2252,12 @@
         }
       }
     },
-    "/api/v1/organization/time-control/teams/{teamId}": {
-      "get": {
+    "/api/v1/organization/time-control/notification-dispatches/panel-send": {
+      "post": {
         "tags": [
-          "TimeControlTeams"
+          "TimeNotificationDispatches"
         ],
         "parameters": [
-          {
-            "name": "teamId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "asOf",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "TimeControlTeams"
-        ],
-        "parameters": [
-          {
-            "name": "teamId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "organizationId",
             "in": "query",
@@ -2476,17 +2271,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateWorkforceTeamRequest"
+                "$ref": "#/components/schemas/PanelNotificationRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateWorkforceTeamRequest"
+                "$ref": "#/components/schemas/PanelNotificationRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateWorkforceTeamRequest"
+                "$ref": "#/components/schemas/PanelNotificationRequest"
               }
             }
           }
@@ -2497,17 +2292,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
+                  "$ref": "#/components/schemas/PanelNoticeSendResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
+                  "$ref": "#/components/schemas/PanelNoticeSendResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkforceTeamResponse"
+                  "$ref": "#/components/schemas/PanelNoticeSendResponse"
                 }
               }
             }
@@ -2793,6 +2588,18 @@
               "format": "uuid"
             }
           }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/me/notifications/read-all": {
+      "post": {
+        "tags": [
+          "TimeNotifications"
         ],
         "responses": {
           "200": {
@@ -3220,6 +3027,54 @@
         }
       }
     },
+    "/api/v1/organization/time-control/sources-status": {
+      "get": {
+        "tags": [
+          "WorkforceDirectory"
+        ],
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkforceSourceStatusResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkforceSourceStatusResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkforceSourceStatusResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organization/time-control/synchronizations/{batchId}": {
       "get": {
         "tags": [
@@ -3377,6 +3232,14 @@
             }
           },
           {
+            "name": "includeRemoved",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "organizationId",
             "in": "query",
             "schema": {
@@ -3467,89 +3330,14 @@
         }
       }
     },
-    "/api/v1/organization/time-control/hours-summary": {
-      "get": {
+    "/api/v1/organization/time-control/people/{personId}/employment-type": {
+      "patch": {
         "tags": [
-          "HoursSummary"
+          "WorkforcePeople"
         ],
         "parameters": [
           {
-            "name": "from",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "organizationId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoursSummaryResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoursSummaryResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoursSummaryResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organization/time-control/teams/{teamId}/hours-summary": {
-      "get": {
-        "tags": [
-          "HoursSummary"
-        ],
-        "parameters": [
-          {
-            "name": "teamId",
+            "name": "personId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3558,19 +3346,70 @@
             }
           },
           {
-            "name": "from",
+            "name": "organizationId",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date"
+              "format": "uuid"
             }
-          },
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWorkforceEmploymentTypeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWorkforceEmploymentTypeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWorkforceEmploymentTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforcePersonResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforcePersonResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforcePersonResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/time-control/people/{personId}": {
+      "delete": {
+        "tags": [
+          "WorkforcePeople"
+        ],
+        "parameters": [
           {
-            "name": "to",
-            "in": "query",
+            "name": "personId",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string",
-              "format": "date"
+              "format": "uuid"
             }
           },
           {
@@ -3584,64 +3423,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoursTeamSummaryResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoursTeamSummaryResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoursTeamSummaryResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -3679,7 +3461,8 @@
           "daily",
           "weekly",
           "sprint",
-          "previousDay"
+          "previousDay",
+          "custom"
         ],
         "type": "string"
       },
@@ -3748,6 +3531,20 @@
         },
         "additionalProperties": false
       },
+      "ChangeWorkforceEmploymentTypeRequest": {
+        "type": "object",
+        "properties": {
+          "employmentType": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "vrMaisIdentityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ClientInfo": {
         "type": "object",
         "properties": {
@@ -3808,47 +3605,12 @@
         },
         "additionalProperties": false
       },
-      "CreateTeamAssignmentRequest": {
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "role": {
-            "$ref": "#/components/schemas/TeamAssignmentRole"
-          },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "effectiveTo": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "CreateWorkforceTeamRequest": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EndTeamAssignmentRequest": {
-        "type": "object",
-        "properties": {
-          "effectiveTo": {
-            "type": "string",
-            "format": "date"
-          }
-        },
-        "additionalProperties": false
+      "EmploymentType": {
+        "enum": [
+          "clt",
+          "pj"
+        ],
+        "type": "string"
       },
       "ExternalWorkforceIdentityResponse": {
         "type": "object",
@@ -4003,7 +3765,11 @@
           },
           "vrMaisIdentityId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "nullable": true
+          },
+          "employmentType": {
+            "$ref": "#/components/schemas/EmploymentType"
           }
         },
         "additionalProperties": false
@@ -4016,6 +3782,270 @@
           },
           "invitation": {
             "$ref": "#/components/schemas/InvitationResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LimitsPanelDayResponse": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "counted": {
+            "type": "boolean"
+          },
+          "mondaySeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "vrSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "metaSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deltaSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "mondayTasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LimitsPanelMondayTask"
+            },
+            "nullable": true
+          },
+          "vr": {
+            "$ref": "#/components/schemas/LimitsPanelVrPunches"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LimitsPanelDaysResponse": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LimitsPanelDayResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LimitsPanelMondayTask": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LimitsPanelPersonResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "mondaySeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "vrSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "metaSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deltaSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "saldoPercentual": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "divergenciaPercentual": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "acimaSaldo": {
+            "type": "boolean"
+          },
+          "acimaDivergencia": {
+            "type": "boolean"
+          },
+          "diasForaDoLimite": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "diasContados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "folgas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "semPonto": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "diasMortos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "parciais": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "semanasForaDoLimite": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LimitsPanelResponse": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "limiteIndice": {
+            "type": "number",
+            "format": "double"
+          },
+          "quantidadeColaboradores": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "acimaSaldo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "acimaDivergencia": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LimitsPanelPersonResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LimitsPanelVrPunches": {
+        "type": "object",
+        "properties": {
+          "punches": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            },
+            "nullable": true
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4059,7 +4089,9 @@
         "enum": [
           "previousDay",
           "lunch",
-          "endOfDay"
+          "endOfDay",
+          "pjPreviousWeek",
+          "pjWeekProgress"
         ],
         "type": "string"
       },
@@ -4120,6 +4152,113 @@
           "archived"
         ],
         "type": "string"
+      },
+      "PanelNoticePreviewItem": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PanelNoticePreviewResponse": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recipientCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelNoticePreviewItem"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PanelNoticeSendResponse": {
+        "type": "object",
+        "properties": {
+          "dispatchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PanelNotificationRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "criterion": {
+            "type": "string",
+            "nullable": true
+          },
+          "extraText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "PersonalOverviewDay": {
         "required": [
@@ -4315,19 +4454,12 @@
           },
           "decision": {
             "enum": [
-              "allowed",
-              "blocked",
-              "indeterminate"
+              "allowed"
             ],
             "type": "string"
           },
           "code": {
             "enum": [
-              "within_tolerance",
-              "above_tolerance",
-              "analysis_incomplete",
-              "workforce_person_not_associated",
-              "external_identity_inactive",
               "administrative_override"
             ],
             "type": "string"
@@ -4351,44 +4483,6 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PowerActionUnlockRequest": {
-        "required": [
-          "pin"
-        ],
-        "type": "object",
-        "properties": {
-          "pin": {
-            "minLength": 1,
-            "pattern": "^[0-9]{6}$",
-            "type": "string",
-            "format": "password",
-            "writeOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PowerActionUnlockResponse": {
-        "required": [
-          "override",
-          "unlockedUntil",
-          "serverTime"
-        ],
-        "type": "object",
-        "properties": {
-          "override": {
-            "type": "boolean"
-          },
-          "unlockedUntil": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "serverTime": {
-            "type": "string",
-            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -4418,7 +4512,7 @@
             "nullable": true
           }
         },
-        "additionalProperties": {}
+        "additionalProperties": { }
       },
       "Product": {
         "enum": [
@@ -4530,55 +4624,6 @@
         },
         "additionalProperties": false
       },
-      "TeamAssignmentResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "teamId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userDisplayName": {
-            "type": "string",
-            "nullable": true
-          },
-          "userEmail": {
-            "type": "string",
-            "nullable": true
-          },
-          "role": {
-            "$ref": "#/components/schemas/TeamAssignmentRole"
-          },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "effectiveTo": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "additionalProperties": false
-      },
-      "TeamAssignmentRole": {
-        "enum": [
-          "member",
-          "manager"
-        ],
-        "type": "string"
-      },
       "TimeAnalysisDay": {
         "type": "object",
         "properties": {
@@ -4609,6 +4654,18 @@
             "items": {
               "type": "string"
             },
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "counted": {
+            "type": "boolean"
+          },
+          "baseSeconds": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           }
         },
@@ -4673,6 +4730,57 @@
               "$ref": "#/components/schemas/TimeAnalysisSourceResponse"
             },
             "nullable": true
+          },
+          "employmentType": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "baseSeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoPercentual": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "divergenciaPercentual": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "limiteIndice": {
+            "type": "number",
+            "format": "double"
+          },
+          "acimaSaldo": {
+            "type": "boolean"
+          },
+          "acimaDivergencia": {
+            "type": "boolean"
+          },
+          "diasContados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "folgas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "semPonto": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "diasMortos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "diasForaDoLimite": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "semanasForaDoLimite": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -4787,6 +4895,61 @@
         },
         "additionalProperties": false
       },
+      "TimeHolidayRequest": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "countsAsHoliday": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TimeHolidayResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "countsAsHoliday": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "TimeNotificationResponse": {
         "type": "object",
         "properties": {
@@ -4814,6 +4977,14 @@
           },
           "analysis": {
             "$ref": "#/components/schemas/TimeAnalysisResponse"
+          },
+          "affectedDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4976,6 +5147,26 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "pjDailyHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pjDailyLimitMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pjWeeklyHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pjWeeklyLimitMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "limiteIndice": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -5028,6 +5219,31 @@
           },
           "automaticEnabled": {
             "type": "boolean"
+          },
+          "pjDailyHours": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pjDailyLimitMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pjWeeklyHours": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pjWeeklyLimitMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "limiteIndice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5051,19 +5267,6 @@
               "$ref": "#/components/schemas/Product"
             },
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateWorkforceTeamRequest": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "isActive": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5099,6 +5302,13 @@
             "items": {
               "$ref": "#/components/schemas/Product"
             },
+            "nullable": true
+          },
+          "employmentType": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "workforceIsActive": {
+            "type": "boolean",
             "nullable": true
           }
         },
@@ -5224,6 +5434,11 @@
               "$ref": "#/components/schemas/TimeAnalysisDay"
             },
             "nullable": true
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5276,6 +5491,12 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "employmentType": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5301,6 +5522,40 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkforceSourceStatusResponse": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/ExternalWorkforceSource"
+          },
+          "lastSuccessfulAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkforceSyncStatus"
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "graphqlCode": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5417,39 +5672,6 @@
         ],
         "type": "string"
       },
-      "WorkforceTeamResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "activeMembers": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "activeManagers": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "additionalProperties": false
-      },
       "WorkforceTimeRecordResponse": {
         "type": "object",
         "properties": {
@@ -5505,229 +5727,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "HoursPersonResponse": {
-        "required": [
-          "id",
-          "name",
-          "totals",
-          "days"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "totals": {
-            "$ref": "#/components/schemas/HoursTotals"
-          },
-          "days": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TimeAnalysisDay"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "HoursSummaryResponse": {
-        "required": [
-          "from",
-          "to",
-          "generatedAt",
-          "toleranceMinutes",
-          "organization",
-          "people",
-          "teams"
-        ],
-        "type": "object",
-        "properties": {
-          "from": {
-            "type": "string",
-            "format": "date"
-          },
-          "to": {
-            "type": "string",
-            "format": "date"
-          },
-          "generatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "toleranceMinutes": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "organization": {
-            "$ref": "#/components/schemas/HoursTotals"
-          },
-          "people": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HoursPersonResponse"
-            }
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HoursTeamResponse"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "HoursTeamMemberResponse": {
-        "required": [
-          "personId",
-          "totals",
-          "days"
-        ],
-        "type": "object",
-        "properties": {
-          "personId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "totals": {
-            "$ref": "#/components/schemas/HoursTotals"
-          },
-          "days": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "HoursTeamResponse": {
-        "required": [
-          "id",
-          "name",
-          "totals",
-          "members"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "totals": {
-            "$ref": "#/components/schemas/HoursTotals"
-          },
-          "members": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HoursTeamMemberResponse"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "HoursTotals": {
-        "required": [
-          "mondaySeconds",
-          "vrSeconds",
-          "deltaSeconds",
-          "absoluteDivergenceSeconds",
-          "personDays",
-          "mondayDays",
-          "vrDays",
-          "comparableDays",
-          "aboveToleranceDays"
-        ],
-        "type": "object",
-        "properties": {
-          "mondaySeconds": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "vrSeconds": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "deltaSeconds": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "absoluteDivergenceSeconds": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "personDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "mondayDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "vrDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "comparableDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "aboveToleranceDays": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "HoursTeamSummaryResponse": {
-        "required": [
-          "from",
-          "to",
-          "generatedAt",
-          "toleranceMinutes",
-          "team",
-          "people"
-        ],
-        "type": "object",
-        "properties": {
-          "from": {
-            "type": "string",
-            "format": "date"
-          },
-          "to": {
-            "type": "string",
-            "format": "date"
-          },
-          "generatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "toleranceMinutes": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "team": {
-            "$ref": "#/components/schemas/HoursTeamResponse"
-          },
-          "people": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HoursPersonResponse"
-            }
-          }
-        },
-        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -5752,19 +5751,25 @@
       "name": "InvitationAcceptance"
     },
     {
+      "name": "LimitsPanel"
+    },
+    {
       "name": "Me"
     },
     {
-      "name": "Organizations"
+      "name": "OrganizationUsers"
     },
     {
-      "name": "OrganizationUsers"
+      "name": "Organizations"
     },
     {
       "name": "PasswordRecovery"
     },
     {
       "name": "PersonalOverview"
+    },
+    {
+      "name": "PersonalTimeRefresh"
     },
     {
       "name": "PluginGrants"
@@ -5779,10 +5784,7 @@
       "name": "TimeAnalyses"
     },
     {
-      "name": "TimeControlTeamAssignments"
-    },
-    {
-      "name": "TimeControlTeams"
+      "name": "TimeHolidays"
     },
     {
       "name": "TimeNotificationDispatches"
@@ -5801,9 +5803,6 @@
     },
     {
       "name": "WorkforcePeople"
-    },
-    {
-      "name": "HoursSummary"
     }
   ]
 }
