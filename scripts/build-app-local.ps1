@@ -20,6 +20,6 @@ if (-not (Test-Path $vpk)) {
     dotnet tool install vpk --version 1.2.161 --tool-path $tools
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar vpk.' }
 }
-& $vpk pack --packId Conceito.CepHoras.Local --packVersion $Version --packDir $publish --mainExe CepHoras.App.exe --packTitle 'CEP Horas (Local)' --channel local --runtime win-x64 --outputDir $release
+& $vpk pack --packId Conceito.CepHoras.Local --packVersion $Version --packDir $publish --mainExe CepHoras.App.exe --packTitle 'CEP Horas (Local)' --icon (Join-Path $root 'desktop/CepHoras.App/Assets/conceito.ico') --channel local --runtime win-x64 --outputDir $release
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar instalador local.' }
 Get-ChildItem -LiteralPath $release -File | Select-Object Name,Length,FullName

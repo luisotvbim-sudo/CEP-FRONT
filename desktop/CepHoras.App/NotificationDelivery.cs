@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace CepHoras.App;
 
-internal sealed record Notice(Guid Id, string Message, DateTimeOffset CreatedAt, bool Read);
+internal sealed record Notice(Guid Id, string Message, DateTimeOffset CreatedAt, bool Read, bool HasIssues = false);
 
 internal sealed class NotificationDelivery(ApiSession session, string directory)
 {
@@ -70,6 +70,8 @@ internal sealed class NotificationDelivery(ApiSession session, string directory)
             item.GetProperty("id").GetGuid(),
             item.TryGetProperty("message", out var message) ? message.GetString() ?? "Aviso" : "Aviso",
             item.GetProperty("createdAt").GetDateTimeOffset(),
-            item.TryGetProperty("readAt", out var readAt) && readAt.ValueKind != JsonValueKind.Null)).ToArray();
+            item.TryGetProperty("readAt", out var readAt) && readAt.ValueKind != JsonValueKind.Null,
+            item.TryGetProperty("analysis", out var analysis) && analysis.ValueKind == JsonValueKind.Object &&
+            analysis.TryGetProperty("hasIssues", out var hasIssues) && hasIssues.ValueKind == JsonValueKind.True)).ToArray();
     }
 }
