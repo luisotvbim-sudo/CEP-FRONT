@@ -5,6 +5,7 @@ O [plano de 10/12/2026 do CEP-ORQUESTRADOR](https://github.com/luisotvbim-sudo/C
 | Fonte | Uso |
 |---|---|
 | [Contexto atual](CONTEXTO-ATUAL.md) | Base, decisões T10, dependências T3/T5/T6 e publicação |
+| [Painel de limites](painel-limites.md) | Componentes isolados T8, prévia e contrato pendente T4/T5/T6 |
 | [Aplicativo Windows](aplicativo-windows.md) | Projeto WPF, sessão, notificações e Velopack |
 | [Especificação funcional](produto/especificacao-funcional.md) | IDs RF/RN/CA/D e requisitos de produto; plano novo prevalece em conflitos |
 | [Compatibilidade](compatibilidade-backend.md) | Procedimento de alinhamento com a API |

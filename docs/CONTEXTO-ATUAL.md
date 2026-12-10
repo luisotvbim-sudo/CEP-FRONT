@@ -1,5 +1,9 @@
 # Contexto atual — T10
 
+## Trabalho isolado T8
+
+Na branch `feature/reestruturacao-t8`, a partir de `1f3e04993e59f04107c9fd9653fae2017450706a`, há componentes independentes para Painel de limites, Relatórios e prévia local. O [contrato do recurso e suas pendências](painel-limites.md) detalha a integração aguardada com T4/T5/T6 e a ligação do menu pela T7. As descrições T10 abaixo vieram da base desta worktree e não atestam a integração dessas frentes nesta branch.
+
 Base de partida: `feature/reestruturacao-t10` em `7041e48c178be253e862e12dbcef2717f5f3729e`, sem alterações locais antes da T10. O plano de 10/12/2026 no CEP-ORQUESTRADOR prevalece sobre as descrições históricas de MSI, WebView, serviço, energia e times.
 
 O projeto `desktop/CepHoras.App` é WPF nativo .NET 10, x64, self-contained. O login usa as rotas nativas da API; refresh rotativo tem gravação DPAPI `CurrentUser` e barreira durável antes da rotação. O app consulta avisos a cada 60 segundos, guarda IDs vistos por conta e API antes de confirmar o recebimento, mostra toast e bandeja, e oferece saída normal. Velopack cria instalação por usuário em `%LocalAppData%`, atalhos e registro de desinstalação HKCU. Atualização usa os releases GitHub do canal `stable`.
