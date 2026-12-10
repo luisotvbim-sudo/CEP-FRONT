@@ -64,7 +64,7 @@ export const person = {
   invitationId: ids.invitation,
   invitationExpiresAt: '2099-01-01T00:00:00Z',
   invitationAcceptedAt: null,
-  employmentType: 'Clt',
+  employmentType: 'clt',
   isActive: true,
 }
 export const disabledBatch = {
@@ -160,10 +160,10 @@ export async function fixture(
     if (path.endsWith('/people/invitations'))
       return route.fulfill({
         status: 201,
-        json: { person: { ...person, displayName: body?.displayName, email: body?.email, employmentType: body?.employmentType, vrMais: body?.employmentType === 'Pj' ? null : vr }, invitation: { id: ids.invitation, expiresAt: person.invitationExpiresAt } },
+        json: { person: { ...person, displayName: body?.displayName, email: body?.email, employmentType: body?.employmentType, vrMais: body?.employmentType === 'pj' ? null : vr }, invitation: { id: ids.invitation, expiresAt: person.invitationExpiresAt } },
       })
     if (path.endsWith(`/people/${ids.person}/employment-type`) && method === 'PATCH')
-      return route.fulfill({ json: { ...person, employmentType: body.employmentType, vrMais: body.employmentType === 'Pj' ? null : vr } })
+      return route.fulfill({ json: { ...person, employmentType: body.employmentType, vrMais: body.employmentType === 'pj' ? null : vr } })
     if (path.endsWith(`/people/${ids.person}`) && method === 'DELETE')
       return route.fulfill({ status: 204 })
     if (path.endsWith('/people'))

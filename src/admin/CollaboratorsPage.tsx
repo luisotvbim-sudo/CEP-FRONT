@@ -10,7 +10,7 @@ import { CollaboratorsApi, type Collaborator, type EmploymentType } from './coll
 
 const emailKey = (value?: string | null) => value?.trim().toLowerCase() ?? ''
 const active = (person: Collaborator) => person.isActive !== false && person.status?.toLowerCase() !== 'removed'
-const typeLabel = (type?: EmploymentType | null) => type === 'Clt' ? 'CLT' : type === 'Pj' ? 'PJ' : '—'
+const typeLabel = (type?: EmploymentType | null) => type === 'clt' ? 'CLT' : type === 'pj' ? 'PJ' : '—'
 
 function ProfilePicker({ api, source, selected, onSelect }: {
   api: CollaboratorsApi
@@ -72,12 +72,12 @@ function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!name.trim() || !email.trim() || !type || !monday?.id || (type === 'Clt' && !vr?.id)) return
+    if (!name.trim() || !email.trim() || !type || !monday?.id || (type === 'clt' && !vr?.id)) return
     void action.run(async () => {
       await api.include({
         displayName: name.trim(), email: email.trim(), employmentType: type,
         mondayIdentityId: monday.id!,
-        ...(type === 'Clt' ? { vrMaisIdentityId: vr!.id! } : {}),
+        ...(type === 'clt' ? { vrMaisIdentityId: vr!.id! } : {}),
       })
       onDone()
     })
@@ -91,21 +91,21 @@ function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(
       </div>
       <fieldset className="unframed employment-options">
         <legend>Tipo de contrato</legend>
-        <label><input type="radio" name="employmentType" value="Clt" checked={type === 'Clt'} onChange={() => setType('Clt')} /> CLT</label>
-        <label><input type="radio" name="employmentType" value="Pj" checked={type === 'Pj'} onChange={() => { setType('Pj'); setVr(null) }} /> PJ</label>
+        <label><input type="radio" name="employmentType" value="clt" checked={type === 'clt'} onChange={() => setType('clt')} /> CLT</label>
+        <label><input type="radio" name="employmentType" value="pj" checked={type === 'pj'} onChange={() => { setType('pj'); setVr(null) }} /> PJ</label>
       </fieldset>
       {suggestion && <p role="status" className="inline-info">{suggestion}</p>}
       <FormNotice error={lookupError} />
     </div>
     <div className="two-columns">
       <ProfilePicker api={api} source="monday" selected={monday} onSelect={(item) => { setMonday(item); if (!name.trim() && item.displayName) setName(item.displayName); if (!email.trim() && item.email) setEmail(item.email) }} />
-      {type === 'Clt' && <ProfilePicker api={api} source="vrMais" selected={vr} onSelect={setVr} />}
+      {type === 'clt' && <ProfilePicker api={api} source="vrMais" selected={vr} onSelect={setVr} />}
     </div>
     <div className="admin-panel">
       <FormNotice error={action.error} />
       <div className="form-actions">
         <button type="button" className="secondary-button" onClick={onCancel} disabled={action.pending}>Cancelar</button>
-        <button type="submit" className="primary-button compact" disabled={action.pending || !name.trim() || !email.trim() || !type || !monday?.id || (type === 'Clt' && !vr?.id)}>
+        <button type="submit" className="primary-button compact" disabled={action.pending || !name.trim() || !email.trim() || !type || !monday?.id || (type === 'clt' && !vr?.id)}>
           {action.pending ? 'Incluindo…' : 'Incluir e enviar convite'}
         </button>
       </div>
@@ -142,11 +142,11 @@ export function CollaboratorsPage({ client, organizationId }: { client: AuthClie
   }
   function submitChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!selected?.person.id || !nextType || (nextType === 'Clt' && !vr?.id)) return
+    if (!selected?.person.id || !nextType || (nextType === 'clt' && !vr?.id)) return
     void action.run(async () => {
       await api.changeType(selected.person.id!, {
         employmentType: nextType,
-        ...(nextType === 'Clt' ? { vrMaisIdentityId: vr!.id! } : {}),
+        ...(nextType === 'clt' ? { vrMaisIdentityId: vr!.id! } : {}),
       })
       complete('Tipo atualizado.')
     })
@@ -167,13 +167,13 @@ export function CollaboratorsPage({ client, organizationId }: { client: AuthClie
         {selected.kind === 'type' && <form onSubmit={submitChange}>
           <h2>Trocar tipo de {selected.person.displayName}</h2>
           <fieldset className="unframed employment-options"><legend>Novo tipo</legend>
-            <label><input type="radio" name="newType" value="Clt" checked={nextType === 'Clt'} onChange={() => setNextType('Clt')} /> CLT</label>
-            <label><input type="radio" name="newType" value="Pj" checked={nextType === 'Pj'} onChange={() => { setNextType('Pj'); setVr(null) }} /> PJ</label>
+            <label><input type="radio" name="newType" value="clt" checked={nextType === 'clt'} onChange={() => setNextType('clt')} /> CLT</label>
+            <label><input type="radio" name="newType" value="pj" checked={nextType === 'pj'} onChange={() => { setNextType('pj'); setVr(null) }} /> PJ</label>
           </fieldset>
-          {nextType === 'Clt' && <ProfilePicker api={api} source="vrMais" selected={vr} onSelect={setVr} />}
+          {nextType === 'clt' && <ProfilePicker api={api} source="vrMais" selected={vr} onSelect={setVr} />}
           <FormNotice error={action.error} />
           <div className="form-actions"><button type="button" className="secondary-button" disabled={action.pending} onClick={() => setSelected(null)}>Cancelar</button>
-            <button className="primary-button compact" disabled={action.pending || !nextType || nextType === selected.person.employmentType || (nextType === 'Clt' && !vr?.id)}>Salvar tipo</button></div>
+            <button className="primary-button compact" disabled={action.pending || !nextType || nextType === selected.person.employmentType || (nextType === 'clt' && !vr?.id)}>Salvar tipo</button></div>
         </form>}
         {selected.kind === 'resend' && <>
           <h2>Reenviar convite</h2><p>Enviar outro convite para {selected.person.email}?</p>
@@ -186,6 +186,7 @@ export function CollaboratorsPage({ client, organizationId }: { client: AuthClie
         <div className="panel-toolbar"><SearchBox label="Buscar colaborador" onSearch={(value) => { setSearch(value); setPage(1) }} />
           <button className="secondary-button" onClick={list.reload}><RefreshCw size={16} /> Atualizar</button></div>
         <QueryError error={list.error} retry={list.reload} />
+        <QueryError error={invitations.error} retry={invitations.reload} />
         {list.pending ? <Loading /> : !list.error && !list.data?.items?.length ?
           <Empty title="Nenhum colaborador encontrado"><p>Tente outro nome ou e-mail.</p></Empty> :
           !list.error && <div className="table-scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Tipo</th><th>Situação</th><th>Ações</th></tr></thead>

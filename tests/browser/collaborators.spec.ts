@@ -40,7 +40,7 @@ test('incluir CLT exige perfil VR e envia o tipo escolhido', async ({ page }) =>
   await submit.click()
   await expect(page.getByRole('status').filter({ hasText: 'Colaborador incluído' })).toBeVisible()
   expect(calls.find((call) => call.path.endsWith('/people/invitations'))?.body).toMatchObject({
-    employmentType: 'Clt', mondayIdentityId: ids.monday, vrMaisIdentityId: ids.vr,
+    employmentType: 'clt', mondayIdentityId: ids.monday, vrMaisIdentityId: ids.vr,
   })
 })
 
@@ -55,7 +55,7 @@ test('incluir PJ oculta VR e envia apenas Monday', async ({ page }) => {
   await page.getByRole('region', { name: 'Perfis Monday' }).getByRole('radio').check()
   await page.getByRole('button', { name: 'Incluir e enviar convite' }).click()
   const body = calls.find((call) => call.path.endsWith('/people/invitations'))?.body
-  expect(body).toMatchObject({ employmentType: 'Pj', mondayIdentityId: ids.monday })
+  expect(body).toMatchObject({ employmentType: 'pj', mondayIdentityId: ids.monday })
   expect(body).not.toHaveProperty('vrMaisIdentityId')
 })
 
@@ -76,6 +76,40 @@ test('remover pede confirmação antes de desativar', async ({ page }) => {
   ])
 })
 
+test('convite pendente pode ser reenviado e cadastro removido não oferece ações', async ({ page }) => {
+  await fixture(page)
+  let sends = 0
+  await page.route(`**/organization/invitations/${ids.invitation}/resend`, (route) => {
+    sends++
+    return route.fulfill({ status: 204 })
+  })
+  await openCollaborators(page)
+  await expect(page.getByText('Convite pendente', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Reenviar convite' }).click()
+  expect(sends).toBe(0)
+  await page.getByRole('region', { name: 'Reenviar convite' }).getByRole('button', { name: 'Confirmar reenvio' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Convite colocado' })).toBeVisible()
+  expect(sends).toBe(1)
+
+  await page.route('**/time-control/people?*', (route) => route.fulfill({
+    json: { items: [{ ...person, isActive: false }], total: 1, page: 1, pageSize: 20 },
+  }))
+  await page.getByRole('button', { name: 'Atualizar' }).click()
+  await expect(page.getByText('Removido', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Remover', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Trocar tipo' })).toHaveCount(0)
+})
+
+test('e-mail sugere o perfil Monday correspondente', async ({ page }) => {
+  await fixture(page)
+  await openCollaborators(page)
+  await page.getByRole('button', { name: 'Incluir colaborador' }).click()
+  await page.getByLabel('E-mail', { exact: true }).fill('ana@example.invalid')
+  await page.getByRole('radio', { name: 'PJ' }).check()
+  await expect(page.getByRole('status').filter({ hasText: 'Perfil Monday sugerido' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Perfis Monday' }).getByRole('radio')).toBeChecked()
+})
+
 test('trocar tipo para PJ e CLT exige VR somente para CLT', async ({ page }) => {
   const calls = await fixture(page)
   await openCollaborators(page)
@@ -84,10 +118,10 @@ test('trocar tipo para PJ e CLT exige VR somente para CLT', async ({ page }) => 
   await region.getByRole('radio', { name: 'PJ' }).check()
   await expect(region.getByRole('region', { name: 'Perfis VR' })).toHaveCount(0)
   await region.getByRole('button', { name: 'Salvar tipo' }).click()
-  expect(calls.find((call) => call.path.endsWith('/employment-type'))?.body).toEqual({ employmentType: 'Pj' })
+  expect(calls.find((call) => call.path.endsWith('/employment-type'))?.body).toEqual({ employmentType: 'pj' })
 
   await page.route('**/time-control/people?*', (route) => route.fulfill({
-    json: { items: [{ ...person, employmentType: 'Pj', vrMais: null }], total: 1, page: 1, pageSize: 20 },
+    json: { items: [{ ...person, employmentType: 'pj', vrMais: null }], total: 1, page: 1, pageSize: 20 },
   }))
   await page.getByRole('button', { name: 'Atualizar' }).click()
   await page.getByRole('button', { name: 'Trocar tipo' }).click()
@@ -97,7 +131,7 @@ test('trocar tipo para PJ e CLT exige VR somente para CLT', async ({ page }) => 
   await region.getByRole('region', { name: 'Perfis VR' }).getByRole('radio').check()
   await region.getByRole('button', { name: 'Salvar tipo' }).click()
   expect(calls.filter((call) => call.path.endsWith('/employment-type')).at(-1)?.body).toEqual({
-    employmentType: 'Clt', vrMaisIdentityId: ids.vr,
+    employmentType: 'clt', vrMaisIdentityId: ids.vr,
   })
 })
 

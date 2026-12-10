@@ -172,4 +172,16 @@ describe('rotating sessions', () => {
     await expect(client.request('GET', '/organization/time-control/people')).resolves.toEqual({ items: [] })
     expect((fetcher.mock.calls[4][1]?.headers as Record<string, string>).Authorization).toBe('Bearer new')
   })
+
+  it('accepts a successful removal with HTTP 200 and an empty body', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(tokens('access')))
+      .mockResolvedValueOnce(Response.json(user))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+    const client = new HttpAuthClient(fetcher)
+    await client.login(credentials)
+    await expect(client.request('DELETE', '/organization/time-control/people/person-id'))
+      .resolves.toBeUndefined()
+  })
 })

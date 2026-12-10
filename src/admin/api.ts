@@ -11,7 +11,6 @@ export type Source = Schema['ExternalWorkforceSource']
 export type Sync = Schema['WorkforceSyncResponse']
 export type TimeRecord = Schema['WorkforceTimeRecordResponse']
 export type Invitation = Schema['InvitationResponse']
-export type User = Schema['UserResponse']
 type AuditEvent = Schema['AuditEventResponse']
 export type History = Schema['WorkforceAdminHistoryResponse']
 
@@ -30,25 +29,6 @@ export class AdminApi {
   visiblePeople() {
     return collectPages((page) => this.people('', page, 100), 100)
   }
-  invitations() {
-    return this.request<Invitation[]>('GET', '/organization/invitations')
-  }
-  resendInvitation(id: string) {
-    return this.request<void>('POST', `/organization/invitations/${encodeURIComponent(id)}/resend`)
-  }
-  identities(source: Source, search = '', page = 1) {
-    return this.request<Paged<Identity>>(
-      'GET',
-      `${root}/external-identities${query({ source, search, page, pageSize: 8, activeOnly: true, mapped: false })}`,
-    )
-  }
-  invite(body: Schema['InviteWorkforcePersonRequest']) {
-    return this.request<Schema['InviteWorkforcePersonResponse']>(
-      'POST',
-      `${root}/people/invitations`,
-      body,
-    )
-  }
   latest() {
     return this.request<Sync>('GET', `${root}/synchronizations/latest`)
   }
@@ -57,18 +37,6 @@ export class AdminApi {
   }
   synchronize(full: boolean) {
     return this.request<Sync>('POST', `${root}/synchronizations${query({ full })}`)
-  }
-  organizationUsers(search = '', status?: Schema['UserStatus'], page = 1) {
-    return this.request<Paged<User>>(
-      'GET',
-      `/organization/users${query({ search, status, page, pageSize: 20 })}`,
-    )
-  }
-  updateUser(id: string, body: Schema['UpdateUserRequest']) {
-    return this.request<User>('PATCH', `/organization/users/${encodeURIComponent(id)}`, body)
-  }
-  inviteUser(body: Schema['InviteUserRequest']) {
-    return this.request<Invitation>('POST', '/organization/invitations', body)
   }
   audit(before?: string) {
     return this.request<AuditEvent[]>(

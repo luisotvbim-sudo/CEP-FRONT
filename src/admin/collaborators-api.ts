@@ -3,7 +3,7 @@ import type { AuthClient } from '../auth/auth-client'
 import type { Identity, Invitation, Person } from './api'
 
 // TODO contrato T2: substituir pelos tipos gerados após receber o OpenAPI da API.
-export type EmploymentType = 'Clt' | 'Pj'
+export type EmploymentType = 'clt' | 'pj'
 export type Collaborator = Person & {
   employmentType?: EmploymentType | null
   isActive?: boolean | null

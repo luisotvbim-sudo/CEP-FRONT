@@ -261,7 +261,9 @@ export class HttpAuthClient implements AuthClient {
     }
     if (epoch !== this.epoch)
       throw new AuthError('Sua sessão foi encerrada.', undefined, 'session_expired', 401)
-    return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
+    if (response.status === 204) return undefined as T
+    const payload = await response.text()
+    return payload ? (JSON.parse(payload) as T) : (undefined as T)
   }
 
   async login(credentials: Credentials): Promise<AuthSession> {
