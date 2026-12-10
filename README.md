@@ -8,7 +8,7 @@ Web: Node 22.12+ e pnpm 11.19.0. Execute `pnpm install --frozen-lockfile`, `pnpm
 
 Windows: SDK .NET 10 e Windows x64. Execute `dotnet build desktop/CepHoras.App -c Release`, `dotnet run --project desktop/CepHoras.App.Tests -c Release` e `dotnet run --project desktop/CepHoras.App -c Debug`. No Debug, `CEP_API_URL` aceita HTTPS ou HTTP somente em loopback; no Release o destino é `https://api.cep.lat`.
 
-Para gerar o instalador e o pacote de atualização: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-app.ps1 -Version 1.0.0`. Artefatos ficam em `.local/app/<versão>/release`; essa pasta é local e não deve entrar no Git. Publicar o instalador e todos os assets de atualização no GitHub Releases é uma etapa separada.
+Para gerar o instalador e o pacote de atualização: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-app.ps1 -Version 1.0.0`. Nas versões seguintes, passe `-PreviousReleaseDir .local/app/<versão-anterior>/release` para gerar também o delta. Artefatos ficam em `.local/app/<versão>/release`; essa pasta é local e não deve entrar no Git. Na release GitHub, publicar o instalador, manifesto e os pacotes da versão nova; o pacote anterior copiado para gerar o delta pertence à release anterior. Publicação é uma etapa separada.
 
 ## Estado e contratos
 
