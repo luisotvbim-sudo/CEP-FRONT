@@ -1,5 +1,7 @@
 # CEP Horas — especificação funcional
 
+> Esta especificação conserva IDs RF/RN/CA/D e decisões da base de 04/10/2026 como histórico de produto. O plano de reestruturação de 10/12/2026 prevalece: energia, times e líder saem; a web T7 tem ADM e Colaborador. Consulte [contexto atual](../CONTEXTO-ATUAL.md) e [Colaboradores](../colaboradores.md) antes de tratar qualquer capacidade abaixo como implementada nesta branch.
+
 Revisão de contexto: 04/10/2026. Bases conferidas: CEP-API `b36c6e149b42253b44860d98c6ffe44f98c53dd6` e CEP-FRONT `eb63dbdc7f7bf83d0a4b51ee5567ed5aa80c138c`. Esta revisão preserva os IDs da visão original e incorpora as regras aprovadas em 29/09 e os contratos de energia. Descreve implementação e requisitos futuros separadamente; não comprova versão implantada, homologação das fontes ou funcionamento em uma máquina Windows.
 
 O [contrato de análises e notificações](../contrato-analises-notificacoes.md) registra as regras aprovadas. O [contexto atual do Front](../CONTEXTO-ATUAL.md) e os contratos especializados descrevem como foram implementadas. [Decisões e pendências](#9-decisões-d-01-a-d-13) conserva o que ainda exige definição ou validação. Para alterar comportamento, consulte o código e o OpenAPI da base de entrega.

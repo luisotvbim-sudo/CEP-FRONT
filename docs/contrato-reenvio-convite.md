@@ -2,7 +2,7 @@
 
 Contrato conferido em 04/10/2026, API `b36c6e1` e Front `eb63dbd`. A revisão é documental; não reenviou convites nem comprovou entrega SMTP. Ver [contexto atual](CONTEXTO-ATUAL.md).
 
-A tela Pessoas oferece **Reenviar convite** para convites pendentes, tanto válidos quanto expirados. Não é necessário aguardar 48 horas. A ação não se aplica a contas já vinculadas nem a convites aceitos, revogados ou ausentes. Se a consulta complementar de convites não confirmar o estado, atualizar os dados antes de oferecer a ação.
+A tela Colaboradores oferece **Reenviar convite** para convites pendentes, tanto válidos quanto expirados. Não é necessário aguardar 48 horas. A ação não se aplica a contas já vinculadas nem a convites aceitos, revogados ou ausentes. Se a consulta complementar de convites não confirmar o estado, atualizar os dados antes de oferecer a ação.
 
 ## Contrato existente
 
