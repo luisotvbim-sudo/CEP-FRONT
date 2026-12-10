@@ -2,6 +2,8 @@
 
 Contrato base desta branch: OpenAPI do checkout CEP-API em `5d4b7c2b613499b725a7de6188ef4cefe2645dc3`, copiado para [snapshot real](openapi-backend-current.json) e [contrato consumido](openapi.json). Os tipos em `src/auth/api-schema.d.ts` foram gerados com `pnpm types:api`. A versão exata executada no contêiner local não foi comprovada por SHA.
 
+Na T16, o contrato de `GET /organization/time-control/notification-dispatches` informa lote, estado, período, mensagem manual, contagem e horários de criação/conclusão. Não informa pessoa e dia de cada entrega, texto final recebido, horário de entrega ou leitura. A interface mostra somente a evidência disponível. O contrato pessoal de `overview` continua sem consulta por data para abrir avisos antigos diretamente em Minhas horas. O snapshot consumido permanece enquanto a branch de API da ordem T16 não é identificada; copiar uma API local mais antiga regrediria os campos T9.
+
 | Recurso | Contrato consumido |
 |---|---|
 | Sessão web | Login, refresh e logout por cookie protegido de mesma origem; access token apenas em memória |

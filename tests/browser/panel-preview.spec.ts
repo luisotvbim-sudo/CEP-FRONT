@@ -32,11 +32,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('troca CLT/PJ, períodos e datas livres', async ({ page }) => {
-  await expect(page.getByRole('row', { name: /Ana Martins/ })).toBeVisible()
+  const mobile = page.viewportSize()!.width <= 480
+  const person = (name: string) => mobile ? page.locator('.limits-mobile-cards article').filter({ hasText: name }) : page.getByRole('row', { name: new RegExp(name) })
+  await expect(person('Ana Martins')).toBeVisible()
   await page.getByRole('tab', { name: 'PJ' }).click()
-  await expect(page.getByRole('row', { name: /Diego Lima/ })).toBeVisible()
-  await expect(page.getByRole('row', { name: /Ana Martins/ })).toHaveCount(0)
-  for (const label of ['Hoje', 'Ontem', 'Semana', 'Sprint']) {
+  await expect(person('Diego Lima')).toBeVisible()
+  await expect(person('Ana Martins')).toHaveCount(0)
+  for (const label of ['Hoje', 'Ontem', 'Semana', 'Quinzena']) {
     await page.getByRole('button', { name: label, exact: true }).click()
     await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -53,17 +55,14 @@ test('troca CLT/PJ, períodos e datas livres', async ({ page }) => {
 })
 
 test('ordena porcentagem nos dois sentidos e filtra acima do índice', async ({ page }) => {
-  const rows = page.locator('.limits-page tbody tr')
+  const mobile = page.viewportSize()!.width <= 480
+  const rows = mobile ? page.locator('.limits-mobile-cards article') : page.locator('.limits-page tbody tr')
   await expect(rows.first()).toContainText('Bruno Costa')
-  await page
-    .getByRole('columnheader', { name: /Divergência %/ })
-    .getByRole('button')
-    .click()
+  if (mobile) await page.getByRole('button', { name: 'Maior primeiro' }).click()
+  else await page.getByRole('columnheader', { name: /Divergência %/ }).getByRole('button').click()
   await expect(rows.first()).toContainText('Ana Martins')
-  await page
-    .getByRole('columnheader', { name: /Divergência %/ })
-    .getByRole('button')
-    .click()
+  if (mobile) await page.getByRole('button', { name: 'Menor primeiro' }).click()
+  else await page.getByRole('columnheader', { name: /Divergência %/ }).getByRole('button').click()
   await expect(rows.first()).toContainText('Bruno Costa')
   await page.getByLabel('Só quem está acima do índice').check()
   await expect(rows).toHaveCount(2)
@@ -75,8 +74,7 @@ test('ordena porcentagem nos dois sentidos e filtra acima do índice', async ({ 
 })
 
 test('mostra dias, tarefas e batidas', async ({ page }) => {
-  await page
-    .getByRole('row', { name: /Ana Martins/ })
+  await (page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ }))
     .getByRole('button', { name: 'Ver dias' })
     .click()
   const dialog = page.getByRole('dialog', { name: 'Dias de Ana Martins' })
@@ -88,22 +86,30 @@ test('mostra dias, tarefas e batidas', async ({ page }) => {
 })
 
 test('prévia e envio de uma pessoa e lista correta para todos', async ({ page }) => {
-  await page
-    .getByRole('row', { name: /Ana Martins/ })
+  await (page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ }))
     .getByRole('button', { name: 'Notificar' })
     .click()
   let dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
   await expect(dialog).toContainText('Ana Martins')
   await expect(dialog).not.toContainText('Bruno Costa')
   await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
-  await expect(page.getByRole('status')).toContainText('1 aviso enviado')
+  await expect(page.getByText('Pedido registrado para 1 pessoa.', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: /Notificar todos acima de 7%/ }).click()
   dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
   await expect(dialog).toContainText('Ana Martins')
   await expect(dialog).toContainText('Bruno Costa')
   await expect(dialog).not.toContainText('Carla Ribeiro')
   await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
-  await expect(page.getByRole('status')).toContainText('2 avisos enviados')
+  await expect(page.getByText('Pedido registrado para 2 pessoas.', { exact: false })).toBeVisible()
+})
+
+test('base ausente fica neutra e o celular mostra cartões', async ({ page }) => {
+  const mobile = page.viewportSize()!.width <= 480
+  const carla = mobile ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Carla Ribeiro' }) : page.getByRole('row', { name: /Carla Ribeiro/ })
+  await expect(carla).toContainText('Dados insuficientes')
+  await expect(carla).not.toContainText('Dentro do índice')
+  if (mobile) await expect(page.locator('.limits-mobile-cards')).toBeVisible()
+  else await expect(page.locator('.limits-mobile-cards')).toBeHidden()
 })
 
 test('exporta Excel com abas CLT, PJ e detalhe diário', async ({ page }) => {

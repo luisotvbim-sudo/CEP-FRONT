@@ -53,6 +53,7 @@ export function DailyHistory({
           expandir.
         </p>
       )}
+      <p className="table-scroll-hint">Deslize para ver mais colunas.</p>
       <div
         className="table-scroll"
         role="region"

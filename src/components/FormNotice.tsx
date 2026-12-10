@@ -9,7 +9,7 @@ export function FormNotice({ error }: { error: AuthError | null }) {
       <div>
         {error.message}
         {error.correlationId && (
-          <span className="support-code">Código para suporte: {error.correlationId}</span>
+          <details className="support-code"><summary>Ver código para suporte</summary>{error.correlationId}</details>
         )}
       </div>
     </div>

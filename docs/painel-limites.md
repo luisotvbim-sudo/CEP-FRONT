@@ -5,3 +5,9 @@
 O botão individual e o coletivo chamam `POST .../notification-dispatches/panel-preview`. A prévia mostra nome e texto de cada destinatário. O envio usa `POST .../panel-send` com `requestId` UUID; a tela mostra `recipientCount` da resposta. A API reavalia os destinatários no envio. Texto adicional tem máximo de 200 caracteres. Após falha incerta, a tela orienta a conferir o histórico antes de tentar de novo. A atualização administrativa usa `POST /api/v1/organization/time-control/synchronizations`.
 
 `?preview=panel` funciona somente no Vite de desenvolvimento, com dados fictícios. HTTP 404 na rota real mantém a mensagem de preparação. Os testes com fixtures não validam entrega de avisos, fontes externas ou SHA em produção.
+
+## Apresentação T16
+
+Base ou percentual ausente deixa a situação em **Dados insuficientes**, inclusive quando o sinalizador de destaque vier falso. Saldo % compara o total do Monday com a base; Divergência % soma as diferenças de cada dia. O exemplo na tela mostra −2h e +2h sobre 16h: saldo 0%, divergência 25%. Para PJ, a base é a meta e o dia útil sem Monday aparece como **Dia sem lançamento**. Até 480 px, as linhas são cartões com índices em expansão e ordenação própria. A tabela ampla conserva nome e cabeçalho durante a rolagem.
+
+O resultado de `panel-send` informa quantas pessoas a API aceitou no pedido, sem afirmar entrega. O histórico de envios disponível nesta versão da API não contém destinatário individual, dia afetado, texto final por pessoa ou horário de entrega/leitura. O Front não cria esses dados.

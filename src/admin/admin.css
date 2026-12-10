@@ -49,7 +49,7 @@
   border: 1px solid #eac2a4;
   border-radius: 10px;
   background: #fcf0e6;
-  color: #c24e12;
+  color: var(--action);
   font-size: 21px;
   font-weight: 750;
 }
@@ -325,7 +325,7 @@
   border-left: 1px solid #e7e7e7;
   border-radius: 0;
   background: none;
-  color: #ac4c16;
+  color: var(--action);
   font-size: 10px;
   font-weight: 700;
   padding: 5px 2px 5px 12px;
@@ -351,7 +351,7 @@
 }
 .admin-app input[type='checkbox'],
 .admin-app input[type='radio'] {
-  accent-color: #c54c10;
+  accent-color: var(--action);
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -454,7 +454,8 @@
 }
 .table-scroll {
   position: relative;
-  overflow-x: auto;
+  overflow: auto;
+  max-height: min(70vh, 700px);
   margin: 0 -23px;
 }
 .admin-app table {
@@ -464,10 +465,13 @@
   white-space: nowrap;
 }
 .admin-app th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   background: #f6f6f6;
   padding: 14px 23px;
   border-block: 1px solid #e6e6e6;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.25px;
   color: #666666;
   font-weight: 600;
@@ -475,14 +479,22 @@
 .admin-app td {
   padding: 20px 23px;
   border-bottom: 1px solid #ececec;
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.45;
   vertical-align: top;
 }
 .admin-app td strong {
-  font-size: 12px;
+  font-size: 13px;
   display: block;
   font-weight: 650;
 }
+.admin-app .table-scroll th:first-child { left: 0; z-index: 4; box-shadow: 2px 0 3px #0002; }
+.admin-app .table-scroll td:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 2px 0 3px #0002; }
+.admin-app .table-scroll tbody th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 2px 0 3px #0002; }
+.admin-app .table-scroll td:not(:first-child) { font-variant-numeric: tabular-nums; }
+.admin-app .table-scroll td:has(.duration-cell),.admin-app .table-scroll th.numeric { text-align: right; }
+.admin-app .daily-history td:not(:first-child),.admin-app .analysis-details td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.history-date-summary { grid-column: 1 / -1; color: var(--muted-text); font-size: 12px; margin: 0; }
 .admin-app td small {
   display: block;
   color: #666666;

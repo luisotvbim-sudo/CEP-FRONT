@@ -65,6 +65,12 @@ function signed(valueSeconds: number | null) {
   const result = hours(valueSeconds)
   return result === '—' || valueSeconds == null || valueSeconds <= 0 ? result : `+${result}`
 }
+export function panelSituation(person: PanelPerson, criterion: IndexKind) {
+  if (person.baseSeconds == null || person.baseSeconds <= 0 ||
+      (criterion === 'balance' ? person.balancePercent : person.divergencePercent) == null)
+    return 'Dados insuficientes'
+  return above(person, criterion) ? 'Acima do índice' : 'Dentro do índice'
+}
 function clock(valueAt: string | null) {
   if (!valueAt) return '—'
   if (/^\d{2}:\d{2}(?::\d{2})?$/.test(valueAt)) return valueAt.slice(0, 5)
@@ -108,7 +114,7 @@ function personColumns(type: PersonType): { key: SortKey; label: string }[] {
     ...(type === 'pj'
       ? [
           { key: 'outsideWeeks' as const, label: 'Semanas fora' },
-          { key: 'deadDays' as const, label: 'Dias mortos' },
+          { key: 'deadDays' as const, label: 'Dias sem lançamento' },
         ]
       : [{ key: 'situation' as const, label: 'Situação' }]),
   ]
@@ -292,7 +298,7 @@ export function PanelPage({
         note: note.trim() || undefined,
       })
       setNotice(
-        `${result.delivered} ${result.delivered === 1 ? 'aviso enviado' : 'avisos enviados'}.`,
+        `Pedido registrado para ${result.delivered} ${result.delivered === 1 ? 'pessoa' : 'pessoas'}. Acompanhe o envio em Avisos.`,
       )
       setNotifyPerson(null)
       setPreview(null)
@@ -378,6 +384,7 @@ export function PanelPage({
               className="limits-primary"
               onClick={() => void openPreview('all')}
               disabled={!api?.preview || !aboveCount || loading}
+              title={!api?.preview ? 'Envio indisponível nesta tela.' : loading ? 'Aguarde o painel carregar.' : !aboveCount ? 'Ninguém acima do índice neste período.' : undefined}
             >
               <Bell size={17} />
               Notificar todos acima de {data?.indexPercent ?? 7}%
@@ -385,6 +392,7 @@ export function PanelPage({
           )}
         </div>
       </header>
+      {mode === 'panel' && !loading && !aboveCount && <p className="limits-action-hint">Ninguém acima do índice neste período. Escolha outro período ou índice para preparar um aviso.</p>}
       <div className="limits-toolbar">
         <div role="tablist" aria-label="Tipo de colaborador" className="limits-tabs">
           {(['clt', 'pj'] as const).map((item) => (
@@ -408,7 +416,7 @@ export function PanelPage({
               ['today', 'Hoje'],
               ['yesterday', 'Ontem'],
               ['week', 'Semana'],
-              ['sprint', 'Sprint'],
+              ['sprint', 'Quinzena'],
             ] as const
           ).map(([key, label]) => (
             <button key={key} aria-pressed={periodChoice === key} onClick={() => choosePeriod(key)}>
@@ -482,7 +490,7 @@ export function PanelPage({
         <article className="limits-stat-hot">
           <span>Acima do índice</span>
           <strong>{loading ? '—' : aboveCount}</strong>
-          <small>pelo critério escolhido</small>
+          <small>{loading || !data ? 'Ainda não calculado' : 'pelo critério escolhido'}</small>
         </article>
         <article>
           <span>Índice configurado</span>
@@ -490,6 +498,7 @@ export function PanelPage({
           <small>para destacar e filtrar</small>
         </article>
       </div>
+      <p className="limits-index-help">Saldo % compara o total do Monday com o total do VR ou da meta; faltas e excessos podem se compensar. Divergência % soma as diferenças de cada dia. Exemplo: −2h em um dia e +2h em outro, sobre 16h, dão saldo 0% e divergência 25%.</p>
       <div className="limits-table-card">
         <div className="limits-table-top">
           <div>
@@ -516,7 +525,7 @@ export function PanelPage({
                 }}
               >
                 <option value="balance">Saldo do período</option>
-                <option value="dailyDifferences">Soma das diferenças diárias</option>
+                <option value="dailyDifferences">Diferenças dia a dia</option>
               </select>
             </label>
             <label className="limits-check">
@@ -562,12 +571,15 @@ export function PanelPage({
           </div>
         )}
         {!error && !loading && !!people.length && (
+          <>
+          <div className="limits-mobile-sort"><label>Ordenar cartões<select value={sort.key} onChange={(event) => setSort({ key: event.target.value as SortKey, direction: 'desc' })}>{personColumns(type).map((column) => <option key={column.key} value={column.key}>{column.label}</option>)}</select></label><button className="limits-secondary" onClick={() => setSort((current) => ({ ...current, direction: current.direction === 'desc' ? 'asc' : 'desc' }))}>{sort.direction === 'desc' ? 'Maior primeiro' : 'Menor primeiro'}</button></div>
+          <p className="table-scroll-hint">Deslize para ver mais colunas.</p>
           <div className="limits-table-scroll">
             <table>
               <thead>
                 <tr>
                   {personColumns(type).map((column) => (
-                    <th
+                    <th className={column.key === 'name' || column.key === 'situation' ? undefined : 'numeric'}
                       key={column.key}
                       scope="col"
                       aria-sort={
@@ -599,20 +611,21 @@ export function PanelPage({
                     <th scope="row">
                       <strong>{person.name}</strong>
                       {above(person, criterion) && <small>Acima do índice</small>}
+                      {panelSituation(person, criterion) === 'Dados insuficientes' && <small className="limits-neutral">Dados insuficientes</small>}
                     </th>
-                    <td>{value(hours(person.mondaySeconds))}</td>
-                    <td>{value(hours(person.baseSeconds))}</td>
-                    <td>{value(signed(person.differenceSeconds))}</td>
-                    <td>{value(percent(person.balancePercent))}</td>
-                    <td>{value(percent(person.divergencePercent))}</td>
-                    <td>{person.outsideDays}</td>
+                    <td className="numeric">{value(hours(person.mondaySeconds))}</td>
+                    <td className="numeric">{value(hours(person.baseSeconds))}</td>
+                    <td className="numeric">{value(signed(person.differenceSeconds))}</td>
+                    <td className="numeric">{value(percent(person.balancePercent))}</td>
+                    <td className="numeric">{value(percent(person.divergencePercent))}</td>
+                    <td className="numeric">{person.outsideDays}</td>
                     {type === 'pj' ? (
                       <>
-                        <td>{person.outsideWeeks ?? '—'}</td>
-                        <td>{person.deadDays ?? '—'}</td>
+                        <td className="numeric">{person.outsideWeeks ?? '—'}</td>
+                        <td className="numeric" title="Dia útil sem horas no Monday; a meta do PJ continua contando.">{person.deadDays ?? '—'}</td>
                       </>
                     ) : (
-                      <td>{above(person, criterion) ? 'Acima do índice' : 'Dentro do índice'}</td>
+                      <td><span className={panelSituation(person, criterion) === 'Dados insuficientes' ? 'limits-neutral' : undefined}>{panelSituation(person, criterion)}</span></td>
                     )}
                     <td className="limits-actions">
                       <button onClick={() => openDays(person)}>
@@ -620,7 +633,7 @@ export function PanelPage({
                         Ver dias
                       </button>
                       {mode === 'panel' && (
-                        <button onClick={() => void openPreview(person)} disabled={!api?.preview}>
+                        <button onClick={() => void openPreview(person)} disabled={!api?.preview} title={!api?.preview ? 'Envio indisponível nesta tela.' : undefined}>
                           <Bell size={15} />
                           Notificar
                         </button>
@@ -631,6 +644,13 @@ export function PanelPage({
               </tbody>
             </table>
           </div>
+          <div className="limits-mobile-cards">{people.map((person) => <article key={person.id}>
+            <h3>{person.name}</h3><p>Monday <strong>{value(hours(person.mondaySeconds))}</strong> · {type === 'clt' ? 'VR' : 'Meta'} <strong>{value(hours(person.baseSeconds))}</strong></p>
+            <p>Diferença <strong>{value(signed(person.differenceSeconds))}</strong> · {panelSituation(person, criterion)}</p>
+            <details><summary>Ver índices e dias</summary><p>Saldo {value(percent(person.balancePercent))} · Divergência {value(percent(person.divergencePercent))} · Dias fora {person.outsideDays}</p>{type === 'pj' && <p title="Dia útil sem horas no Monday; a meta continua contando.">Dias sem lançamento {person.deadDays ?? '—'}</p>}</details>
+            <div className="limits-actions"><button onClick={() => openDays(person)}><Eye size={15} />Ver dias</button>{mode === 'panel' && <button onClick={() => void openPreview(person)} disabled={!api?.preview} title={!api?.preview ? 'Envio indisponível nesta tela.' : undefined}><Bell size={15} />Notificar</button>}</div>
+          </article>)}</div>
+          </>
         )}
       </div>
       {detailPerson && (
@@ -749,6 +769,7 @@ export function PanelPage({
                 </p>
                 {preview && (
                   <div className="limits-recipient-list">
+                    <p>{preview.people.length} {preview.people.length === 1 ? 'pessoa receberá' : 'pessoas receberão'} este aviso se o envio for confirmado.</p>
                     {preview.people.length ? (
                       preview.people.map((person) => (
                         <article key={person.id}>
@@ -760,7 +781,7 @@ export function PanelPage({
                         </article>
                       ))
                     ) : (
-                      <p>Ninguém acima do índice neste momento.</p>
+                      <p>Ninguém pode receber este aviso agora. Confira o índice e se a pessoa já aceitou o convite.</p>
                     )}
                   </div>
                 )}
@@ -780,11 +801,13 @@ export function PanelPage({
                   <button
                     className="limits-primary"
                     disabled={!preview?.people.length || notifyBusy || !api?.send}
+                    title={!preview?.people.length ? 'Nenhum destinatário disponível na prévia.' : notifyBusy ? 'Aguarde a preparação ou o envio.' : !api?.send ? 'Envio indisponível nesta tela.' : undefined}
                     onClick={() => void send()}
                   >
                     Confirmar envio
                   </button>
                 </div>
+                {preview && !preview.people.length && <p role="status">Nenhum destinatário disponível na prévia. Escolha outro período ou confira os convites.</p>}
               </>
             )}
           </div>

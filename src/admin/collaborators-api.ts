@@ -16,8 +16,8 @@ export class CollaboratorsApi {
   list(search = '', page = 1) {
     return this.client.request<Paged<Collaborator>>('GET', `${root}/people${query({ search, page, pageSize: 20, includeRemoved: true })}`)
   }
-  identities(source: 'monday' | 'vrMais', search = '', page = 1) {
-    return this.client.request<Paged<Identity>>('GET', `${root}/external-identities${query({ source, search, page, pageSize: 8, activeOnly: true, mapped: false })}`)
+  identities(source: 'monday' | 'vrMais', search = '', page = 1, mapped = false) {
+    return this.client.request<Paged<Identity>>('GET', `${root}/external-identities${query({ source, search, page, pageSize: 8, activeOnly: true, mapped })}`)
   }
   invitations() { return this.client.request<Invitation[]>('GET', '/organization/invitations') }
   include(input: IncludeCollaborator) {
