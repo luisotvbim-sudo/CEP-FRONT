@@ -1,5 +1,11 @@
 # Painel de limites e Relatórios — T8/T9
 
+## T19
+
+O painel abre com **Faltou lançar no Monday**: saldo do período negativo e pelo menos um dia fora do limite devolvido pela API. **Lançou a mais** e **Todas** ficam ao lado; a ordenação inicial põe a maior falta primeiro. O índice de 7% permanece em filtro separado. A exportação acompanha a visão e os filtros. O atalho **Semana passada** e as datas do período aparecem acima da tabela. Para CLT, `naoAjustadas` aparece por pessoa, no contador e no filtro; `vr.details[].justified` marca a batida no detalhe.
+
+A requisição individual de prévia/envio contém `personId` e omite `criterion`; a coletiva contém `criterion` e omite `personId`. A web usa `excluded[].reason=convite_pendente` da prévia integrada para informar quantos ficaram sem aviso; em instância anterior sem esse campo, confere as contas na lista de pessoas. O atalho leva a Colaboradores para reenviar convites. O contrato não fornece um indicador específico de falta líquida além da tolerância do período; a combinação de saldo negativo e `diasForaDoLimite` é a decisão de apresentação usada nesta versão.
+
 `AdminShell` abre `PanelPage` em Painel e `ReportsPage` em Relatórios. `GET /api/v1/organization/time-control/limits-panel` recebe tipo, início e fim; `GET .../limits-panel/{personId}/days` devolve dias, tarefas e batidas. O adaptador em `src/admin/panel/panel-api.ts` converte os nomes do OpenAPI para o modelo visual. Totais, percentuais, limite e destinatários vêm da API; o React apenas apresenta e ordena. A exportação Excel usa as leituras das duas abas e dos detalhes.
 
 O botão individual e o coletivo chamam `POST .../notification-dispatches/panel-preview`. A prévia mostra nome e texto de cada destinatário. O envio usa `POST .../panel-send` com `requestId` UUID; a tela mostra `recipientCount` da resposta. A API reavalia os destinatários no envio. Texto adicional tem máximo de 200 caracteres. Após falha incerta, a tela orienta a conferir o histórico antes de tentar de novo. A atualização administrativa usa `POST /api/v1/organization/time-control/synchronizations`.
