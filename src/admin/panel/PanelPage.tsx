@@ -46,6 +46,7 @@ type SortKey =
   | 'outsideDays'
   | 'outsideWeeks'
   | 'deadDays'
+  | 'unadjusted'
   | 'situation'
 type Sort = { key: SortKey; direction: 'asc' | 'desc' }
 const dayLabels: Record<PanelDay['status'], string> = {
@@ -109,8 +110,9 @@ function personColumns(type: PersonType): { key: SortKey; label: string }[] {
     { key: 'baseSeconds', label: type === 'clt' ? 'VR' : 'Meta' },
     { key: 'differenceSeconds', label: 'Diferença' },
     { key: 'balancePercent', label: 'Saldo %' },
-    { key: 'divergencePercent', label: 'Divergência %' },
+    { key: 'divergencePercent', label: 'Diferença dos dias %' },
     { key: 'outsideDays', label: 'Dias fora' },
+    ...(type === 'clt' ? [{ key: 'unadjusted' as const, label: 'Pontos não ajustados' }] : []),
     ...(type === 'pj'
       ? [
           { key: 'outsideWeeks' as const, label: 'Semanas fora' },
@@ -124,10 +126,12 @@ export function PanelPage({
   client,
   services,
   mode = 'panel',
+  onCollaborators,
 }: {
   client?: AuthClient
   services?: PanelServices
   mode?: 'panel' | 'reports'
+  onCollaborators?: () => void
 }) {
   const api = useMemo(
     () => services ?? (client ? createPanelApi(client) : null),
@@ -139,8 +143,10 @@ export function PanelPage({
   const [periodChoice, setPeriodChoice] = useState('week')
   const [criterion, setCriterion] = useState<IndexKind>('dailyDifferences')
   const [onlyAbove, setOnlyAbove] = useState(false)
+  const [view, setView] = useState<'missing' | 'extra' | 'all'>('missing')
+  const [onlyUnadjusted, setOnlyUnadjusted] = useState(false)
   const [search, setSearch] = useState('')
-  const [sort, setSort] = useState<Sort>({ key: 'divergencePercent', direction: 'desc' })
+  const [sort, setSort] = useState<Sort>({ key: 'differenceSeconds', direction: 'asc' })
   const [data, setData] = useState<PanelData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -214,19 +220,21 @@ export function PanelPage({
         (data?.people ?? []).filter(
           (person) =>
             (!onlyAbove || above(person, criterion)) &&
+            (view === 'all' || (view === 'missing' ? person.differenceSeconds != null && person.differenceSeconds < 0 && person.outsideDays > 0 : person.differenceSeconds != null && person.differenceSeconds > 0 && person.outsideDays > 0)) &&
+            (!onlyUnadjusted || (person.unadjusted ?? 0) > 0) &&
             person.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')),
         ),
         sort,
         criterion,
       ),
-    [data, onlyAbove, criterion, search, sort],
+    [data, onlyAbove, criterion, search, sort, view, onlyUnadjusted],
   )
   const aboveCount = data
     ? criterion === 'balance'
       ? data.aboveBalanceCount
       : data.aboveDivergenceCount
     : 0
-  function choosePeriod(choice: 'today' | 'yesterday' | 'week' | 'sprint') {
+  function choosePeriod(choice: 'today' | 'yesterday' | 'week' | 'previousWeek' | 'sprint') {
     const next = selectedPeriod(choice)
     setPeriodChoice(choice)
     setDraft(next)
@@ -275,6 +283,7 @@ export function PanelPage({
           type,
           criterion,
           personId: person === 'all' ? undefined : person.id,
+          candidateIds: person === 'all' ? data?.people.filter((item) => above(item, criterion)).map((item) => item.id) : undefined,
           requestId: id,
         }),
       )
@@ -339,7 +348,7 @@ export function PanelPage({
         })),
       )
       const { downloadPanelWorkbook } = await import('../reports/panel-excel')
-      await downloadPanelWorkbook({ clt, pj, details, criterion, onlyAbove, period })
+      await downloadPanelWorkbook({ clt, pj, details, criterion, onlyAbove, onlyUnadjusted, view, period })
     } catch {
       setNotice('Não foi possível gerar o Excel. Tente novamente.')
     } finally {
@@ -416,6 +425,7 @@ export function PanelPage({
               ['today', 'Hoje'],
               ['yesterday', 'Ontem'],
               ['week', 'Semana'],
+              ['previousWeek', 'Semana passada'],
               ['sprint', 'Quinzena'],
             ] as const
           ).map(([key, label]) => (
@@ -497,8 +507,9 @@ export function PanelPage({
           <strong>{loading ? '—' : `${data?.indexPercent ?? '—'}%`}</strong>
           <small>para destacar e filtrar</small>
         </article>
+        {type === 'clt' && <article><span>Pontos não ajustados</span><strong>{loading ? '—' : data?.people.reduce((total, person) => total + (person.unadjusted ?? 0), 0)}</strong><small>no período</small></article>}
       </div>
-      <p className="limits-index-help">Saldo % compara o total do Monday com o total do VR ou da meta; faltas e excessos podem se compensar. Divergência % soma as diferenças de cada dia. Exemplo: −2h em um dia e +2h em outro, sobre 16h, dão saldo 0% e divergência 25%.</p>
+      <p className="limits-index-help">Saldo % compara o total do Monday com o total do VR ou da meta; faltas e excessos podem se compensar. Diferença dos dias % soma as diferenças de cada dia. Exemplo: −2h em um dia e +2h em outro, sobre 16h, dão saldo 0% e diferença dos dias 25%.</p>
       <div className="limits-table-card">
         <div className="limits-table-top">
           <div>
@@ -510,6 +521,7 @@ export function PanelPage({
             </p>
           </div>
           <div className="limits-filters">
+            <div className="limits-view" role="group" aria-label="Mostrar pessoas"><button aria-pressed={view === 'missing'} onClick={() => { setView('missing'); setSort({ key: 'differenceSeconds', direction: 'asc' }) }}>Faltou lançar no Monday</button><button aria-pressed={view === 'extra'} onClick={() => { setView('extra'); setSort({ key: 'differenceSeconds', direction: 'desc' }) }}>Lançou a mais</button><button aria-pressed={view === 'all'} onClick={() => setView('all')}>Todas</button></div>
             <label>
               Índice
               <select
@@ -536,6 +548,7 @@ export function PanelPage({
               />
               Só quem está acima do índice
             </label>
+            {type === 'clt' && <label className="limits-check"><input type="checkbox" checked={onlyUnadjusted} onChange={(event) => setOnlyUnadjusted(event.target.checked)} /> Só pontos não ajustados</label>}
             <label className="limits-search">
               <Search size={16} />
               <input
@@ -619,6 +632,7 @@ export function PanelPage({
                     <td className="numeric">{value(percent(person.balancePercent))}</td>
                     <td className="numeric">{value(percent(person.divergencePercent))}</td>
                     <td className="numeric">{person.outsideDays}</td>
+                    {type === 'clt' && <td className="numeric">{person.unadjusted ?? 0}</td>}
                     {type === 'pj' ? (
                       <>
                         <td className="numeric">{person.outsideWeeks ?? '—'}</td>
@@ -647,7 +661,7 @@ export function PanelPage({
           <div className="limits-mobile-cards">{people.map((person) => <article key={person.id}>
             <h3>{person.name}</h3><p>Monday <strong>{value(hours(person.mondaySeconds))}</strong> · {type === 'clt' ? 'VR' : 'Meta'} <strong>{value(hours(person.baseSeconds))}</strong></p>
             <p>Diferença <strong>{value(signed(person.differenceSeconds))}</strong> · {panelSituation(person, criterion)}</p>
-            <details><summary>Ver índices e dias</summary><p>Saldo {value(percent(person.balancePercent))} · Divergência {value(percent(person.divergencePercent))} · Dias fora {person.outsideDays}</p>{type === 'pj' && <p title="Dia útil sem horas no Monday; a meta continua contando.">Dias sem lançamento {person.deadDays ?? '—'}</p>}</details>
+            <details><summary>Ver índices e dias</summary><p>Saldo {value(percent(person.balancePercent))} · Diferença dos dias {value(percent(person.divergencePercent))} · Dias fora {person.outsideDays}</p>{type === 'clt' && <p>Pontos não ajustados {person.unadjusted ?? 0}</p>}{type === 'pj' && <p title="Dia útil sem horas no Monday; a meta continua contando.">Dias sem lançamento {person.deadDays ?? '—'}</p>}</details>
             <div className="limits-actions"><button onClick={() => openDays(person)}><Eye size={15} />Ver dias</button>{mode === 'panel' && <button onClick={() => void openPreview(person)} disabled={!api?.preview} title={!api?.preview ? 'Envio indisponível nesta tela.' : undefined}><Bell size={15} />Notificar</button>}</div>
           </article>)}</div>
           </>
@@ -722,7 +736,7 @@ export function PanelPage({
                             {day.punches.length ? (
                               day.punches.map((punch, index) => (
                                 <p key={index}>
-                                  {punch.kind} · {clock(punch.at)}
+                                  {punch.kind} · {clock(punch.at)} {punch.justified && <strong>· Ponto informado</strong>}
                                 </p>
                               ))
                             ) : (
@@ -770,6 +784,7 @@ export function PanelPage({
                 {preview && (
                   <div className="limits-recipient-list">
                     <p>{preview.people.length} {preview.people.length === 1 ? 'pessoa receberá' : 'pessoas receberão'} este aviso se o envio for confirmado.</p>
+                    {notifyPerson === 'all' && !!preview.pendingInvites && <p>{preview.pendingInvites} pessoas não recebem: convite pendente. <button onClick={onCollaborators} disabled={!onCollaborators}>Reenviar convites</button></p>}
                     {preview.people.length ? (
                       preview.people.map((person) => (
                         <article key={person.id}>

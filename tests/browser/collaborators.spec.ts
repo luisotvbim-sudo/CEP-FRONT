@@ -23,6 +23,14 @@ test('ADM menu has five items and no removed controls', async ({ page }) => {
   expect(scan.violations).toEqual([])
 })
 
+test('Colaboradores esconde removidos até pedir o filtro', async ({ page }) => {
+  const calls = await fixture(page)
+  await openCollaborators(page)
+  await expect.poll(() => calls.find((call) => call.path.includes('/people?'))?.path).toContain('includeRemoved=false')
+  await page.getByLabel('Mostrar removidos').check()
+  await expect.poll(() => calls.filter((call) => call.path.includes('/people?')).at(-1)?.path).toContain('includeRemoved=true')
+})
+
 test('Painel e Relatórios usam os dados da rota quando ela responde', async ({ page }) => {
   const calls = await fixture(page, { panelReady: true })
   await expect(page.getByRole('region', { name: 'Painel de limites' })).toContainText('Ana Martins')
@@ -39,7 +47,8 @@ test('Painel autenticado abre prévia, envia e mostra o resultado', async ({ pag
   const dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
   await expect(dialog).toContainText('Faltam 1h20 no Monday em 08/12')
   const preview = calls.find((call) => call.path.endsWith('/panel-preview'))
-  expect(preview?.body).toMatchObject({ type: 'clt', personId: 'ana', criterion: 'divergencia' })
+  expect(preview?.body).toMatchObject({ type: 'clt', personId: 'ana' })
+  expect(preview?.body).not.toHaveProperty('criterion')
   expect(preview?.body.requestId).toMatch(/^[0-9a-f-]{36}$/)
   await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
   await expect(page.locator('.limits-alert[role="status"]')).toContainText('Pedido registrado para 1 pessoa')

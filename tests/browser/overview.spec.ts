@@ -51,29 +51,21 @@ test('atualizar agora respeita sucesso e limite 429', async ({ page }) => {
   await expect(page.getByText(/Tente novamente em/)).toBeVisible()
 })
 
-test('troca de período e dias com rótulos e ação', async ({ page }) => {
-  await fixture(page, { role: 'user', overviewData: (period) => {
-    const value = personalOverview('difference', period)
-    if (period === 'sprint') value.analysis!.days = [
-      { day: '2026-09-21', mondaySeconds: 0, vrSeconds: 4800, baseSeconds: 4800, deltaSeconds: -4800, partial: false, status: 'fora_do_limite', issues: ['above_tolerance'] },
-      { day: '2026-09-22', mondaySeconds: null, vrSeconds: null, baseSeconds: null, deltaSeconds: null, partial: false, status: 'folga', issues: [] },
-      { day: '2026-09-23', mondaySeconds: 3600, vrSeconds: null, baseSeconds: null, deltaSeconds: null, partial: false, status: 'sem_ponto', issues: [] },
-      { day: '2026-09-24', mondaySeconds: null, vrSeconds: null, baseSeconds: null, deltaSeconds: null, partial: false, status: 'feriado', issues: [] },
-      { day: '2026-09-25', mondaySeconds: 0, vrSeconds: null, baseSeconds: 28800, deltaSeconds: -28800, partial: false, status: 'dia_morto', issues: [] },
-      { day: '2026-09-26', mondaySeconds: 0, vrSeconds: 0, baseSeconds: 0, deltaSeconds: 0, partial: false, status: 'contado', issues: [] },
-    ]
-    return value
-  } })
-  await page.getByRole('button', { name: 'Sprint', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'O que ajustar' })).toBeVisible()
-  await expect(page.getByText('21/09: faltam 1h20 no Monday')).toBeVisible()
-  const days = page.locator('.my-hours-days')
-  for (const label of ['Fora do limite', 'Folga', 'Sem ponto no VR', 'Feriado', 'Dia sem lançamento']) await expect(days.getByText(label, { exact: true })).toBeVisible()
-  await expect(days.getByText('26/09')).toHaveCount(0)
-  await days.getByRole('button', { name: /21\/09/ }).click()
-  await expect(days.getByText('Confira as horas no Monday e o ponto no VR.')).toBeVisible()
+test('consulta semana, mês e datas com tarefas, batidas e feriado', async ({ page }) => {
+  const calls = await fixture(page, { role: 'user' })
+  await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Projeto executivo')
+  await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Ponto informado')
+  await page.getByRole('button', { name: 'Quinzena', exact: true }).click()
+  await expect(page.getByText('Imaculada Conceição')).toBeVisible()
   await page.getByRole('button', { name: 'Mês', exact: true }).click()
-  await expect(page.getByText('Este período ainda não pode ser consultado.')).toBeVisible()
+  await page.locator('.my-hours-day-button').first().click()
+  await expect(page.locator('.my-hours-days')).toContainText('Projeto executivo')
+  await page.getByRole('button', { name: 'Semana passada', exact: true }).click()
+  await expect.poll(() => calls.filter((call) => call.path.includes('/me/time-control/days?')).length).toBeGreaterThan(2)
+  await page.getByRole('button', { name: 'Escolher datas' }).click()
+  await page.getByLabel('Início').fill('2026-12-01')
+  await page.getByLabel('Fim').fill('2026-12-10')
+  await expect(page.locator('.my-hours-days')).toContainText('10/12')
 })
 
 test('sino marca todas e abre o dia do aviso', async ({ page }) => {
@@ -98,4 +90,17 @@ test('clicar no aviso abre o dia', async ({ page }) => {
   await page.getByRole('button', { name: 'Minhas notificações', exact: true }).click()
   await page.getByRole('button', { name: 'Ver dia 21/09' }).click()
   await expect(page.locator('.my-hours-day-button')).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('CLT informa horário e PJ não vê justificativa', async ({ page }) => {
+  const calls = await fixture(page, { role: 'user' })
+  await expect(page.getByRole('heading', { name: 'Incluir ponto' })).toBeVisible()
+  await page.getByLabel('Horário (HH:mm)').fill('08:05')
+  await page.getByRole('button', { name: 'Informar horário esquecido' }).click()
+  await expect.poll(() => calls.find((call) => call.path === '/api/v1/me/time-control/punch-justifications' && call.method === 'POST')?.body).toMatchObject({ time: '08:05' })
+})
+
+test('PJ não recebe formulário de ponto', async ({ page }) => {
+  await fixture(page, { role: 'user', employmentType: 'pj' })
+  await expect(page.getByRole('heading', { name: 'Incluir ponto' })).toHaveCount(0)
 })

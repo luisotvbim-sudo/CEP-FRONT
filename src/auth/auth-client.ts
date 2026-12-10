@@ -234,6 +234,11 @@ export class HttpAuthClient implements AuthClient {
       !/^\/time-control\/(settings|notification-schedules(?:\/[0-9a-f-]{36})?)(\?|$)/i.test(path) &&
       !/^\/me\/notifications(?:\/received|\/read-all|\/[0-9a-f-]{36}\/read)?(\?|$)/i.test(path) &&
       !(method === 'GET' && /^\/me\/time-control\/overview(\?|$)/.test(path)) &&
+      !(method === 'GET' && /^\/me\/time-control\/days\?/.test(path)) &&
+      !(method === 'GET' && /^\/time-control\/holidays\?/.test(path)) &&
+      !(method === 'GET' && path === '/me/time-control/punch-justifications') &&
+      !(method === 'POST' && path === '/me/time-control/punch-justifications') &&
+      !(method === 'DELETE' && /^\/me\/time-control\/punch-justifications\/[0-9a-f-]{36}$/i.test(path)) &&
       !(method === 'POST' && path === '/me/time-control/refresh') &&
       path !== '/me'
     )

@@ -125,6 +125,22 @@ export async function fixture(
       if (selected === 'daily' && value.analysis?.days?.[0]) value.analysis.days[0].day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
       return route.fulfill({ json: value })
     }
+    if (path === '/api/v1/me/time-control/days') {
+      const from = url.searchParams.get('from') || '2026-12-10'
+      const to = url.searchParams.get('to') || from
+      const day = to
+      return route.fulfill({ json: { personId: ids.person, type: options.employmentType ?? 'clt', from, to,
+        week: { from, to, mondaySeconds: 18000, vrSeconds: 18000, metaSeconds: 144000, deltaSeconds: 0, partial: true },
+        days: options.empty ? [] : [{ day, status: 'contado', mondaySeconds: 18000, vrSeconds: 18000, metaSeconds: 28800, deltaSeconds: 0,
+          mondayTasks: [{ title: 'Projeto executivo', durationSeconds: 18000, startedAt: '2026-12-10T11:00:00Z', endedAt: '2026-12-10T16:00:00Z', running: false }],
+          vr: { punches: ['08:00:00', '13:00:00'], details: [{ time: '08:00:00', justified: true }, { time: '13:00:00', justified: false }] } }] } })
+    }
+    if (path === '/api/v1/time-control/holidays' && method === 'GET') return route.fulfill({ json: [{ id: ids.batch, date: '2026-12-08', name: 'Imaculada Conceição', type: 'municipal', countsAsHoliday: true, version: ids.org }] })
+    if (path === '/api/v1/me/time-control/punch-justifications') {
+      if (method === 'POST') return route.fulfill({ status: 201, json: { id: ids.batch, date: body.date, time: body.time, state: 'pendente', createdAt: new Date().toISOString(), expiraEm: new Date(Date.now() + 48 * 3600_000).toISOString() } })
+      return route.fulfill({ json: [] })
+    }
+    if (path.startsWith('/api/v1/me/time-control/punch-justifications/') && method === 'DELETE') return route.fulfill({ status: 204 })
     if (path === '/api/v1/me/time-control/refresh' && method === 'POST')
       return route.fulfill({ json: { id: ids.batch, status: 'succeeded', startedAt: new Date().toISOString(), sources: [] } })
     if (path === '/api/v1/organization/invitations' && method === 'POST')
@@ -286,7 +302,7 @@ export async function fixture(
           acimaDivergencia: item.aboveDivergence, diasForaDoLimite: item.outsideDays,
           semanasForaDoLimite: item.outsideWeeks, diasMortos: item.deadDays,
           diasContados: item.countedDays, folgas: item.daysOff, semPonto: item.missingPunchDays,
-          parciais: item.partialDays })) } })
+          parciais: item.partialDays, naoAjustadas: item.unadjusted ?? 0 })) } })
     }
     throw new Error(`Unexpected API call: ${method} ${path}`)
   })

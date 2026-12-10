@@ -13,8 +13,8 @@ const root = '/organization/time-control'
 
 export class CollaboratorsApi {
   constructor(private readonly client: Pick<AuthClient, 'request'>) {}
-  list(search = '', page = 1) {
-    return this.client.request<Paged<Collaborator>>('GET', `${root}/people${query({ search, page, pageSize: 20, includeRemoved: true })}`)
+  list(search = '', page = 1, includeRemoved = false) {
+    return this.client.request<Paged<Collaborator>>('GET', `${root}/people${query({ search, page, pageSize: 20, includeRemoved })}`)
   }
   identities(source: 'monday' | 'vrMais', search = '', page = 1, mapped = false) {
     return this.client.request<Paged<Identity>>('GET', `${root}/external-identities${query({ source, search, page, pageSize: 8, activeOnly: true, mapped })}`)

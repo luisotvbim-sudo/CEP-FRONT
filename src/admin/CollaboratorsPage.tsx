@@ -119,13 +119,14 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
   const [api] = useState(() => new CollaboratorsApi(client))
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [showRemoved, setShowRemoved] = useState(false)
   const [mode, setMode] = useState<'list' | 'include'>('list')
   const [selected, setSelected] = useState<{ kind: 'remove' | 'type' | 'resend'; person: Collaborator } | null>(null)
   const [nextType, setNextType] = useState<EmploymentType | ''>('')
   const [vr, setVr] = useState<Identity | null>(null)
   const [notice, setNotice] = useState('')
   const action = useAction()
-  const list = useQuery(() => api.list(search, page), [api, search, page])
+  const list = useQuery(() => api.list(search, page, showRemoved), [api, search, page, showRemoved])
   const invitations = useQuery(() => api.invitations(), [api])
   const confirmation = useRef<HTMLElement>(null)
   useEffect(() => { if (selected) confirmation.current?.focus() }, [selected])
@@ -185,7 +186,7 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
         </>}
       </section>}
       <div className="admin-panel">
-        <div className="panel-toolbar"><SearchBox label="Buscar colaborador" onSearch={(value) => { setSearch(value); setPage(1) }} />
+        <div className="panel-toolbar"><SearchBox label="Buscar colaborador" onSearch={(value) => { setSearch(value); setPage(1) }} /><label><input type="checkbox" checked={showRemoved} onChange={(event) => { setShowRemoved(event.target.checked); setPage(1) }} /> Mostrar removidos</label>
           <button className="secondary-button" onClick={list.reload}><RefreshCw size={16} /> Atualizar</button></div>
         <QueryError error={list.error} retry={list.reload} />
         <QueryError error={invitations.error} retry={invitations.reload} />

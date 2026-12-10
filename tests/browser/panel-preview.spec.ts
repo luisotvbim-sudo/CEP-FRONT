@@ -54,15 +54,31 @@ test('troca CLT/PJ, períodos e datas livres', async ({ page }) => {
   ).toBeVisible()
 })
 
+test('mostra falta no Monday como padrão e oferece excesso separado', async ({ page }) => {
+  const rows = page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article') : page.locator('.limits-page tbody tr')
+  await expect(page.getByRole('button', { name: 'Faltou lançar no Monday' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Ana Martins')
+  await page.getByRole('button', { name: 'Lançou a mais' }).click()
+  await expect(rows).toHaveCount(0)
+  await page.getByRole('button', { name: 'Todas', exact: true }).click()
+  await expect(rows).toHaveCount(3)
+  await page.getByRole('button', { name: 'Semana passada' }).click()
+  await expect(page.locator('.limits-period-caption')).toContainText('30 de novembro de 2026 a 6 de dezembro de 2026')
+})
+
 test('ordena porcentagem nos dois sentidos e filtra acima do índice', async ({ page }) => {
+  await page.getByRole('button', { name: 'Todas', exact: true }).click()
   const mobile = page.viewportSize()!.width <= 480
   const rows = mobile ? page.locator('.limits-mobile-cards article') : page.locator('.limits-page tbody tr')
+  if (mobile) await page.locator('.limits-mobile-sort select').selectOption('divergencePercent')
+  else await page.getByRole('columnheader', { name: /Diferença dos dias %/ }).getByRole('button').click()
   await expect(rows.first()).toContainText('Bruno Costa')
   if (mobile) await page.getByRole('button', { name: 'Maior primeiro' }).click()
-  else await page.getByRole('columnheader', { name: /Divergência %/ }).getByRole('button').click()
+  else await page.getByRole('columnheader', { name: /Diferença dos dias %/ }).getByRole('button').click()
   await expect(rows.first()).toContainText('Ana Martins')
   if (mobile) await page.getByRole('button', { name: 'Menor primeiro' }).click()
-  else await page.getByRole('columnheader', { name: /Divergência %/ }).getByRole('button').click()
+  else await page.getByRole('columnheader', { name: /Diferença dos dias %/ }).getByRole('button').click()
   await expect(rows.first()).toContainText('Bruno Costa')
   await page.getByLabel('Só quem está acima do índice').check()
   await expect(rows).toHaveCount(2)
@@ -104,6 +120,7 @@ test('prévia e envio de uma pessoa e lista correta para todos', async ({ page }
 })
 
 test('base ausente fica neutra e o celular mostra cartões', async ({ page }) => {
+  await page.getByRole('button', { name: 'Todas', exact: true }).click()
   const mobile = page.viewportSize()!.width <= 480
   const carla = mobile ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Carla Ribeiro' }) : page.getByRole('row', { name: /Carla Ribeiro/ })
   await expect(carla).toContainText('Dados insuficientes')

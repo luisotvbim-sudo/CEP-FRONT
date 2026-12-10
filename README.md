@@ -1,6 +1,6 @@
-﻿# CEP Horas — web e aplicativo Windows
+# CEP Horas — web e aplicativo Windows
 
-Esta branch acrescenta T9 à base T7, T8 e T10 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web tem o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações** e a tela única do colaborador **Minhas horas**. Colaboradores permite incluir CLT/PJ, trocar tipo, remover e reenviar convite. Painel e Relatórios consomem a rota integrada; o Painel prepara e envia avisos com prévia. `?preview=panel` exibe dados fictícios apenas em desenvolvimento. Uma conta técnica recebe somente a orientação para entrar com uma conta ADM da Conceito e o botão de saída. Veja as [lacunas do contrato pessoal](docs/minhas-horas.md).
+Esta branch acrescenta T19 à base T7–T10, T14, T16 e T18 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web mantém o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações** e a tela pessoal **Minhas horas**. Minhas horas mostra tarefas e batidas por dia, períodos de até 31 dias e justificativa de ponto CLT. O Painel abre por padrão quem precisa lançar no Monday, com excesso e índice de 7% em filtros separados. Veja [Minhas horas](docs/minhas-horas.md) e [compatibilidade da API](docs/compatibilidade-backend.md).
 
 O projeto [CepHoras.App](desktop/CepHoras.App) é WPF nativo, sem WebView, serviço ou controle de energia. A página pública `/download` aponta para o instalador por usuário do canal estável. Publicar os assets Velopack da versão nova é etapa separada do build e da publicação web.
 

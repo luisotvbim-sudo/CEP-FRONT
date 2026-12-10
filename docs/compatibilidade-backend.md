@@ -1,15 +1,15 @@
 # Compatibilidade CEP-FRONT × CEP-API
 
-Contrato base desta branch: OpenAPI do checkout CEP-API em `5d4b7c2b613499b725a7de6188ef4cefe2645dc3`, copiado para [snapshot real](openapi-backend-current.json) e [contrato consumido](openapi.json). Os tipos em `src/auth/api-schema.d.ts` foram gerados com `pnpm types:api`. A versão exata executada no contêiner local não foi comprovada por SHA.
-
-Na T16, o contrato de `GET /organization/time-control/notification-dispatches` informa lote, estado, período, mensagem manual, contagem e horários de criação/conclusão. Não informa pessoa e dia de cada entrega, texto final recebido, horário de entrega ou leitura. A interface mostra somente a evidência disponível. O contrato pessoal de `overview` continua sem consulta por data para abrir avisos antigos diretamente em Minhas horas. O snapshot consumido permanece enquanto a branch de API da ordem T16 não é identificada; copiar uma API local mais antiga regrediria os campos T9.
+Os snapshots [real](openapi-backend-current.json) e [consumido](openapi.json) foram copiados de `CEP-API/docs/openapi-current.json` no checkout `e119271b48dc8d3e1026daad5854c4428c469e88`. `src/auth/api-schema.d.ts` foi regenerado por `pnpm types:api`. Esse contrato inclui T15/T17 e os campos integrados de T20; o SHA da imagem local em `https://localhost:18080` não foi comprovado.
 
 | Recurso | Contrato consumido |
 |---|---|
-| Sessão web | Login, refresh e logout por cookie protegido de mesma origem; access token apenas em memória |
+| Sessão web | Login, refresh e logout por cookie protegido; access token em memória |
 | Colaboradores | Pessoas, convite, CLT/PJ, troca de tipo, remoção e perfis externos |
-| Painel e Relatórios | `limits-panel` e detalhe dos dias; sincronização administrativa; Excel gerado na web |
-| Avisos do Painel | `panel-preview` e `panel-send`, com `requestId` e contagem efetiva da resposta |
-| Minhas horas | `overview` diário/semanal/sprint, atualização pessoal e caixa de avisos com `read-all` |
+| Painel e Relatórios | `limits-panel`, `naoAjustadas`, detalhe diário com `vr.details[].justified`, Excel |
+| Avisos do Painel | `panel-preview` e `panel-send`; alvo individual envia `personId`, lote envia `criterion`; resultado usa `recipientCount` |
+| Minhas horas | `overview`, `days` (até 31 dias), feriados, justificativas de ponto, atualização e caixa de avisos |
 
-A API ainda não oferece, na rota pessoal, tarefas, timer, batidas, mês, datas livres ou detalhe de um dia escolhido. A rota organizacional do Painel não foi reutilizada para o colaborador. Veja [Minhas horas](minhas-horas.md). Os testes de navegador com fixtures não equivalem a homologação de integrações reais; a API local usa simulador e contas de teste.
+A API local respondeu a login e `days` para Alice/Hugo, e a `limits-panel` para ADM. Nessa instância, a consulta pessoal a `holidays` respondeu HTTP 403 enquanto a consulta ADM respondeu 200. O Front mantém a leitura dos dias e avisa sobre a indisponibilidade dos feriados. O contrato do painel também não dá um indicador direto de **falta no Monday no período**; a visão padrão usa saldo negativo com ao menos um dia fora do limite informado pela API. A prévia em lote usa `excluded[].reason` quando disponível e só recorre à lista de pessoas na instância local anterior.
+
+Fixtures e a API local com dados fictícios não comprovam publicação, entrega de avisos ou fontes externas reais.

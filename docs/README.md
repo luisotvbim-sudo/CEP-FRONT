@@ -1,6 +1,6 @@
 # Documentação do CEP-FRONT
 
-O plano de reestruturação de 10/12/2026 no CEP-ORQUESTRADOR prevalece sobre os contratos históricos. Esta branch reúne a base T7/T8/T10 e a tela T9.
+O plano de reestruturação de 10/12/2026 no CEP-ORQUESTRADOR prevalece sobre os contratos históricos. Esta branch reúne a base T7–T10/T14/T16/T18 e as correções T19.
 
 | Documento | Uso |
 |---|---|

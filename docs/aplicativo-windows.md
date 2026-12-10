@@ -4,6 +4,8 @@ O plano `PLANO-REESTRUTURACAO-2026-12-10.md` do CEP-ORQUESTRADOR substitui o hos
 
 ## Interface e sessão
 
+Na T19, **Incluir ponto** permanece como aba da janela; o botão duplicado do cartão de batidas foi removido. As quatro abas usam a mesma fonte e tamanho do estilo WPF.
+
 Janela WPF de 440×720 com Fluent nativo do .NET 10 (`ThemeMode.System`), paleta clara/escura do Windows, Segoe UI Variable, barra de título integrada e Mica pelo DWM quando o sistema oferece o backdrop. Componentes locais completam a apresentação dos avisos, progresso e cartões sem dependência de biblioteca visual. O botão primário usa `#B9430B`; campos têm foco laranja. A logo Conceito é usada no executável, na bandeja, nos toasts e no instalador.
 
 Login nativo em `/api/v1/auth/login`; refresh em `/api/v1/auth/refresh`; sair da conta chama `/api/v1/auth/logout`. Access token fica só em memória e refresh token é criptografado por DPAPI `CurrentUser` em `%LocalAppData%/Conceito/CepHoras/App`. O refresh é serializado e o token antigo é descartado antes da chamada: falha ou resposta incerta exige novo login. GET autenticado pode ser repetido após 401; gravações não são repetidas. Release usa `https://api.cep.lat`; Debug aceita `CEP_API_URL`, com HTTP só em loopback.

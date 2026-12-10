@@ -1,10 +1,10 @@
 # Colaboradores — contrato consumido pela web
 
-O ADM vê uma lista única de pessoas cadastradas. A API devolve `employmentType` (`clt` ou `pj` no JSON) e `isActive`; convite pendente é mostrado quando não há conta vinculada nem aceite. A situação “Removido” usa `isActive: false`. A web não infere acesso por filtros próprios.
+O ADM vê uma lista única de pessoas cadastradas. A API devolve `employmentType` (`clt` ou `pj` no JSON) e `isActive`; convite pendente é mostrado quando não há conta vinculada nem aceite. A situação “Removido” usa `isActive: false`. A lista oculta removidos por padrão; **Mostrar removidos** consulta a API com `includeRemoved=true` e reinicia a paginação. A web não infere acesso por filtros próprios.
 
 | Ação | Método e rota da API | Dados relevantes |
 |---|---|---|
-| Listar | `GET /api/v1/organization/time-control/people` | `search`, `page`, `pageSize`, `includeRemoved=true` para ADM |
+| Listar | `GET /api/v1/organization/time-control/people` | `search`, `page`, `pageSize`, `includeRemoved=false` por padrão; opção `true` para ADM |
 | Buscar perfis | `GET /api/v1/organization/time-control/external-identities` | `source=monday/vrMais`, busca e perfis ativos sem pessoa |
 | Incluir e convidar | `POST /api/v1/organization/time-control/people/invitations` | Nome, e-mail, `employmentType`, Monday; VR obrigatório para CLT, ausente para PJ |
 | Trocar tipo | `PATCH /api/v1/organization/time-control/people/{personId}/employment-type` | `employmentType`; ao ir para CLT, `vrMaisIdentityId` obrigatório |

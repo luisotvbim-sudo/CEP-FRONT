@@ -19,6 +19,7 @@ export const kindLabels = {
   endOfDay: 'Conferência antes de encerrar',
   pjPreviousWeek: 'Semana anterior do PJ',
   pjWeekProgress: 'Semana atual do PJ',
+  punchJustification: 'Ponto não ajustado',
 }
 export type ScheduleInput = Schema['TimeScheduleRequest']
 export type Dispatch = Required<Schema['TimeDispatchResponse']>
