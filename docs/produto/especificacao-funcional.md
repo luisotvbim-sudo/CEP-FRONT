@@ -81,21 +81,22 @@ A implementação retorna totais, `partial`, qualidade das fontes e ocorrências
 
 ### RN-09 — Métricas do período
 
-Total VR só existe se todos os dias tiverem VR calculável; o mesmo vale individualmente para Monday. Saldo e divergência absoluta do período só existem quando todos os dias têm diferença calculável. Não apresentar subtotal dos dias válidos como saldo completo. Divergência absoluta soma magnitudes diárias: −02h00 e +02h00 geram saldo zero e divergência absoluta 04h00.
+O motor estrito de análise, reutilizado pela consulta ao vivo e por energia, conserva a agregação que exige todos os dias necessários: cada total por fonte só existe se todos os dias tiverem essa fonte calculável; diferença e divergência absoluta do período só existem se todos os dias tiverem diferença calculável. A projeção de relatórios de Horas tem outra finalidade e segue o [aditivo atual do painel e das bases comparáveis](../painel-horas-percentuais.md), incluindo a correção da Issue #70 de 11/12/2026. Essa projeção não relaxa o motor estrito nem autoriza ações de energia.
 
-Taxa de dias conciliados, cobertura percentual, percentual de divergência, pendências de tratamento e totais comparáveis parciais são métricas planejadas, sem DTO completo atual. Quando implementadas, devem informar base e denominador; sem denominador válido, serão não calculáveis. Justificativa aceita não deverá alterar taxa numérica de conciliação.
+No resumo por pessoa, time e organização, a API fornece **totais recebidos por fonte** e **totais comparáveis** separados. Monday comparável, VR comparável, diferença e divergência absoluta usam os mesmos pessoa-dias com comparação válida, incluindo fins de semana. Os recebidos podem cobrir datas diferentes e informam sua própria cobertura. Não subtrair recebidos de conjuntos distintos nem apresentar uma base parcial como período certificado. Divergência absoluta soma magnitudes diárias: −02h00 e +02h00 geram diferença acumulada zero e divergência absoluta 04h00. Sem comparação, os valores comparáveis permanecem nulos.
 
-Fórmulas preservadas para essas métricas futuras:
+O Painel 7% já implementa percentuais fornecidos pela API sobre sua própria base de dias úteis anteriores a hoje com comparação válida. Um dia com VR oficial zero pode contribuir ao agregado, mas o denominador VR total precisa ser positivo. Dias incompletos e hoje em andamento não apagam os índices conhecidos dos dias fechados; estado parcial, motivos, cobertura e recorte ficam explícitos. Sem denominador válido, o percentual permanece nulo. Filtro, prévia, elegibilidade de aviso e exportação respeitam essa projeção da API; um índice parcial visível pode ter aviso bloqueado por qualidade.
 
-| Métrica planejada | Fórmula/base |
-|---|---|
-| Taxa de conciliação | Dias conciliados ÷ dias elegíveis, completos e encerrados × 100 |
-| Cobertura dos dados | Dias elegíveis, completos e encerrados ÷ dias elegíveis encerrados esperados × 100 |
-| Percentual diário da diferença | Diferença diária ÷ VR daquele dia × 100, somente se VR > 0 |
-| Percentual de divergência do período | Soma das diferenças absolutas ÷ soma VR dos mesmos dias calculáveis × 100, somente se denominador > 0 |
-| Pendências de tratamento | Casos abertos, separados por responsável e vencimento |
+| Métrica | Fórmula/base | Estado |
+|---|---|---|
+| Percentual acumulado | Soma das diferenças assinadas ÷ soma VR dos mesmos dias comparáveis do índice × 100, somente se denominador > 0 | Implementado no Painel 7% |
+| Percentual de divergência | Soma das diferenças absolutas ÷ soma VR dos mesmos dias comparáveis do índice × 100, somente se denominador > 0 | Implementado no Painel 7% |
+| Percentual diário da diferença | Diferença diária ÷ VR daquele dia × 100, somente em dia elegível do índice e VR > 0 | Implementado no recorte diário do Painel 7% |
+| Taxa de conciliação | Dias conciliados ÷ dias elegíveis, completos e encerrados × 100 | Planejado |
+| Cobertura dos dados esperados | Dias elegíveis, completos e encerrados ÷ dias elegíveis encerrados esperados × 100 | Planejado; contagens conhecidas por fonte/comparação já existem, sem certificar jornada prevista |
+| Pendências de tratamento | Casos abertos, separados por responsável e vencimento | Planejado |
 
-Informar taxa de dias conciliados, sem chamá-la percentual de horas conciliadas. A base comparável futura deve ser separada dos totais recebidos quando houver lacunas; não subtrair conjuntos de datas diferentes como saldo certificado. Essas fórmulas não alteram a regra atual de agregação que exige todos os dias.
+A taxa futura de dias conciliados não deve ser chamada percentual de horas conciliadas. Uma justificativa aceita não deverá alterar a taxa numérica. As bases, os nulos e as ressalvas da projeção atual devem acompanhar a apresentação e o Excel; o cálculo e a decisão de destinatários permanecem na API.
 
 ### RN-10 — Ranking e curvas
 
