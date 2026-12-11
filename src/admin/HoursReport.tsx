@@ -6,6 +6,7 @@ import { DailyHistory } from './DailyHistory'
 import { date, duration, timestamp } from './format'
 import type { HoursReportData, HoursTotals } from './hours-api'
 import { HoursCharts } from './HoursCharts'
+import { hoursReasonLabels } from './hours-quality'
 import { Empty, Loading, QueryError } from './ui'
 
 type View = 'organization' | 'teams' | 'people'
@@ -30,8 +31,8 @@ function TotalsTable({
         <thead>
           <tr>
             <th scope="col">{label}</th>
-            <th scope="col">Monday</th>
-            <th scope="col">VR Mais</th>
+            <th scope="col">Monday comparável</th>
+            <th scope="col">VR Mais comparável</th>
             <th scope="col">Diferença comparável</th>
             <th scope="col">Divergência absoluta</th>
             <th scope="col">Dias comparáveis</th>
@@ -51,9 +52,19 @@ function TotalsTable({
                   {name}
                 </button>
               </th>
-              <td>{duration(totals.mondaySeconds)}</td>
-              <td>{duration(totals.vrSeconds)}</td>
-              <td>{duration(totals.deltaSeconds)}</td>
+              <td>
+                {totals.comparableMondaySeconds == null
+                  ? 'Sem comparação'
+                  : duration(totals.comparableMondaySeconds)}
+              </td>
+              <td>
+                {totals.comparableVrSeconds == null
+                  ? 'Sem comparação'
+                  : duration(totals.comparableVrSeconds)}
+              </td>
+              <td>
+                {totals.deltaSeconds == null ? 'Sem comparação' : duration(totals.deltaSeconds)}
+              </td>
               <td>{duration(totals.absoluteDivergenceSeconds)}</td>
               <td>
                 {totals.comparableDays} / {totals.personDays}
@@ -118,16 +129,22 @@ export function HoursReport({ report, api }: { report: HoursReportData; api: Adm
   const scope = team?.name ?? person?.name ?? 'Toda a organização'
   const metrics = [
     [
-      'Monday',
-      duration(totals.mondaySeconds),
-      `${totals.mondayDays} de ${totals.personDays} pessoa-dias com dados`,
+      'Monday comparável',
+      totals.comparableMondaySeconds == null
+        ? 'Sem comparação'
+        : duration(totals.comparableMondaySeconds),
+      `${totals.comparableDays} pessoa-dias na mesma base da diferença`,
     ],
     [
-      'VR Mais',
-      duration(totals.vrSeconds),
-      `${totals.vrDays} de ${totals.personDays} pessoa-dias com dados`,
+      'VR Mais comparável',
+      totals.comparableVrSeconds == null ? 'Sem comparação' : duration(totals.comparableVrSeconds),
+      `${totals.comparableDays} pessoa-dias na mesma base da diferença`,
     ],
-    ['Diferença comparável', duration(totals.deltaSeconds), 'Monday menos VR Mais'],
+    [
+      'Diferença comparável',
+      totals.deltaSeconds == null ? 'Sem comparação' : duration(totals.deltaSeconds),
+      'Monday menos VR Mais',
+    ],
     [
       'Divergência absoluta',
       duration(totals.absoluteDivergenceSeconds),
@@ -239,9 +256,9 @@ export function HoursReport({ report, api }: { report: HoursReportData; api: Adm
                 <thead>
                   <tr>
                     <th scope="col">Dia</th>
-                    <th scope="col">Monday</th>
-                    <th scope="col">VR Mais</th>
-                    <th scope="col">Diferença</th>
+                    <th scope="col">Monday recebido</th>
+                    <th scope="col">VR Mais recebido</th>
+                    <th scope="col">Diferença comparável</th>
                     <th scope="col">Ocorrências</th>
                   </tr>
                 </thead>
@@ -265,7 +282,7 @@ export function HoursReport({ report, api }: { report: HoursReportData; api: Adm
                       <td>{duration(day.deltaSeconds)}</td>
                       <td>
                         {(day.issues ?? [])
-                          .map((issue) => issueLabels[issue] ?? issue)
+                          .map((issue) => hoursReasonLabels[issue] ?? issueLabels[issue] ?? issue)
                           .join(', ') || '—'}
                       </td>
                     </tr>

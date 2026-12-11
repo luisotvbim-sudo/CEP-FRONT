@@ -6,6 +6,7 @@ import { useAction, useQuery } from '../hooks/async'
 import { FormNotice } from '../components/FormNotice'
 import { date, daysBeforeToday, duration, today, validatePeriod } from './format'
 import { Loading, PageHeading, QueryError } from './ui'
+import { hoursReasons, hoursStatus } from './hours-quality'
 import './hours-summary.css'
 
 type Schema = components['schemas']
@@ -21,18 +22,19 @@ type Column =
   | 'divergence'
   | 'balancePercent'
   | 'divergencePercent'
+  | 'status'
   | 'days'
   | 'excluded'
   | 'incomplete'
 const columns: { key: Column; label: string; value(person: Person): string | number | null }[] = [
   { key: 'name', label: 'Pessoa', value: (p) => p.name },
-  { key: 'monday', label: 'Monday', value: (p) => p.totals.mondaySeconds },
-  { key: 'vr', label: 'VR Mais', value: (p) => p.totals.vrSeconds },
-  { key: 'balance', label: 'Diferença de horas', value: (p) => p.totals.deltaSeconds },
+  { key: 'monday', label: 'Monday comparável', value: (p) => p.percentage.comparableMondaySeconds },
+  { key: 'vr', label: 'VR Mais comparável', value: (p) => p.percentage.comparableVrSeconds },
+  { key: 'balance', label: 'Diferença comparável', value: (p) => p.percentage.deltaSeconds },
   {
     key: 'divergence',
     label: 'Divergência absoluta',
-    value: (p) => p.totals.absoluteDivergenceSeconds,
+    value: (p) => p.percentage.absoluteDivergenceSeconds,
   },
   {
     key: 'balancePercent',
@@ -44,14 +46,13 @@ const columns: { key: Column; label: string; value(person: Person): string | num
     label: 'Percentual de divergência',
     value: (p) => p.percentage.divergencePercent,
   },
-  { key: 'days', label: 'Dias considerados', value: (p) => p.totals.personDays },
+  { key: 'status', label: 'Qualidade do índice', value: (p) => hoursStatus(p.percentage.status) },
+  { key: 'days', label: 'Dias comparáveis', value: (p) => p.percentage.comparableDays },
   { key: 'excluded', label: 'Dias excluídos', value: (p) => p.percentage.excludedDays },
   { key: 'incomplete', label: 'Dias incompletos', value: (p) => p.percentage.incompleteDays },
 ]
 const percent = (value: number | null) =>
-  value === null
-    ? 'Indisponível'
-    : value.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
+  value === null ? '—' : value.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
 
 export function HoursPanelPage({
   client,
@@ -73,6 +74,7 @@ export function HoursPanelPage({
   const [preview, setPreview] = useState<{ value: Preview; key: string; requestId: string }>()
   const [success, setSuccess] = useState('')
   const action = useAction()
+  const exportAction = useAction()
   const path = (suffix = '') =>
     organizationPath('/organization/time-control/hours-panel' + suffix, organizationId)
   const result = useQuery(
@@ -80,6 +82,14 @@ export function HoursPanelPage({
     [client, organizationId, period.from, period.to],
   )
   const selectionKey = JSON.stringify([organizationId, period, criterion, day])
+  const exportKey = JSON.stringify([selectionKey, onlyAbove, sort])
+  const latestExport = useRef(exportKey)
+  useEffect(() => {
+    latestExport.current = exportKey
+    return () => {
+      latestExport.current = ''
+    }
+  }, [exportKey])
   const latestSelection = useRef(selectionKey)
   useEffect(() => {
     latestSelection.current = selectionKey
@@ -89,7 +99,8 @@ export function HoursPanelPage({
   const ready = applied && !result.pending && !result.error && !!result.data && validDay
   const currentPreview = preview?.key === selectionKey && ready ? preview : undefined
   const body = () => ({ from: period.from, to: period.to, criterion, day: day || null })
-  const rows = (result.error || !validDay ? [] : (result.data?.people ?? []))
+  const rows = (result.pending || result.error || !validDay ? [] : (result.data?.people ?? []))
+    .filter((person) => !day || person.days.some((item) => item.day === day))
     .map((person) => {
       const selected = day ? person.days.find((item) => item.day === day) : undefined
       return selected
@@ -98,11 +109,9 @@ export function HoursPanelPage({
     })
     .filter((person) => {
       if (!onlyAbove) return true
-      const value = day
-        ? person.days.find((item) => item.day === day)?.percentage
-        : person.percentage
-      const index = criterion === 'balance' ? value?.balancePercent : value?.divergencePercent
-      return index != null && Math.abs(index) > (result.data?.limitPercent ?? 7)
+      return criterion === 'balance'
+        ? person.percentage.aboveBalanceLimit
+        : person.percentage.aboveDivergenceLimit
     })
     .sort((left, right) => {
       const column = columns.find((item) => item.key === sort.key)!
@@ -134,7 +143,7 @@ export function HoursPanelPage({
     <>
       <PageHeading
         title="Painel de horas · 7%"
-        description="Compare os percentuais acumulado e de divergência sobre as horas VR dos dias considerados."
+        description="Compare os índices conhecidos sobre a mesma base de dias úteis fechados comparáveis."
       />
       <form className="admin-panel hours-period" onSubmit={apply}>
         <label>
@@ -181,9 +190,11 @@ export function HoursPanelPage({
       </form>
       <section className="admin-panel hours-overview">
         <p>
-          O índice exclui sábados, domingos e dias sem registros nas duas fontes. Base zero, dados
-          incompletos ou dia em andamento deixam o percentual indisponível. O percentual acumulado
-          mantém o sinal e usa sua magnitude para o limite.
+          O índice usa dias úteis fechados com comparação válida; o total VR da base precisa ser
+          positivo. Hoje, fins de semana e dias sem atividade informada ficam fora dessa base.
+          Lacunas não apagam os dias comparáveis: o índice pode ser parcial e não certifica o
+          período inteiro. O percentual acumulado mantém o sinal; a API determina o limite e a
+          elegibilidade de envio.
         </p>
         <label>
           Critério
@@ -227,7 +238,12 @@ export function HoursPanelPage({
           {date(period.from)} a {date(period.to)}
           {day && ' · Dia selecionado ' + date(day)} · {rows.length} pessoas exibidas
         </p>
-        <p>As colunas, o filtro e o envio usam o mesmo recorte selecionado.</p>
+        <p>
+          Fechamento considerado até{' '}
+          {result.data?.closedThrough ? date(result.data.closedThrough) : 'nenhum dia fechado'}. As
+          colunas e o filtro usam o mesmo recorte. A prévia explica os bloqueios de qualidade para
+          envio.
+        </p>
         <button
           className="primary-button compact"
           disabled={!ready || action.pending}
@@ -253,8 +269,8 @@ export function HoursPanelPage({
               {day ? date(day) : date(period.from) + ' a ' + date(period.to)}
             </p>
             <p>
-              {currentPreview.value.excludedCount} pessoas fora do critério ou sem conta ativa. O
-              envio revalida os dados.
+              {currentPreview.value.excludedCount} pessoas excluídas. O envio revalida os dados e a
+              qualidade da comparação.
             </p>
             <ul>
               {currentPreview.value.recipients.map((item) => (
@@ -264,6 +280,18 @@ export function HoursPanelPage({
                 </li>
               ))}
             </ul>
+            {currentPreview.value.exclusions.length > 0 && (
+              <details>
+                <summary>Motivos das exclusões</summary>
+                <ul>
+                  {currentPreview.value.exclusions.map((item) => (
+                    <li key={item.personId}>
+                      {item.name}: {hoursReasons(item.reasons)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <button
               className="primary-button compact"
               disabled={action.pending || currentPreview.value.recipients.length === 0}
@@ -285,6 +313,29 @@ export function HoursPanelPage({
             </button>
           </section>
         )}
+        <button
+          className="secondary-button"
+          disabled={!ready || exportAction.pending}
+          onClick={() => {
+            const report = result.data
+            if (!report) return
+            const key = exportKey
+            void exportAction.run(async () => {
+              const { downloadHoursPanelWorkbook } = await import('./hours-excel')
+              await downloadHoursPanelWorkbook(
+                report,
+                rows,
+                day,
+                criterion,
+                onlyAbove,
+                () => latestExport.current === key,
+              )
+            })
+          }}
+        >
+          Exportar Excel do painel
+        </button>
+        <FormNotice error={exportAction.error} />
         <FormNotice error={action.error} />
         {success && <p role="status">{success}</p>}
       </section>
@@ -330,11 +381,54 @@ export function HoursPanelPage({
                   const value = column.value(person)
                   return (
                     <td key={column.key}>
-                      {['monday', 'vr', 'balance', 'divergence'].includes(column.key)
-                        ? duration(value as number | null)
-                        : column.key.endsWith('Percent')
-                          ? percent(value as number | null)
-                          : value}
+                      {['monday', 'vr', 'balance', 'divergence'].includes(column.key) ? (
+                        duration(value as number | null)
+                      ) : column.key === 'name' ? (
+                        <>
+                          <strong>{person.name}</strong>
+                          <details>
+                            <summary>Dados recebidos e cobertura</summary>
+                            <p>
+                              Monday recebido: {duration(person.totals.mondaySeconds)} (
+                              {person.totals.mondayDays} / {person.totals.personDays} dias). VR
+                              recebido: {duration(person.totals.vrSeconds)} ({person.totals.vrDays}{' '}
+                              / {person.totals.personDays} dias).
+                            </p>
+                            <p>
+                              Índice: {person.percentage.comparableDays} dias comparáveis ·{' '}
+                              {person.percentage.incompleteDays} incompletos ·{' '}
+                              {person.percentage.inProgressDays} em andamento.
+                            </p>
+                            <p>{hoursReasons(person.percentage.reasons)}</p>
+                            {person.percentage.notificationBlockReasons.length > 0 && (
+                              <p>
+                                Aviso bloqueado:{' '}
+                                {hoursReasons(person.percentage.notificationBlockReasons)}
+                              </p>
+                            )}
+                            <ul>
+                              {person.days
+                                .filter((item) => !day || item.day === day)
+                                .map((item) => (
+                                  <li key={item.day}>
+                                    {date(item.day)}: {hoursStatus(item.percentage.status)}
+                                    {item.percentage.reasons.length > 0 &&
+                                      ' · ' + hoursReasons(item.percentage.reasons)}
+                                  </li>
+                                ))}
+                            </ul>
+                          </details>
+                        </>
+                      ) : column.key === 'status' ? (
+                        <>
+                          {value}
+                          <small>{hoursReasons(person.percentage.reasons)}</small>
+                        </>
+                      ) : column.key.endsWith('Percent') ? (
+                        percent(value as number | null)
+                      ) : (
+                        value
+                      )}
                     </td>
                   )
                 })}
