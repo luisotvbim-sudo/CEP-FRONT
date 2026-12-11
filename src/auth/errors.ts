@@ -103,6 +103,7 @@ const messages: Record<string, string> = {
   user_inactive: 'Esta conta está inativa e não pode receber um vínculo.',
   history_period_too_large: 'Selecione um intervalo de até 90 dias, incluindo as duas datas.',
   invalid_history_period: 'Informe um período válido para a consulta.',
+  invalid_hours_panel_request: 'Escolha um critério e um dia dentro do período consultado.',
   session_expired: 'Sua sessão expirou ou foi revogada. Entre novamente.',
   web_origin_invalid:
     'Não foi possível validar a origem da sessão. Confira a configuração do endereço e do proxy com o responsável.',

@@ -1,5 +1,7 @@
 # Contexto atual do CEP-FRONT
 
+Aditivo de 11/12/2026: [Horas → Painel 7%](painel-horas-percentuais.md), com percentuais fornecidos pela API, ordenação em todas as colunas e avisos por período ou dia. Este registro descreve código e contrato; CI, Docker local e produção exigem evidências separadas.
+
 Em 07/10/2026, a [prerelease MSI 0.4.19](https://github.com/luisotvbim-sudo/CEP-FRONT/releases/tag/installer-v0.4.19) está disponível para instalação manual acompanhada, com manifesto assinado e sem Authenticode ou `latest`. Esta branch altera apenas o card `/download` para apontar ao pacote novo e informar que seu piloto específico ocorreu em Windows 11; Windows 10 ainda requer teste desta versão. A implantação web da mudança é etapa separada. [Preparação](download-msi-0.4.19.md).
 
 Em 07/10/2026, o card público `/download` foi implantado para a prerelease MSI 0.4.18 com aviso de piloto manual, ausência de Authenticode e nenhuma atualização automática. O convite da API segue apontando à página, sem versão; template e backend não mudaram. A página foi publicada após autorização específica, CI da main e verificação nos dois domínios. [Publicação](download-msi-0.4.18.md).

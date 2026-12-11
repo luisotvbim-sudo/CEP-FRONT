@@ -161,6 +161,7 @@ export async function fixture(
     empty?: boolean
     leader?: boolean
     overviewStatus?: OverviewStatus
+    now?: number
   } = {},
 ) {
   const calls: { path: string; method: string; body: any }[] = []
@@ -190,8 +191,8 @@ export async function fixture(
       return route.fulfill({
         json: {
           accessToken: 'test-access',
-          sessionExpiresAt: new Date(Date.now() + 7 * 86400_000).toISOString(),
-          accessTokenExpiresAt: new Date(Date.now() + 900_000).toISOString(),
+          sessionExpiresAt: new Date((options.now ?? Date.now()) + 7 * 86400_000).toISOString(),
+          accessTokenExpiresAt: new Date((options.now ?? Date.now()) + 900_000).toISOString(),
           user: currentUser,
         },
       })

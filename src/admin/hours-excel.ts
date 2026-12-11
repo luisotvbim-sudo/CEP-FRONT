@@ -6,7 +6,7 @@ import { issueLabels } from '../notifications/labels'
 const headers = [
   'Monday (h)',
   'VR Mais (h)',
-  'Saldo comparável (h)',
+  'Diferença comparável (h)',
   'Divergência absoluta (h)',
   'Pessoa-dias',
   'Com Monday',
@@ -72,7 +72,7 @@ async function buildHoursWorkbook(report: HoursReportData) {
     ['Consultado em (São Paulo)', timestamp(report.generatedAt)],
     ['Tolerância diária (min)', report.toleranceMinutes],
     ['Base', 'Histórico importado. Célula em branco = dado indisponível.'],
-    ['Saldo e divergência', 'Somente pessoa-dias com comparação válida.'],
+    ['Diferença e divergência', 'Somente pessoa-dias com comparação válida.'],
     team
       ? ['Vínculos', 'Somente os dias em que a pessoa fazia parte deste time.']
       : ['Times', 'Vínculos atuais, recortados pela vigência. Times podem compartilhar pessoas.'],

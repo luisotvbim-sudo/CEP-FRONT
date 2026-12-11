@@ -22,6 +22,7 @@ import { SyncPage } from './SyncPage'
 import { TeamsPage } from './TeamsPage'
 import { HistoryPage } from './HistoryPage'
 import { HoursSummaryPage } from './HoursSummaryPage'
+import { HoursPanelPage } from './HoursPanelPage'
 import { UsersPage } from './UsersPage'
 import { AuditPage } from './AuditPage'
 
@@ -49,9 +50,12 @@ const navigation = [
   { id: 'send', label: 'Enviar aviso', icon: ClipboardList },
   { id: 'settings', label: 'Configurações globais', icon: ShieldCheck },
   { id: 'hoursSummary', label: 'Resumo', icon: History },
+  { id: 'hoursPanel', label: 'Painel 7%', icon: History },
 ] as const
 type Page = (typeof navigation)[number]['id']
-const desktopNavigation = navigation.filter(({ id }) => id !== 'hoursSummary')
+const desktopNavigation = navigation.filter(
+  ({ id }) => id !== 'hoursSummary' && id !== 'hoursPanel',
+)
 
 const workspaces: {
   label: string
@@ -60,7 +64,11 @@ const workspaces: {
   related?: Page
 }[] = [
   { label: 'Pessoas', icon: Users, pages: ['people', 'teams', 'users'], related: 'invite' },
-  { label: 'Horas', icon: History, pages: ['hoursSummary', 'history', 'analyses', 'sync'] },
+  {
+    label: 'Horas',
+    icon: History,
+    pages: ['hoursSummary', 'hoursPanel', 'history', 'analyses', 'sync'],
+  },
   { label: 'Comunicação', icon: Megaphone, pages: ['send'] },
   { label: 'Configurações', icon: ShieldCheck, pages: ['settings', 'audit'] },
 ]
@@ -222,6 +230,9 @@ export function AdminShell({
           {page === 'sync' && <SyncPage api={api} />}
           {page === 'teams' && <TeamsPage api={api} />}
           {page === 'history' && <HistoryPage api={api} initialPerson={person} />}
+          {web && page === 'hoursPanel' && (
+            <HoursPanelPage client={client} organizationId={organization?.id} />
+          )}
           {web && page === 'hoursSummary' && (
             <HoursSummaryPage client={client} organizationId={organization?.id} />
           )}

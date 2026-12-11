@@ -25,6 +25,7 @@ test('coordinator web groups work by area and keeps invitations and the inbox ac
   const hours = page.getByRole('navigation', { name: 'Seções de Horas' })
   await expect(hours.getByRole('button')).toHaveText([
     'Resumo',
+    'Painel 7%',
     'Histórico',
     'Análises e erros',
     'Sincronização',
