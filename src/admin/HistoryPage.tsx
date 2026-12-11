@@ -196,7 +196,8 @@ export function HistoryPage({
             ))}
           <p className="page-footnote">
             Duração indisponível não foi convertida em zero. Os totais refletem os registros
-            importados; não são saldo oficial. Não há justificativas ou aprovação nesta consulta.
+            importados; não são diferença oficial. Não há justificativas ou aprovação nesta
+            consulta.
           </p>
         </>
       )}

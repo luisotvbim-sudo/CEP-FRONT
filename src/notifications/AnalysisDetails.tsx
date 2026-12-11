@@ -5,6 +5,22 @@ import { issueLabels } from './labels'
 export function AnalysisDetails({ value }: { value: Analysis }) {
   return (
     <div className="analysis-details">
+      {value.percentageAssessment && (
+        <p role="note">
+          Alerta por{' '}
+          {value.percentageAssessment.criterion === 'balance'
+            ? 'percentual acumulado'
+            : 'percentual de divergência'}
+          :{' '}
+          {value.percentageAssessment.valuePercent.toLocaleString('pt-BR', {
+            maximumFractionDigits: 2,
+          })}
+          % (limite: {value.percentageAssessment.limitPercent}%). Base VR:{' '}
+          {duration(value.percentageAssessment.baseSeconds)}.{' '}
+          {value.percentageAssessment.excludedDays} dias excluídos. Esta regra percentual usa
+          registros importados e é independente da tolerância diária em minutos.
+        </p>
+      )}
       <p>
         {date(value.from)} a {date(value.to)} · Corte: {timestamp(value.cutoff)} · Tolerância
         diária: {value.toleranceMinutes} minutos nos dois sentidos.

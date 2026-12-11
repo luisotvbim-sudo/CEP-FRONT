@@ -32,7 +32,7 @@ function TotalsTable({
             <th scope="col">{label}</th>
             <th scope="col">Monday</th>
             <th scope="col">VR Mais</th>
-            <th scope="col">Saldo comparável</th>
+            <th scope="col">Diferença comparável</th>
             <th scope="col">Divergência absoluta</th>
             <th scope="col">Dias comparáveis</th>
             <th scope="col">Acima da tolerância</th>
@@ -127,7 +127,7 @@ export function HoursReport({ report, api }: { report: HoursReportData; api: Adm
       duration(totals.vrSeconds),
       `${totals.vrDays} de ${totals.personDays} pessoa-dias com dados`,
     ],
-    ['Saldo comparável', duration(totals.deltaSeconds), 'Monday menos VR Mais'],
+    ['Diferença comparável', duration(totals.deltaSeconds), 'Monday menos VR Mais'],
     [
       'Divergência absoluta',
       duration(totals.absoluteDivergenceSeconds),
@@ -167,7 +167,7 @@ export function HoursReport({ report, api }: { report: HoursReportData; api: Adm
         </dl>
         <HoursCharts totals={totals} />
         <p className="muted">
-          Saldo e divergência usam somente dias comparáveis; o saldo pode ser zero mesmo com
+          Diferença e divergência usam somente dias comparáveis; a diferença pode ser zero mesmo com
           divergências. A ausência de dados não indica zero horas ou folga.
         </p>
       </section>

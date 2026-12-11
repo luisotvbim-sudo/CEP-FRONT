@@ -9,6 +9,7 @@ export const periodLabels: Record<Period, string> = {
   weekly: 'Semanal',
   sprint: 'Sprint',
   previousDay: 'Dia anterior',
+  custom: 'Período personalizado',
 }
 export type Settings = Required<Schema['TimeSettingsResponse']>
 export type Schedule = Required<Schema['TimeScheduleResponse']>

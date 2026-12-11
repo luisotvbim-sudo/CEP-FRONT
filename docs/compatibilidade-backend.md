@@ -46,3 +46,6 @@ Há evidência histórica de implantação anterior, mas o SHA atual da API/fron
 5. Implantar API/migration compatíveis antes de cliente que dependa delas; preservar sessão, proxy e chaves Data Protection.
 
 Referências: [contexto atual](CONTEXTO-ATUAL.md), [análises/notificações](contrato-analises-notificacoes.md), [histórico](historico-diario.md), [ativação](contrato-ativacao-convite.md), [reenvio](contrato-reenvio-convite.md), [energia](menu-energia.md) e [deploy](../deploy/README.md).
+# Painel de percentuais de Horas (11/12/2026)
+
+O [novo painel](painel-horas-percentuais.md) requer as três rotas aditivas `/organization/time-control/hours-panel`, seus DTOs, `AnalysisPeriod.custom` para relatórios e `percentageAssessment` opcional/nulo no anexo. Os snapshots e tipos refletem a API executada. Implantar backend antes do cliente; o rollback da API deve conservar o suporte ao valor persistido `Custom`. A allowlist desktop permanece sem essas rotas web.

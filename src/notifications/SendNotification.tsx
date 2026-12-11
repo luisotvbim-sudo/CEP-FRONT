@@ -94,7 +94,7 @@ export function SendNotification({
             }}
           >
             {Object.entries(periodLabels)
-              .filter(([key]) => key !== 'previousDay')
+              .filter(([key]) => key !== 'previousDay' && key !== 'custom')
               .map(([key, label]) => (
                 <option key={key} value={key}>
                   {label}

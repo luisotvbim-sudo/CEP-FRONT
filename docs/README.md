@@ -1,5 +1,7 @@
 # Documentação atual do CEP-FRONT
 
+- [Painel de percentuais em Horas](painel-horas-percentuais.md): ordenação, filtros, avisos e dependência da API.
+
 Referência Windows conferida em 06/10/2026: [contexto do instalador](CONTEXTO-INSTALADOR.md) e [auditoria 0.4.12](AUDITORIA-INSTALADOR-2026-10-06.md). As matrizes datadas de 04/10 abaixo são históricas; a auditoria separa código, draft, checks e homologação pendente.
 
 
