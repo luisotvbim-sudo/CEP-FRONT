@@ -1,6 +1,6 @@
 # CEP Horas — web e aplicativo Windows
 
-Esta branch acrescenta T19 à base T7–T10, T14, T16 e T18 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web mantém o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações** e a tela pessoal **Minhas horas**. Minhas horas mostra tarefas e batidas por dia, períodos de até 31 dias e justificativa de ponto CLT. O Painel abre por padrão quem precisa lançar no Monday, com excesso e índice de 7% em filtros separados. Veja [Minhas horas](docs/minhas-horas.md) e [compatibilidade da API](docs/compatibilidade-backend.md).
+Esta branch reúne T24 à base T7–T22 do [plano de reestruturação de 10/12/2026](https://github.com/luisotvbim-sudo/CEP-ORQUESTRADOR). A web mantém o menu ADM **Painel · Colaboradores · Relatórios · Avisos · Configurações** e a tela pessoal **Minhas horas**. Colaboradores permite reativação; o Painel e Avisos mostram critério e intervalo do envio; Minhas horas explica tarefas em andamento. Veja [contexto atual](docs/CONTEXTO-ATUAL.md) e [compatibilidade da API](docs/compatibilidade-backend.md).
 
 O projeto [CepHoras.App](desktop/CepHoras.App) é WPF nativo, sem WebView, serviço ou controle de energia. A página pública `/download` aponta para o instalador por usuário do canal estável. Publicar os assets Velopack da versão nova é etapa separada do build e da publicação web.
 

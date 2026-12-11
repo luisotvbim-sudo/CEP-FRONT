@@ -1,4 +1,10 @@
-# Contexto atual — T22
+# Contexto atual — T24
+
+A T24 corrige os achados da rodada 3: Colaboradores oferece **Reativar** na lista de removidos e após `pessoa_removida` na inclusão; o Painel apresenta os erros estruturados de envio; o histórico de Avisos mostra critério e intervalo, com dias em seguida. O envio individual da visão **Faltou lançar no Monday** passa `criterion=faltou_lancar` da API T23. Minhas horas e o WPF mostram tarefas em andamento e o tempo delas no total do dia. O WPF lê o ponto parcial do resumo diário quando há batidas e a lista de dias não traz o total, e usa `week.includesToday` para explicar o recorte semanal. O contrato consumido é CEP-API `a3c1235`.
+
+O instalador local de teste 0.6.0 e as capturas ficam fora do Git. O selftest do app instalado foi executado com fixture identificada no JSON e também contra `https://localhost:18080`, após o Swagger local passar a expor reativação e `includesToday`. Na execução conectada, Alice concluiu todas as etapas; Hugo concluiu as etapas de login, telas, recusa PJ, toast de diagnóstico e saída, mas não havia aviso da API para comprovar o toast de aviso. O SHA da imagem em execução não foi identificado. A API T23 não emite `aviso_ja_enviado` nem devolve horário de aviso anterior; a interface está pronta para apresentar o erro se ele for contratado. A execução local com dados fictícios não comprova publicação.
+
+## Base anterior
 
 A T22 mantém a base T19 e corrige o detalhe diário do Painel e de Minhas horas: `incomplete` ou VR desconhecido aparece como **A conferir — falta dado do ponto**, `folga` como **Folga**, e `odd_punches` explica as batidas ímpares. A prévia do Painel mostra os motivos de exclusão recebidos da API; o histórico apresenta nomes, critério e datas quando fornecidos. A lista pessoal só mostra aviso sobre feriados indisponíveis quando a consulta falha e há feriado no recorte. O contrato foi sincronizado com CEP-API `19d1f1c6199c69c2fd24e862b2f7664b660d1f49`.
 

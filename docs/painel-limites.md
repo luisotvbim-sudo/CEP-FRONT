@@ -1,5 +1,9 @@
 # Painel de limites e Relatórios — T8/T9
 
+## T24
+
+Na visão **Faltou lançar no Monday**, a prévia e o envio individual passam `criterion=faltou_lancar`, aceito pela API T23. Avisos mostra destinatário, critério e `panelFrom`–`panelTo` como intervalo; os dias do destinatário aparecem abaixo quando retornados. `limite_de_envios` usa `retryAt` ou `Retry-After` para orientar uma nova tentativa. Se a API devolver `aviso_ja_enviado` com nome e horário, a tela mostra esses dados; a API T23 ainda não emite esse código.
+
 ## T22
 
 O detalhe conserva o status da API; estados incompletos ou com VR desconhecido nunca viram **Dentro do limite**. Folga, feriado, dia sem lançamento, ponto ausente, batidas ímpares e dia em andamento têm rótulos e cores próprios. Batidas ímpares explicam que o horário informado precisa ser conferido. A prévia apresenta o motivo de cada pessoa que não receberá o aviso (`dentro_do_indice`, `sem_problema`, `convite_pendente`, `removido`, `sem_conta`); quando a API antiga omite o motivo, informa apenas que não há aviso elegível. O histórico usa destinatários e contexto do painel quando presentes no contrato T21.

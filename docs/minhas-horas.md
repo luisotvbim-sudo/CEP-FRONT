@@ -1,5 +1,7 @@
 ﻿# Minhas horas — contrato pessoal
 
+Na T24, tarefas `running` recebem **em andamento**. Quando o total Monday e a duração dessas tarefas são conhecidos, Hoje explica quanto do total já vem das tarefas em andamento; os valores continuam sendo os da API.
+
 O topo usa `GET /api/v1/me/time-control/overview?period=daily`. Semana e quinzena conservam os totais oficiais de `overview` (`weekly` e `sprint`). Hoje e a lista de dias usam `GET /api/v1/me/time-control/days?from=&to=`: tarefas Monday, horários e batidas são exibidos como recebidos. Batidas com `vr.details[].justified` aparecem como **Ponto informado**. A semana do PJ no topo usa `week.mondaySeconds` da mesma rota. Valores nulos aparecem como `—`.
 
 Semana passada, mês e datas escolhidas consultam a rota de dias. O formulário limita a 31 dias inclusivos, pois esse é o máximo da API. Nesses recortes, a tela mostra os dias, sem fabricar um total oficial do período. O aviso pode abrir diretamente um dia anterior por essa mesma rota. A lista de feriados usa `GET /api/v1/time-control/holidays` e apresenta nome e tipo; se ela falhar, os dias continuam visíveis e a tela informa que os feriados estão indisponíveis.
