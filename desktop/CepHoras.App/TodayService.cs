@@ -9,7 +9,7 @@ internal sealed record PointPunch(string Time, bool Justified);
 internal sealed record DayView(DateOnly Date, long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds,
     string Status, bool Partial, int ToleranceSeconds, IReadOnlyList<WorkTask> Tasks, IReadOnlyList<PointPunch> Punches,
     bool Counted = true);
-internal sealed record WeekView(long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds, bool Partial);
+internal sealed record WeekView(long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds, bool Partial, bool? IncludesToday = null);
 internal sealed record PunchJustification(Guid Id, DateOnly Date, string Time, string State, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 internal sealed record TodayView(DayView Day, string EmploymentType, DateTimeOffset? Cutoff, WeekView Week,
     IReadOnlyList<DayView> Days, IReadOnlyList<PunchJustification> Justifications, bool IsContractPreview = false)
@@ -46,7 +46,13 @@ internal sealed class CurrentTodayService(ApiSession session) : ITodayService
         }
         var response = await session.GetAsync($"/me/time-control/days?from={start:yyyy-MM-dd}&to={end:yyyy-MM-dd}");
         var justifications = await session.GetAsync("/me/time-control/punch-justifications");
-        return TimeDaysMapper.Map(response, justifications, selected ?? today);
+        JsonElement overview = default;
+        if (selected is null || selected == today)
+        {
+            try { overview = await session.GetAsync("/me/time-control/overview?period=daily"); }
+            catch (HttpRequestException) { /* Os dias continuam disponíveis sem o resumo ao vivo. */ }
+        }
+        return TimeDaysMapper.Map(response, justifications, selected ?? today, overview);
     }
     public async Task RefreshAsync() => await session.PostAsync("/me/time-control/refresh");
     public async Task CreateJustificationAsync(DateOnly date, string time) =>
@@ -57,32 +63,45 @@ internal sealed class CurrentTodayService(ApiSession session) : ITodayService
 
 internal static class TimeDaysMapper
 {
-    internal static TodayView Map(JsonElement response, JsonElement justifications, DateOnly selected)
+    internal static TodayView Map(JsonElement response, JsonElement justifications, DateOnly selected, JsonElement overview = default)
     {
         var type = String(response, "type") ?? throw new JsonException("Tipo de vínculo ausente.");
         if (type is not ("clt" or "pj")) throw new JsonException("Tipo de vínculo inválido.");
         var days = Array(response, "days").Select(day => MapDay(day, type)).ToArray();
         var chosen = days.FirstOrDefault(day => day.Date == selected) ??
             new DayView(selected, null, null, null, "incomplete", false, 0, [], []);
+        // O resumo diário contém tarefas e totais ao vivo; a lista de dias pode
+        // estar fechada no último snapshot persistido.
+        var liveDay = Array(Object(overview, "analysis"), "days").FirstOrDefault(item => String(item, "day") == selected.ToString("yyyy-MM-dd"));
+        if (liveDay.ValueKind == JsonValueKind.Object)
+        {
+            chosen = chosen with { MondaySeconds = Number(liveDay, "mondaySeconds") ?? chosen.MondaySeconds,
+                DeltaSeconds = Number(liveDay, "deltaSeconds") ?? chosen.DeltaSeconds,
+                ReferenceSeconds = type == "clt" && chosen.Punches.Count > 0
+                    ? Number(liveDay, "vrSeconds") ?? chosen.ReferenceSeconds : chosen.ReferenceSeconds };
+        }
+        var liveTasks = Array(overview, "mondayTasks").Select(MapTask).ToArray();
+        if (liveTasks.Length > 0) chosen = chosen with { Tasks = liveTasks };
         var week = Object(response, "week");
         return new TodayView(chosen, type, Date(response, "atualizadoEm"),
             new WeekView(Number(week, "mondaySeconds"), Number(week, type == "pj" ? "metaSeconds" : "vrSeconds"),
-                Number(week, "deltaSeconds"), Bool(week, "partial")), days,
+                Number(week, "deltaSeconds"), Bool(week, "partial"), OptionalBool(week, "includesToday")), days,
             justifications.ValueKind == JsonValueKind.Array ? justifications.EnumerateArray().Select(MapJustification).ToArray() : []);
     }
     private static DayView MapDay(JsonElement item, string type)
     {
         var day = DateOnly.ParseExact(String(item, "day")!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var vr = Object(item, "vr");
-        var tasks = Array(item, "mondayTasks").Select(task => new WorkTask(
-            String(task, "title") ?? "Tarefa sem nome", TimeRange(Date(task, "startedAt"), Date(task, "endedAt")),
-            Number(task, "durationSeconds"), Bool(task, "running"))).ToArray();
+        var tasks = Array(item, "mondayTasks").Select(MapTask).ToArray();
         var punches = Array(vr, "details").Select(punch => new PointPunch(ShortTime(String(punch, "time")), Bool(punch, "justified"))).ToArray();
         return new DayView(day, Number(item, "mondaySeconds"), Number(item, type == "pj" ? "metaSeconds" : "vrSeconds"),
             Number(item, "deltaSeconds"), String(item, "status") ?? "incomplete", Bool(item, "partial"),
             (int)(Number(item, "toleranceSeconds") ?? 0), tasks, type == "pj" ? [] : punches,
             !item.TryGetProperty("counted", out var counted) || counted.ValueKind == JsonValueKind.True);
     }
+    private static WorkTask MapTask(JsonElement task) => new(
+        String(task, "title") ?? "Tarefa sem nome", TimeRange(Date(task, "startedAt"), Date(task, "endedAt")),
+        Number(task, "durationSeconds"), Bool(task, "running"));
     private static PunchJustification MapJustification(JsonElement item) => new(
         Guid.Parse(String(item, "id")!), DateOnly.ParseExact(String(item, "date")!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
         String(item, "time") ?? "", String(item, "state") ?? "pendente", Date(item, "createdAt")!.Value, Date(item, "expiraEm")!.Value);
@@ -102,6 +121,8 @@ internal static class TimeDaysMapper
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : null;
     private static bool Bool(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+    private static bool? OptionalBool(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object &&
+        item.TryGetProperty(name, out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : null;
     private static DateTimeOffset? Date(JsonElement item, string name) =>
         DateTimeOffset.TryParse(String(item, name), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date) ? date : null;
 }
@@ -134,6 +155,14 @@ internal static class TodayPresentation
         if (seconds is null) return "—";
         var value = TimeSpan.FromSeconds(Math.Abs(seconds.Value));
         return $"{(seconds < 0 ? "−" : "")}{(long)value.TotalHours}h{value.Minutes:00}";
+    }
+    internal static string? RunningNote(DayView day)
+    {
+        if (!day.Tasks.Any(task => task.Running) || day.MondaySeconds is null) return null;
+        var running = day.Tasks.Where(task => task.Running).ToArray();
+        if (running.Any(task => task.Seconds is null)) return "Inclui tarefa em andamento.";
+        var seconds = running.Sum(task => task.Seconds ?? 0);
+        return seconds > 0 ? $"Inclui {Duration(seconds)} em andamento." : "Inclui tarefa em andamento.";
     }
     internal static string DifferencePhrase(long? delta, string referenceName = "ponto")
     {

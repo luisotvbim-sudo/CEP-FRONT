@@ -207,9 +207,11 @@ public partial class MainWindow : Window
         JustifyTab.Visibility = state.EmploymentType == "pj" ? Visibility.Collapsed : Visibility.Visible;
         JustifyPanel.Visibility = state.EmploymentType == "pj" ? Visibility.Collapsed : JustifyPanel.Visibility;
         MondayValue.Text = TodayPresentation.Duration(state.MondaySeconds);
-        ReferenceLabel.Text = state.ReferenceName;
+        ReferenceLabel.Text = state.EmploymentType == "clt" && state.Day.Punches.Count > 0 ? "Ponto até agora" : state.ReferenceName;
         ReferenceValue.Text = TodayPresentation.Duration(state.ReferenceSeconds);
+        ReferenceValue.ToolTip = state.ReferenceSeconds is null ? "Horas ainda indisponíveis" : null;
         DifferencePhrase.Text = TodayPresentation.DifferencePhrase(state.DeltaSeconds, state.ReferenceName.ToLowerInvariant());
+        RunningNote.Text = TodayPresentation.RunningNote(state.Day) ?? "";
         StatusText.Text = TodayPresentation.StatusLabel(state.Status);
         var color = TodayPresentation.StatusColor(state.Status);
         StatusChip.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color switch { "green" => "#FFE9F4EA", "red" => "#FFFCEAE6", _ => "#FFFFF3D9" }));
@@ -218,15 +220,17 @@ public partial class MainWindow : Window
         DayProgress.Visibility = state.MondaySeconds is not null && state.ReferenceSeconds is > 0 ? Visibility.Visible : Visibility.Collapsed;
         DayProgress.Value = state.MondaySeconds is > 0 && state.ReferenceSeconds is > 0
             ? Math.Clamp(100.0 * state.MondaySeconds.Value / state.ReferenceSeconds.Value, 0, 100) : 0;
-        DifferenceDetail.Text = state.IsContractPreview ? "Prévia com dados fictícios." :
+        DifferenceDetail.Text = (state.DeltaSeconds is { } difference ? $"Diferença {TodayPresentation.Duration(difference)} · " : "") +
+            (state.IsContractPreview ? "Prévia com dados fictícios." :
             state.Day.Partial ? "Este dia ainda está em andamento. Os totais podem mudar." :
-            $"Tolerância aplicada pela API: {state.Day.ToleranceSeconds / 60} min.";
+            $"Tolerância aplicada pela API: {state.Day.ToleranceSeconds / 60} min.");
         lastCutoff = state.Cutoff;
         UpdatedAt.Text = RelativeTime.Since(lastCutoff, DateTimeOffset.Now);
-        WeekSummary.Text = $"Nesta semana · Monday {TodayPresentation.Duration(state.Week.MondaySeconds)} · {state.ReferenceName} {TodayPresentation.Duration(state.Week.ReferenceSeconds)}" +
+        var weekRange = state.Week.IncludesToday switch { true => "inclui hoje", false => "até ontem", null => "recorte indisponível" };
+        WeekSummary.Text = $"Nesta semana ({weekRange}) · Monday {TodayPresentation.Duration(state.Week.MondaySeconds)} · {state.ReferenceName} {TodayPresentation.Duration(state.Week.ReferenceSeconds)}" +
             (state.Week.Partial ? " · em andamento" : "");
         TasksList.ItemsSource = state.Day.Tasks.Select(t => new TaskRow(t.Name,
-            $"{t.Time} · {TodayPresentation.Duration(t.Seconds)}{(t.Running ? " · timer rodando" : "")}")).ToArray();
+            $"{t.Time} · {TodayPresentation.Duration(t.Seconds)}")).ToArray();
         TasksEmpty.Visibility = state.Day.Tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         PunchesList.ItemsSource = state.Day.Punches.Select((p, index) => new PunchRow(p.Time,
             p.Justified ? "Incluída por você" + (state.Justifications.FirstOrDefault(j => j.Date == state.Day.Date && j.Time == p.Time) is { } j ? $" · vale até {TimeDaysMapper.SaoPauloTime(j.ExpiresAt):dd/MM HH:mm}" : "") :
@@ -240,7 +244,7 @@ public partial class MainWindow : Window
                 $"{(d.Date >= weekStart ? "Esta semana" : "Semana anterior")} · {d.Date:dd/MM} · Monday {TodayPresentation.Duration(d.MondaySeconds)} · {state.ReferenceName} {TodayPresentation.Duration(d.ReferenceSeconds)}",
                 TodayPresentation.StatusLabel(d.Status) + (d.Partial ? " · em andamento" : "") +
                     $" · Diferença {TodayPresentation.Duration(d.DeltaSeconds)}",
-                d.Tasks.Count == 0 ? "Nenhuma tarefa encontrada." : string.Join("\n", d.Tasks.Select(t => $"{t.Name}\n{t.Time} · {TodayPresentation.Duration(t.Seconds)}")),
+                d.Tasks.Select(t => new TaskRow(t.Name, TodayPresentation.Duration(t.Seconds), t.Time)).ToArray(),
                 state.EmploymentType == "pj" ? "META" : "PONTO",
                 state.EmploymentType == "pj" ? TodayPresentation.Duration(d.ReferenceSeconds) :
                     d.Punches.Count == 0 ? "Nenhuma batida encontrada." : string.Join("\n", d.Punches.Select(p => p.Time + (p.Justified ? " · incluída por você" : "")))
@@ -249,9 +253,9 @@ public partial class MainWindow : Window
             new JustificationRow(j.Id, $"{j.Date:dd/MM} · {j.Time}", JustificationRules.StateLabel(j),
                 j.State == "pendente" && j.ExpiresAt > DateTimeOffset.UtcNow ? Visibility.Visible : Visibility.Collapsed)).ToArray();
     }
-    private sealed record TaskRow(string Name, string Duration);
+    private sealed record TaskRow(string Name, string Duration, string? Time = null);
     private sealed record PunchRow(string Time, string Label);
-    private sealed record HistoryRow(string Header, string Status, string Tasks, string ReferenceTitle, string Punches);
+    private sealed record HistoryRow(string Header, string Status, IReadOnlyList<TaskRow> TasksRows, string ReferenceTitle, string Punches);
     private sealed record JustificationRow(Guid Id, string Heading, string State, Visibility RemoveVisibility);
 
     private void ApplyNotices(IReadOnlyList<Notice> notices)

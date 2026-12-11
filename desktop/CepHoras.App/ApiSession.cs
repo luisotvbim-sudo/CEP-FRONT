@@ -180,7 +180,7 @@ internal static class ApiPaths
             "/me/notifications/received" or "/me/notifications/read-all" or "/me/time-control/refresh" or
             "/me/time-control/punch-justifications") return true;
         if (method == HttpMethod.Get && path is "/me/notifications?page=1&pageSize=10" or
-            "/me/time-control/punch-justifications") return true;
+            "/me/time-control/punch-justifications" or "/me/time-control/overview?period=daily") return true;
         if (method == HttpMethod.Get && Regex.IsMatch(path, @"^/me/time-control/days\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$")) return true;
         if (method == HttpMethod.Delete && path.StartsWith("/me/time-control/punch-justifications/", StringComparison.Ordinal))
             return Guid.TryParse(path["/me/time-control/punch-justifications/".Length..], out _);
