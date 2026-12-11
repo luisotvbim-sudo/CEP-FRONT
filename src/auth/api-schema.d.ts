@@ -2890,6 +2890,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organization/time-control/people/{personId}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    organizationId?: string;
+                };
+                header?: never;
+                path: {
+                    personId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WorkforcePersonResponse"];
+                        "application/json": components["schemas"]["WorkforcePersonResponse"];
+                        "text/json": components["schemas"]["WorkforcePersonResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organization/time-control/people/{personId}/employment-type": {
         parameters: {
             query?: never;
@@ -3319,6 +3360,7 @@ export interface components {
             analysis: components["schemas"]["TimeAnalysisResponse"] | null;
             attentionDays: components["schemas"]["PersonalOverviewDay"][] | null;
             availableSourceDays: components["schemas"]["PersonalSourceDay"][] | null;
+            mondayTasks: components["schemas"]["LimitsPanelMondayTask"][] | null;
         };
         /** @enum {string} */
         PersonalOverviewStatus: "regular" | "difference" | "incomplete" | "notAssociated" | "inactiveIdentity";
@@ -3357,6 +3399,7 @@ export interface components {
             metaSeconds?: number | null;
             /** Format: int64 */
             deltaSeconds?: number | null;
+            includesToday?: boolean;
         };
         PluginGrantResponse: {
             grantToken?: string | null;
