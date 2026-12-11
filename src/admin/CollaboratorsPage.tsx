@@ -43,7 +43,7 @@ function ProfilePicker({ api, source, selected, onSelect }: {
   </section>
 }
 
-function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(): void; onCancel(): void }) {
+function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(message: string): void; onCancel(): void }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [type, setType] = useState<EmploymentType | ''>('')
@@ -51,6 +51,8 @@ function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(
   const [vr, setVr] = useState<Identity | null>(null)
   const [suggestion, setSuggestion] = useState('')
   const [lookupError, setLookupError] = useState<AuthError | null>(null)
+  const [removedPersonId, setRemovedPersonId] = useState<string | null>(null)
+  const [reactivateOpen, setReactivateOpen] = useState(false)
   const lookupVersion = useRef(0)
   const action = useAction()
 
@@ -76,12 +78,18 @@ function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(
     event.preventDefault()
     if (!name.trim() || !email.trim() || !type || !monday?.id || (type === 'clt' && !vr?.id)) return
     void action.run(async () => {
-      await api.include({
-        displayName: name.trim(), email: email.trim(), employmentType: type,
-        mondayIdentityId: monday.id!,
-        ...(type === 'clt' ? { vrMaisIdentityId: vr!.id! } : {}),
-      })
-      onDone()
+      try {
+        await api.include({
+          displayName: name.trim(), email: email.trim(), employmentType: type,
+          mondayIdentityId: monday.id!,
+          ...(type === 'clt' ? { vrMaisIdentityId: vr!.id! } : {}),
+        })
+      } catch (failure) {
+        const problem = errorMessage(failure)
+        setRemovedPersonId(problem.code === 'pessoa_removida' ? problem.details?.personId ?? null : null)
+        throw failure
+      }
+      onDone('Colaborador incluído. O convite foi colocado na fila de envio.')
     })
   }
   return <form className="collaborator-form" onSubmit={submit}>
@@ -89,7 +97,7 @@ function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(
       <h2>Incluir colaborador</h2>
       <div className="form-grid">
         <div><label htmlFor="collaborator-name">Nome</label><input id="collaborator-name" required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div><label htmlFor="collaborator-email">E-mail</label><input id="collaborator-email" type="email" required maxLength={320} value={email} onBlur={() => void suggestMonday()} onChange={(e) => { lookupVersion.current++; setEmail(e.target.value); setSuggestion('') }} /></div>
+        <div><label htmlFor="collaborator-email">E-mail</label><input id="collaborator-email" type="email" required maxLength={320} value={email} onBlur={() => void suggestMonday()} onChange={(e) => { lookupVersion.current++; setEmail(e.target.value); setSuggestion(''); setReactivateOpen(false); setRemovedPersonId(null); action.clear() }} /></div>
       </div>
       <fieldset className="unframed employment-options">
         <legend>Tipo de contrato</legend>
@@ -105,6 +113,13 @@ function IncludeForm({ api, onDone, onCancel }: { api: CollaboratorsApi; onDone(
     </div>
     <div className="admin-panel">
       <FormNotice error={action.error} />
+      {removedPersonId && <section className="reactivate-offer" aria-label="Reativar cadastro">
+        {!reactivateOpen ? <button type="button" className="secondary-button" onClick={() => setReactivateOpen(true)}>Reativar {name.trim() || 'colaborador'}</button> : <>
+          <p>Reativar {name.trim() || 'este colaborador'} com o cadastro e os perfis anteriores?</p>
+          <div className="form-actions"><button type="button" className="secondary-button" disabled={action.pending} onClick={() => setReactivateOpen(false)}>Cancelar</button>
+            <button type="button" className="primary-button compact" disabled={action.pending} onClick={() => void action.run(async () => { await api.reactivate(removedPersonId); onDone('Colaborador reativado.') })}>Confirmar reativação</button></div>
+        </>}
+      </section>}
       <div className="form-actions">
         <button type="button" className="secondary-button" onClick={onCancel} disabled={action.pending}>Cancelar</button>
         <button type="submit" className="primary-button compact" disabled={action.pending || !name.trim() || !email.trim() || !type || !monday?.id || (type === 'clt' && !vr?.id)}>
@@ -121,7 +136,7 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
   const [page, setPage] = useState(1)
   const [showRemoved, setShowRemoved] = useState(false)
   const [mode, setMode] = useState<'list' | 'include'>('list')
-  const [selected, setSelected] = useState<{ kind: 'remove' | 'type' | 'resend'; person: Collaborator } | null>(null)
+  const [selected, setSelected] = useState<{ kind: 'remove' | 'type' | 'resend' | 'reactivate'; person: Collaborator } | null>(null)
   const [nextType, setNextType] = useState<EmploymentType | ''>('')
   const [vr, setVr] = useState<Identity | null>(null)
   const [notice, setNotice] = useState('')
@@ -158,8 +173,8 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
     <PageHeading title="Colaboradores" description="Consulte e cuide dos cadastros da equipe."
       action={mode === 'list' ? <button className="primary-button compact" onClick={() => { setNotice(''); setMode('include') }}><Plus size={17} /> Incluir colaborador</button> : undefined} />
     {notice && <p className="success-notice" role="status">{notice}</p>}
-    {mode === 'include' ? <IncludeForm api={api} onDone={() => complete('Colaborador incluído. O convite foi colocado na fila de envio.')} onCancel={() => setMode('list')} /> : <>
-      {selected && <section ref={confirmation} tabIndex={-1} className="admin-panel" aria-label={selected.kind === 'remove' ? 'Confirmar remoção' : selected.kind === 'type' ? 'Trocar tipo' : 'Reenviar convite'}>
+    {mode === 'include' ? <IncludeForm api={api} onDone={complete} onCancel={() => setMode('list')} /> : <>
+      {selected && <section ref={confirmation} tabIndex={-1} className="admin-panel" aria-label={selected.kind === 'remove' ? 'Confirmar remoção' : selected.kind === 'type' ? 'Trocar tipo' : selected.kind === 'reactivate' ? 'Confirmar reativação' : 'Reenviar convite'}>
         {selected.kind === 'remove' && <>
           <h2>Remover {selected.person.displayName}</h2>
           <p>{selected.person.displayName} perde o acesso e sai dos relatórios. O histórico fica guardado.</p>
@@ -178,6 +193,13 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
           <div className="form-actions"><button type="button" className="secondary-button" disabled={action.pending} onClick={() => setSelected(null)}>Cancelar</button>
             <button className="primary-button compact" disabled={action.pending || !nextType || nextType === selected.person.employmentType || (nextType === 'clt' && !vr?.id)}>Salvar tipo</button></div>
         </form>}
+        {selected.kind === 'reactivate' && <>
+          <h2>Reativar {selected.person.displayName}</h2>
+          <p>{selected.person.displayName} volta a acessar o CEP Horas com o cadastro anterior.</p>
+          <FormNotice error={action.error} />
+          <div className="form-actions"><button className="secondary-button" disabled={action.pending} onClick={() => setSelected(null)}>Cancelar</button>
+            <button className="primary-button compact" disabled={action.pending} onClick={() => void action.run(async () => { await api.reactivate(selected.person.id!); complete('Colaborador reativado.') })}>Confirmar reativação</button></div>
+        </>}
         {selected.kind === 'resend' && <>
           <h2>Reenviar convite</h2><p>Enviar outro convite para {selected.person.email}?</p>
           <FormNotice error={action.error} />
@@ -204,6 +226,7 @@ export function CollaboratorsPage({ client }: { client: AuthClient }) {
                   {active(person) && <><button className="text-button" onClick={() => { action.clear(); setNextType(''); setVr(null); setSelected({ kind: 'type', person }) }}>Trocar tipo</button>
                     <button className="text-button" onClick={() => { action.clear(); setSelected({ kind: 'remove', person }) }}>Remover</button></>}
                   {canResend && <button className="text-button" onClick={() => { action.clear(); setSelected({ kind: 'resend', person }) }}>Reenviar convite</button>}
+                  {!active(person) && <button className="text-button" onClick={() => { action.clear(); setSelected({ kind: 'reactivate', person }) }}>Reativar</button>}
                 </div></td></tr>
             })}</tbody></table></div></>}
         {list.data && <Pagination page={page} total={list.data.total ?? 0} size={20} onPage={setPage} />}

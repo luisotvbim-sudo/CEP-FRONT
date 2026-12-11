@@ -11,7 +11,7 @@ export type PanelData = { from: string; to: string; indexPercent: number; people
 export type PanelTask = { title: string; durationSeconds: number | null; start: string | null; end: string | null; running: boolean }
 export type PanelPunch = { at: string; kind: string; justified?: boolean }
 export type PanelDay = { day: string; status: string; mondaySeconds: number | null; baseSeconds: number | null; differenceSeconds: number | null; tasks: PanelTask[]; punches: PanelPunch[] }
-export type NotifyRequest = Period & { type: PersonType; criterion: IndexKind; personId?: string; candidateIds?: string[]; note?: string; requestId: string }
+export type NotifyRequest = Period & { type: PersonType; criterion: IndexKind | 'faltou_lancar'; personId?: string; candidateIds?: string[]; note?: string; requestId: string }
 export type NotifyPreview = { people: { id: string; name: string; message: string }[]; excluded: { id: string; name: string; reason: string }[]; pendingInvites?: number }
 export function exclusionLabel(reason: string) {
   switch (reason) {
@@ -26,7 +26,10 @@ export function exclusionLabel(reason: string) {
 export type PanelServices = { load(type: PersonType, period: Period): Promise<PanelData>; days(personId: string, period: Period): Promise<PanelDay[]>; preview?(request: NotifyRequest): Promise<NotifyPreview>; send?(request: NotifyRequest): Promise<{ delivered: number }>; sync?(): Promise<void> }
 
 function noticeBody(request: NotifyRequest): Schema['PanelNotificationRequest'] {
-  return { requestId: request.requestId, type: request.type, from: request.from, to: request.to, ...(request.personId ? { personId: request.personId } : { criterion: request.criterion === 'balance' ? 'saldo' : 'divergencia' }), extraText: request.note ?? null }
+  return { requestId: request.requestId, type: request.type, from: request.from, to: request.to,
+    ...(request.personId ? { personId: request.personId } : {}),
+    criterion: request.criterion === 'balance' ? 'saldo' : request.criterion === 'faltou_lancar' ? 'faltou_lancar' : 'divergencia',
+    extraText: request.note ?? null }
 }
 export function createPanelApi(client: AuthClient): PanelServices {
   return {

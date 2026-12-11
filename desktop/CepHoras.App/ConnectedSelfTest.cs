@@ -23,6 +23,7 @@ internal static class ConnectedSelfTest
         MainWindow? window = null;
         var email = Environment.GetEnvironmentVariable("CEP_SELFTEST_EMAIL");
         var password = Environment.GetEnvironmentVariable("CEP_SELFTEST_PASSWORD");
+        var fixture = Environment.GetEnvironmentVariable("CEP_SELFTEST_FIXTURE") == "1";
         async Task<T?> Check<T>(string name, Func<Task<T>> action)
         {
             var watch = Stopwatch.StartNew();
@@ -48,7 +49,7 @@ internal static class ConnectedSelfTest
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
                 throw new InvalidOperationException("Defina CEP_SELFTEST_EMAIL e CEP_SELFTEST_PASSWORD.");
-            session = new ApiSession(ApiAddress.Resolve(), storage, ApiAddress.CreateHandler());
+            session = new ApiSession(ApiAddress.Resolve(), storage, fixture ? new SelfTestFixtureHandler(email) : ApiAddress.CreateHandler());
             if (!await CheckAction("login", () => session.LoginAsync(email, password))) return 1;
             var service = new CurrentTodayService(session);
             var today = await Check("carregar_hoje_e_historico", () => service.LoadAsync());
@@ -121,7 +122,7 @@ internal static class ConnectedSelfTest
             try { Directory.Delete(storage, recursive: true); } catch (IOException) { }
             await File.WriteAllTextAsync(Path.Combine(path, "selftest.json"), JsonSerializer.Serialize(new
             {
-                api = ApiAddress.Resolve().GetLeftPart(UriPartial.Authority),
+                api = fixture ? "fixture local" : ApiAddress.Resolve().GetLeftPart(UriPartial.Authority),
                 date = DateTimeOffset.UtcNow,
                 steps
             }, new JsonSerializerOptions { WriteIndented = true }));

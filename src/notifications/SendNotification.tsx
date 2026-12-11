@@ -7,6 +7,16 @@ import { Empty, Loading, PageHeading, Pagination, QueryError } from '../admin/ui
 import { useAction, useQuery } from '../hooks/async'
 import { FormNotice } from '../components/FormNotice'
 
+function panelContext(row: NonNullable<Awaited<ReturnType<NotificationApi['dispatches']>>['items']>[number]) {
+  const name = row.recipients?.length ? row.recipients.map((person) => person.name || 'Colaborador').join(', ') : 'Colaborador'
+  const criterion = row.panelCriterion === 'faltou_lancar' ? 'Faltou lançar no Monday' : row.panelCriterion === 'saldo' ? 'Saldo' : row.panelCriterion === 'divergencia' ? 'Diferença dos dias' : 'Aviso do painel'
+  const from = row.panelFrom ?? row.recipients?.[0]?.from
+  const to = row.panelTo ?? row.recipients?.[0]?.to
+  const interval = from && to ? from.slice(0, 4) === to.slice(0, 4)
+    ? `${date(from).slice(0, 5)}–${date(to).slice(0, 5)}` : `${date(from)}–${date(to)}` : 'Período indisponível'
+  return `${name} · ${criterion} · ${interval}`
+}
+
 export function SendNotification({
   api,
   peopleApi,
@@ -175,7 +185,8 @@ export function SendNotification({
                     {row.completedAt ? ` · Processado em ${timestamp(row.completedAt)}` : ''}
                     {row.errorCode ? ` · ${row.errorCode}` : ''}
                   </small>
-                  <small>{row.recipients?.length ? row.recipients.map((person) => person.name || people.data?.find((item) => item.userId === person.userId)?.displayName || 'Colaborador').join(', ') : row.userId ? `Conta: ${people.data?.find((person) => person.userId === row.userId)?.displayName ?? row.userId}` : row.panelPersonId ? `Pessoa: ${people.data?.find((person) => person.id === row.panelPersonId)?.displayName ?? row.panelPersonId}` : 'Envio para várias pessoas'} · {row.panelCriterion ? `Índice: ${row.panelCriterion === 'saldo' ? 'saldo' : row.panelCriterion === 'divergencia' ? 'diferença dos dias' : row.panelCriterion}` : periodLabels[row.period]} · {row.recipients?.length ? row.recipients.map((person) => person.days?.length ? person.days.map(date).join(', ') : person.from && person.to ? `${date(person.from)} a ${date(person.to)}` : '').filter(Boolean).join('; ') : row.panelFrom && row.panelTo ? `${date(row.panelFrom)} a ${date(row.panelTo)}` : periodLabels[row.period]}</small>
+                  <small>{row.panelPersonId || row.panelCriterion ? panelContext(row) : `${row.recipients?.length ? row.recipients.map((person) => person.name || people.data?.find((item) => item.userId === person.userId)?.displayName || 'Colaborador').join(', ') : row.userId ? `Conta: ${people.data?.find((person) => person.userId === row.userId)?.displayName ?? row.userId}` : 'Envio para várias pessoas'} · ${periodLabels[row.period]}`}</small>
+                  {!!row.recipients?.some((person) => person.days?.length) && <small>Dias: {row.recipients.map((person) => person.days?.map(date).join(', ')).filter(Boolean).join('; ')}</small>}
                 </div>
               </article>
             ))}

@@ -37,4 +37,13 @@ describe('safe API errors', () => {
   it('does not leak an unexpected exception to the user', () => {
     expect(errorMessage(new Error('database secret')).message).not.toContain('database')
   })
+  it('preserves only the fields needed for reactivation and send errors', () => {
+    const failure = apiFailure(409, { code: 'pessoa_removida', personId: 'person-1', detail: 'private detail' })
+    expect(failure.details).toMatchObject({ personId: 'person-1' })
+    expect(failure.message).toContain('Reative')
+    expect(failure.message).not.toContain('private')
+    const limited = apiFailure(429, { code: 'limite_de_envios', retryAt: '2026-12-10T23:00:00Z' }, '60')
+    expect(limited.details?.retryAt).toBe('2026-12-10T23:00:00Z')
+    expect(limited.retryAfterSeconds).toBe(60)
+  })
 })

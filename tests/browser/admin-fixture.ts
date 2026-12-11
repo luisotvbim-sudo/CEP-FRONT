@@ -130,7 +130,7 @@ export async function fixture(
       const to = url.searchParams.get('to') || from
       const day = to
       return route.fulfill({ json: { personId: ids.person, type: options.employmentType ?? 'clt', from, to,
-        week: { from, to, mondaySeconds: 18000, vrSeconds: 18000, metaSeconds: 144000, deltaSeconds: 0, partial: true },
+        week: { from, to, mondaySeconds: 18000, vrSeconds: 18000, metaSeconds: 144000, deltaSeconds: 0, partial: true, includesToday: false },
         days: options.empty ? [] : [{ day, status: 'contado', mondaySeconds: 18000, vrSeconds: 18000, metaSeconds: 28800, deltaSeconds: 0,
           mondayTasks: [{ title: 'Projeto executivo', durationSeconds: 18000, startedAt: '2026-12-10T11:00:00Z', endedAt: '2026-12-10T16:00:00Z', running: false }],
           vr: { punches: ['08:00:00', '13:00:00'], details: [{ time: '08:00:00', justified: true }, { time: '13:00:00', justified: false }] } }] } })
@@ -173,6 +173,8 @@ export async function fixture(
       })
     if (path.endsWith(`/people/${ids.person}/employment-type`) && method === 'PATCH')
       return route.fulfill({ json: { ...person, employmentType: body.employmentType, vrMais: body.employmentType === 'pj' ? null : vr } })
+    if (path.endsWith(`/people/${ids.person}/reactivate`) && method === 'POST')
+      return route.fulfill({ json: { ...person, isActive: true } })
     if (path.endsWith(`/people/${ids.person}`) && method === 'DELETE')
       return route.fulfill({ status: 204 })
     if (path.endsWith('/people'))

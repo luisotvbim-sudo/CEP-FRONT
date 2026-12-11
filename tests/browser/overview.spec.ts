@@ -104,3 +104,21 @@ test('PJ não recebe formulário de ponto', async ({ page }) => {
   await fixture(page, { role: 'user', employmentType: 'pj' })
   await expect(page.getByRole('heading', { name: 'Incluir ponto' })).toHaveCount(0)
 })
+
+test('Hoje explica o tempo da tarefa em andamento', async ({ page }) => {
+  await fixture(page, { role: 'user', employmentType: 'pj' })
+  await page.route('**/me/time-control/days?*', (route) => {
+    const url = new URL(route.request().url())
+    const day = url.searchParams.get('to')!
+    return route.fulfill({ json: { type: 'pj', week: { mondaySeconds: 18000, metaSeconds: 144000, includesToday: true }, days: [{
+      day, status: 'running_timer', partial: true, mondaySeconds: 18000, metaSeconds: 28800,
+      mondayTasks: [
+        { title: 'Tarefa encerrada', durationSeconds: 16980, running: false },
+        { title: 'Tarefa atual', durationSeconds: 1020, startedAt: '2026-12-10T11:00:00Z', running: true },
+      ],
+    }] } })
+  })
+  await page.getByRole('button', { name: 'Atualizar agora' }).click()
+  await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Inclui 0h17 em andamento.')
+  await expect(page.getByText(/Tarefa atual · 0h17/)).toContainText('em andamento')
+})

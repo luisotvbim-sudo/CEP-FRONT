@@ -24,11 +24,12 @@ try
         var path = request.RequestUri!.AbsolutePath;
         if (path.EndsWith("/auth/login")) return Json(Token("r1"));
         if (path.EndsWith("/auth/refresh")) { refreshCalls++; return Json(Token("r2")); }
+        if (path.EndsWith("/time-control/overview")) return Json($$$"""{"analysis":{"days":[{"day":"{{{date}}}","mondaySeconds":24000,"vrSeconds":28500,"deltaSeconds":-4500}]}}""");
         if (path.EndsWith("/time-control/days"))
         {
             Check(request.RequestUri.Query.Contains("from=") && request.RequestUri.Query.Contains("to="), "days queries date range");
             return Json($$$"""
-            {"type":"clt","atualizadoEm":"2026-12-10T12:00:00Z","week":{"mondaySeconds":24000,"vrSeconds":28500,"deltaSeconds":-4500,"partial":true},
+            {"type":"clt","atualizadoEm":"2026-12-10T12:00:00Z","week":{"mondaySeconds":24000,"vrSeconds":28500,"deltaSeconds":-4500,"partial":true,"includesToday":false},
              "days":[{"day":"{{{date}}}","status":"difference","partial":true,"mondaySeconds":24000,"vrSeconds":28500,"deltaSeconds":-4500,
                "toleranceSeconds":1800,"mondayTasks":[{"title":"Projeto","durationSeconds":3600,"startedAt":"2026-12-10T12:00:00Z","endedAt":null,"running":true}],
                "vr":{"details":[{"time":"08:05:00","justified":true},{"time":"12:00:00","justified":false}]}},
@@ -72,6 +73,8 @@ try
         Check(view.EmploymentType == "clt" && view.Day.MondaySeconds == 24000 && view.Day.ReferenceSeconds == 28500, "daily totals map");
         Check(view.Day.Tasks.Single().Running && view.Day.Punches[0].Justified && view.Day.Punches[0].Time == "08:05", "task and justified punch map");
         Check(view.Week.Partial && view.Week.ReferenceSeconds == 28500, "week maps");
+        Check(view.Week.IncludesToday == false, "week cutoff maps");
+        Check(TodayPresentation.RunningNote(view.Day) == "Inclui 1h00 em andamento.", "running amount explains total");
         Check(view.Days[1].MondaySeconds is null && view.Days[1].ReferenceSeconds is null, "null never becomes zero");
         Check(view.Justifications.Single().State == "pendente", "justification state maps");
         await service.CreateJustificationAsync(today, "08:05");
@@ -94,7 +97,16 @@ try
     Check(TodayPresentation.StatusLabel("fora_do_limite") == "Fora da tolerância", "API state wording");
     Check(TodayPresentation.Duration(null) == "—" && TodayPresentation.Duration(90000) == "25h00", "duration presentation");
     Check(TodayPresentation.StatusLabel("incomplete") == "A conferir", "plain language state");
+    using (var partialDays = JsonDocument.Parse($$$"""{"type":"clt","week":{},"days":[{"day":"{{{date}}}","status":"incomplete","partial":true,"mondaySeconds":24000,"vrSeconds":null,"deltaSeconds":null,"vr":{"details":[{"time":"08:05:00"}]}}]}"""))
+    using (var live = JsonDocument.Parse($$$"""{"analysis":{"days":[{"day":"{{{date}}}","mondaySeconds":24000,"vrSeconds":28500,"deltaSeconds":-4500}]},"mondayTasks":[{"title":"Ao vivo","durationSeconds":1020,"startedAt":"2026-12-10T12:00:00Z","endedAt":null,"running":true}]}"""))
+    using (var empty = JsonDocument.Parse("[]"))
+    {
+        var partial = TimeDaysMapper.Map(partialDays.RootElement, empty.RootElement, today, live.RootElement);
+        Check(partial.ReferenceSeconds == 28500 && partial.DeltaSeconds == -4500, "today uses API partial point when punches exist");
+        Check(partial.Day.Tasks.Single().Name == "Ao vivo" && TodayPresentation.RunningNote(partial.Day) == "Inclui 0h17 em andamento.", "today uses live running tasks");
+    }
     Check(ApiPaths.Allows(HttpMethod.Get, $"/me/time-control/days?from={prior}&to={date}"), "days allowlist");
+    Check(ApiPaths.Allows(HttpMethod.Get, "/me/time-control/overview?period=daily"), "daily overview allowlist");
     Check(!ApiPaths.Allows(HttpMethod.Get, "/me/time-control/days?from=x&to=y"), "invalid days blocked");
     Check(LegacyMsiDetector.IsInstalled((_, _, _) => 0), "legacy MSI detected");
     Console.WriteLine("Testes do app passaram.");

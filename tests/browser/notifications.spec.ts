@@ -323,14 +323,14 @@ test('histórico mostra destinatário e contexto de envio do painel', async ({ p
     }
     await route.fulfill({ json: {
       items: [{ ...dispatchPage('Confira o dia', 'succeeded').items[0], recipientCount: 1,
-        panelPersonId: ids.person, panelCriterion: 'saldo', panelFrom: '2026-12-09', panelTo: '2026-12-09',
+        panelPersonId: ids.person, panelCriterion: 'faltou_lancar', panelFrom: '2026-12-09', panelTo: '2026-12-09',
         recipients: [{ personId: ids.person, userId: ids.user, name: 'Alice Exemplo',
           from: '2026-12-09', to: '2026-12-09', days: ['2026-12-09'], message: 'Confira o dia' }] }],
       total: 1, page: 1, pageSize: 20,
     } })
   })
   await openCoordinatorPage(page, 'Enviar aviso')
-  await expect(page.getByText('Alice Exemplo · Índice: saldo · 09/12', { exact: false })).toBeVisible()
+  await expect(page.getByText('Alice Exemplo · Faltou lançar no Monday · 09/12–09/12', { exact: true })).toBeVisible()
 })
 
 test('logout and another account discard an outstanding inbox poll', async ({ page }) => {

@@ -21,8 +21,15 @@ function action(day: NonNullable<NonNullable<Overview['analysis']>['days']>[numb
 }
 function periodFor(choice: Choice): OverviewPeriod | null { return choice === 'week' ? 'weekly' : choice === 'sprint' ? 'sprint' : null }
 function taskTime(value?: string | null) { if (!value) return '—'; const parsed = new Date(value); return Number.isNaN(parsed.valueOf()) ? '—' : new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(parsed) }
-function details(day: PersonalDay | undefined, type: string | undefined) {
-  return <div className="my-hours-detail-grid"><div><h3>Tarefas do Monday</h3>{day?.mondayTasks?.length ? day.mondayTasks.map((task, index) => <p key={index}>{task.title || 'Tarefa'} · {hours(task.durationSeconds)} · {taskTime(task.startedAt)}–{task.running ? 'em andamento' : taskTime(task.endedAt)}</p>) : <p>Sem tarefas neste dia.</p>}</div>{type === 'clt' && <div><h3>Batidas do ponto</h3>{day?.vr?.details?.length ? day.vr.details.map((punch, index) => <p key={index}>{punch.time?.slice(0, 5) || '—'} {punch.justified && <strong title="Horário informado por você; confira o ajuste no VR Mais.">· Ponto informado</strong>}</p>) : day?.vr?.punches?.length ? day.vr.punches.map((time, index) => <p key={index}>{time.slice(0, 5)}</p>) : <p>Sem batidas neste dia.</p>}</div>}</div>
+function runningNote(tasks: PersonalDay['mondayTasks'], total: number | null | undefined) {
+  if (total == null || !tasks?.some((task) => task.running)) return null
+  const running = tasks.filter((task) => task.running)
+  if (running.some((task) => task.durationSeconds == null)) return 'Inclui tarefa em andamento.'
+  const seconds = running.reduce((sum, task) => sum + (task.durationSeconds ?? 0), 0)
+  return seconds > 0 ? `Inclui ${hours(seconds)} em andamento.` : 'Inclui tarefa em andamento.'
+}
+function details(day: PersonalDay | undefined, type: string | undefined, tasks = day?.mondayTasks) {
+  return <div className="my-hours-detail-grid"><div><h3>Tarefas do Monday</h3>{tasks?.length ? tasks.map((task, index) => <p key={index}>{task.title || 'Tarefa'} · {hours(task.durationSeconds)} · {taskTime(task.startedAt)}{task.running ? ' · em andamento' : `–${taskTime(task.endedAt)}`}</p>) : <p>Sem tarefas neste dia.</p>}</div>{type === 'clt' && <div><h3>Batidas do ponto</h3>{day?.vr?.details?.length ? day.vr.details.map((punch, index) => <p key={index}>{punch.time?.slice(0, 5) || '—'} {punch.justified && <strong title="Horário informado por você; confira o ajuste no VR Mais.">· Ponto informado</strong>}</p>) : day?.vr?.punches?.length ? day.vr.punches.map((time, index) => <p key={index}>{time.slice(0, 5)}</p>) : <p>Sem batidas neste dia.</p>}</div>}</div>
 }
 
 export function MyHours({ client, person, associationPending, associationError, selectedDay }: {
@@ -132,6 +139,7 @@ export function MyHours({ client, person, associationPending, associationError, 
   const todayAnalysis = today?.analysis
   const day = todayAnalysis?.days?.find((item) => item.day === localToday())
   const todayDetail = todayData?.days?.find((item) => item.day === localToday())
+  const todayTasks = today?.mondayTasks?.length ? today.mondayTasks : todayDetail?.mondayTasks
   const days = (daysData?.days ?? []).filter((item) => item.day && weekday(item.day))
   const actions = (period?.analysis?.days ?? []).filter((item) => item.issues?.includes('above_tolerance')).map(action).filter(Boolean)
   const weekProgress = type === 'pj' ? todayData?.week?.mondaySeconds : null
@@ -153,7 +161,8 @@ export function MyHours({ client, person, associationPending, associationError, 
           <div><span>Semana</span><strong>{shown(weekProgress)} de 40h00</strong>{weekProgress != null && <progress max={144000} value={weekProgress} aria-label="Progresso da semana" />}</div>
         </div> : <div className="my-hours-today-grid"><div><span>Monday</span><strong>{shown(day?.mondaySeconds)}</strong></div><div><span>Ponto até agora</span><strong>{shown(day?.vrSeconds)}</strong></div><div><span>Diferença</span><strong>{shown(day?.deltaSeconds)}</strong></div></div>}
         {type === 'clt' && day?.deltaSeconds != null && <p className="my-hours-direct">{day.deltaSeconds < 0 ? `Você está ${hours(Math.abs(day.deltaSeconds))} abaixo do ponto até agora.` : day.deltaSeconds > 0 ? `Você está ${hours(day.deltaSeconds)} acima do ponto até agora.` : 'Monday e ponto estão iguais até agora.'}</p>}
-        <div className="my-hours-tasks">{details(todayDetail, type)}</div>
+        {runningNote(todayTasks, day?.mondaySeconds) && <p className="my-hours-direct">{runningNote(todayTasks, day?.mondaySeconds)}</p>}
+        <div className="my-hours-tasks">{details(todayDetail, type, todayTasks)}</div>
       </section>
       <section className="my-hours-period" aria-label="Período"><div className="my-hours-section-title"><CalendarDays size={19} /><h2>Período</h2></div>
         <div className="my-hours-period-tabs">{([['week', 'Semana'], ['previousWeek', 'Semana passada'], ['sprint', 'Quinzena'], ['month', 'Mês'], ['custom', 'Escolher datas']] as const).map(([key, label]) => <button key={key} aria-pressed={choice === key} onClick={() => setChoice(key)}>{label}</button>)}</div>

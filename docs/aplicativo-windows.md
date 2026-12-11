@@ -2,6 +2,8 @@
 
 O plano `PLANO-REESTRUTURACAO-2026-12-10.md` do CEP-ORQUESTRADOR substitui o host antigo. O código corrente está em [`desktop/CepHoras.App`](../desktop/CepHoras.App). Os arquivos históricos deste documento continuam no Git, antes da T10.
 
+Na T24, Hoje usa `GET /me/time-control/overview?period=daily` para exibir o ponto parcial e a diferença devolvidos pela API quando há batidas de hoje mas `days.vrSeconds` ainda é nulo. O resumo semanal usa `week.includesToday` da T23 para dizer **inclui hoje** ou **até ontem**. Tarefas `running` mostram duração e **em andamento**; o total informa quanto dessas tarefas já inclui. No Histórico, a tarefa usa a largura da janela, título com reticências e duração à direita. O selftest da variante local aceita `CEP_SELFTEST_FIXTURE=1` só com `--selftest` para capturas fictícias; o JSON identifica a fixture. O pacote 0.6.0 também foi testado instalado contra a API Docker: Alice concluiu todas as etapas e Hugo não tinha aviso disponível na API para comprovar o toast de aviso, embora as demais etapas tenham passado. A instalação isolada usada no teste foi removida ao final.
+
 ## Interface e sessão
 
 Na T19, **Incluir ponto** permanece como aba da janela; o botão duplicado do cartão de batidas foi removido. As quatro abas usam a mesma fonte e tamanho do estilo WPF.

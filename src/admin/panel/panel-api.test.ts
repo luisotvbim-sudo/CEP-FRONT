@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { createPanelApi, exclusionLabel } from './panel-api'
 
 describe('prévia do painel', () => {
-  it('envia apenas personId no alvo individual', async () => {
+  it('envia pessoa e critério no alvo individual', async () => {
     const request = vi.fn().mockResolvedValue({ recipients: [] })
     await createPanelApi({ request } as never).preview!({ type: 'clt', from: '2026-12-01', to: '2026-12-10', criterion: 'dailyDifferences', personId: 'person-1', requestId: 'request-1' })
     expect(request.mock.calls[0][2]).toMatchObject({ personId: 'person-1' })
-    expect(request.mock.calls[0][2]).not.toHaveProperty('criterion')
+    expect(request.mock.calls[0][2]).toMatchObject({ criterion: 'divergencia' })
   })
   it('conta convites pendentes sem esconder a prévia do servidor', async () => {
     const request = vi.fn().mockImplementation(async (_method: string, path: string) => path.includes('/people?')

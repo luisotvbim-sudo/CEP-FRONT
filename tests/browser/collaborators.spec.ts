@@ -48,12 +48,24 @@ test('Painel autenticado abre prévia, envia e mostra o resultado', async ({ pag
   await expect(dialog).toContainText('Faltam 1h20 no Monday em 08/12')
   const preview = calls.find((call) => call.path.endsWith('/panel-preview'))
   expect(preview?.body).toMatchObject({ type: 'clt', personId: 'ana' })
-  expect(preview?.body).not.toHaveProperty('criterion')
+  expect(preview?.body.criterion).toBe('faltou_lancar')
   expect(preview?.body.requestId).toMatch(/^[0-9a-f-]{36}$/)
   await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
   await expect(page.locator('.limits-alert[role="status"]')).toContainText('Pedido registrado para 1 pessoa')
   const send = calls.find((call) => call.path.endsWith('/panel-send'))
   expect(send?.body.requestId).toBe(preview?.body.requestId)
+})
+
+for (const scenario of [
+  { code: 'aviso_ja_enviado', status: 409, extra: { personName: 'Ana Martins', sentAt: '2026-12-10T20:00:00-03:00' }, expected: 'Ana Martins já foi avisado sobre este período em 10/12 às 20:00' },
+  { code: 'limite_de_envios', status: 429, extra: { retryAt: '2026-12-10T20:01:00-03:00' }, expected: 'Você chegou ao limite de envios. Tente novamente às 20:01.' },
+]) test(`Painel mostra erro específico ${scenario.code}`, async ({ page }) => {
+  await fixture(page, { panelReady: true })
+  await page.route('**/panel-send', (route) => route.fulfill({ status: scenario.status, json: { code: scenario.code, ...scenario.extra } }))
+  await (page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ })).getByRole('button', { name: 'Notificar' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
+  await dialog.getByRole('button', { name: 'Confirmar envio' }).click()
+  await expect(dialog.getByRole('alert')).toContainText(scenario.expected)
 })
 
 test('incluir CLT exige perfil VR e envia o tipo escolhido', async ({ page }) => {
@@ -108,7 +120,7 @@ test('remover pede confirmação antes de desativar', async ({ page }) => {
   ])
 })
 
-test('convite pendente pode ser reenviado e cadastro removido não oferece ações', async ({ page }) => {
+test('convite pendente pode ser reenviado e cadastro removido oferece reativação', async ({ page }) => {
   await fixture(page)
   let sends = 0
   await page.route(`**/organization/invitations/${ids.invitation}/resend`, (route) => {
@@ -130,6 +142,26 @@ test('convite pendente pode ser reenviado e cadastro removido não oferece açõ
   await expect(page.getByText('Removido', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Remover', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Trocar tipo' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Reativar', exact: true }).click()
+  const confirmation = page.getByRole('region', { name: 'Confirmar reativação' })
+  await expect(confirmation).toContainText('Ana Exemplo volta a acessar')
+  await confirmation.getByRole('button', { name: 'Confirmar reativação' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Colaborador reativado' })).toBeVisible()
+})
+
+test('e-mail removido oferece reativar o cadastro existente', async ({ page }) => {
+  await fixture(page)
+  await page.route('**/people/invitations', (route) => route.fulfill({ status: 409, json: { code: 'pessoa_removida', personId: ids.person } }))
+  await openCollaborators(page)
+  await page.getByRole('button', { name: 'Incluir colaborador' }).click()
+  await page.getByLabel('Nome', { exact: true }).fill('Ana Exemplo')
+  await page.getByLabel('E-mail', { exact: true }).fill('ana@example.invalid')
+  await page.getByRole('radio', { name: 'PJ' }).check()
+  await page.getByRole('region', { name: 'Perfis Monday' }).getByRole('radio').check()
+  await page.getByRole('button', { name: 'Incluir e enviar convite' }).click()
+  await page.getByRole('button', { name: 'Reativar Ana Exemplo' }).click()
+  await page.getByRole('region', { name: 'Reativar cadastro' }).getByRole('button', { name: 'Confirmar reativação' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Colaborador reativado' })).toBeVisible()
 })
 
 test('e-mail sugere o perfil Monday correspondente', async ({ page }) => {
