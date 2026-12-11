@@ -26,6 +26,8 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
     <Resource Include="Assets/conceito.png" />
+    <Resource Include="Assets/Fonts/Manrope-Variable.ttf" />
+    <Content Include="Assets/Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets/conceito.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

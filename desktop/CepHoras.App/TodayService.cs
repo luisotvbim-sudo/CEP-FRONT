@@ -4,11 +4,11 @@ using System.Text.RegularExpressions;
 
 namespace CepHoras.App;
 
-internal sealed record WorkTask(string Name, string Time, long? Seconds, bool Running);
+internal sealed record WorkTask(string Name, string Time, long? Seconds, bool Running, string? Url = null);
 internal sealed record PointPunch(string Time, bool Justified);
 internal sealed record DayView(DateOnly Date, long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds,
     string Status, bool Partial, int ToleranceSeconds, IReadOnlyList<WorkTask> Tasks, IReadOnlyList<PointPunch> Punches,
-    bool Counted = true);
+    bool Counted = true, bool AboveTolerance = false);
 internal sealed record WeekView(long? MondaySeconds, long? ReferenceSeconds, long? DeltaSeconds, bool Partial, bool? IncludesToday = null);
 internal sealed record PunchJustification(Guid Id, DateOnly Date, string Time, string State, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 internal sealed record TodayView(DayView Day, string EmploymentType, DateTimeOffset? Cutoff, WeekView Week,
@@ -16,7 +16,7 @@ internal sealed record TodayView(DayView Day, string EmploymentType, DateTimeOff
 {
     internal long? MondaySeconds => Day.MondaySeconds;
     internal long? ReferenceSeconds => Day.ReferenceSeconds;
-    internal long? DeltaSeconds => Day.DeltaSeconds;
+    internal long? DeltaSeconds => TodayPresentation.ComparisonDelta(Day);
     internal string Status => Day.Status;
     internal string ReferenceName => EmploymentType == "pj" ? "Meta" : "Ponto";
 }
@@ -24,6 +24,7 @@ internal sealed record TodayView(DayView Day, string EmploymentType, DateTimeOff
 internal interface ITodayService
 {
     Task<TodayView> LoadAsync(DateOnly? selected = null);
+    Task<HistoryView> LoadHistoryAsync(HistoryPeriod period);
     Task RefreshAsync();
     Task CreateJustificationAsync(DateOnly date, string time);
     Task DeleteJustificationAsync(Guid id);
@@ -33,6 +34,19 @@ internal sealed class CurrentTodayService(ApiSession session) : ITodayService
 {
     internal static DateOnly SaoPauloToday() => DateOnly.FromDateTime(
         TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "E. South America Standard Time").DateTime);
+
+    public async Task<HistoryView> LoadHistoryAsync(HistoryPeriod period)
+    {
+        if (HistoryPeriods.Validate(period, SaoPauloToday()) is { } error)
+            throw new ArgumentException(error, nameof(period));
+        var response = await session.GetAsync($"/me/time-control/days?from={period.From:yyyy-MM-dd}&to={period.To:yyyy-MM-dd}")
+            .ConfigureAwait(false);
+        // week is the current week even when the requested dates are historical;
+        // period metrics must come from days, never from that unrelated summary.
+        var mapped = TimeDaysMapper.Map(response, default, period.To);
+        return new(period, mapped.EmploymentType, mapped.Cutoff,
+            mapped.Days.Where(day => day.Date >= period.From && day.Date <= period.To).ToArray());
+    }
 
     public async Task<TodayView> LoadAsync(DateOnly? selected = null)
     {
@@ -44,15 +58,17 @@ internal sealed class CurrentTodayService(ApiSession session) : ITodayService
             start = requested;
             if (today.DayNumber - requested.DayNumber > 30) end = requested.AddDays(30);
         }
-        var response = await session.GetAsync($"/me/time-control/days?from={start:yyyy-MM-dd}&to={end:yyyy-MM-dd}");
-        var justifications = await session.GetAsync("/me/time-control/punch-justifications");
-        JsonElement overview = default;
-        if (selected is null || selected == today)
-        {
-            try { overview = await session.GetAsync("/me/time-control/overview?period=daily"); }
-            catch (HttpRequestException) { /* Os dias continuam disponíveis sem o resumo ao vivo. */ }
-        }
-        return TimeDaysMapper.Map(response, justifications, selected ?? today, overview);
+        // As três leituras são independentes: em paralelo, a tela espera a mais lenta, não a soma.
+        var daysTask = session.GetAsync($"/me/time-control/days?from={start:yyyy-MM-dd}&to={end:yyyy-MM-dd}");
+        var justificationsTask = session.GetAsync("/me/time-control/punch-justifications");
+        var overviewTask = selected is null || selected == today ? LiveOverviewAsync() : Task.FromResult<JsonElement>(default);
+        await Task.WhenAll(daysTask, justificationsTask, overviewTask).ConfigureAwait(false);
+        return TimeDaysMapper.Map(daysTask.Result, justificationsTask.Result, selected ?? today, overviewTask.Result);
+    }
+    private async Task<JsonElement> LiveOverviewAsync()
+    {
+        try { return await session.GetAsync("/me/time-control/overview?period=daily").ConfigureAwait(false); }
+        catch (HttpRequestException) { return default; /* Os dias continuam disponíveis sem o resumo ao vivo. */ }
     }
     public async Task RefreshAsync() => await session.PostAsync("/me/time-control/refresh");
     public async Task CreateJustificationAsync(DateOnly date, string time) =>
@@ -67,7 +83,7 @@ internal static class TimeDaysMapper
     {
         var type = String(response, "type") ?? throw new JsonException("Tipo de vínculo ausente.");
         if (type is not ("clt" or "pj")) throw new JsonException("Tipo de vínculo inválido.");
-        var days = Array(response, "days").Select(day => MapDay(day, type)).ToArray();
+        var days = Array(response, "days").Select(day => MapDay(day, type)).OrderByDescending(day => day.Date).ToArray();
         var chosen = days.FirstOrDefault(day => day.Date == selected) ??
             new DayView(selected, null, null, null, "incomplete", false, 0, [], []);
         // O resumo diário contém tarefas e totais ao vivo; a lista de dias pode
@@ -80,8 +96,11 @@ internal static class TimeDaysMapper
                 ReferenceSeconds = type == "clt" && chosen.Punches.Count > 0
                     ? Number(liveDay, "vrSeconds") ?? chosen.ReferenceSeconds : chosen.ReferenceSeconds };
         }
-        var liveTasks = Array(overview, "mondayTasks").Select(MapTask).ToArray();
+        var persistedDay = Array(response, "days").FirstOrDefault(item => String(item, "day") == selected.ToString("yyyy-MM-dd"));
+        var persistedTasks = Array(persistedDay, "mondayTasks").ToArray();
+        var liveTasks = Array(overview, "mondayTasks").Select(task => MapLiveTask(task, persistedTasks)).ToArray();
         if (liveTasks.Length > 0) chosen = chosen with { Tasks = liveTasks };
+        days = days.Select(day => day.Date == chosen.Date ? chosen : day).ToArray();
         var week = Object(response, "week");
         return new TodayView(chosen, type, Date(response, "atualizadoEm"),
             new WeekView(Number(week, "mondaySeconds"), Number(week, type == "pj" ? "metaSeconds" : "vrSeconds"),
@@ -97,11 +116,26 @@ internal static class TimeDaysMapper
         return new DayView(day, Number(item, "mondaySeconds"), Number(item, type == "pj" ? "metaSeconds" : "vrSeconds"),
             Number(item, "deltaSeconds"), String(item, "status") ?? "incomplete", Bool(item, "partial"),
             (int)(Number(item, "toleranceSeconds") ?? 0), tasks, type == "pj" ? [] : punches,
-            !item.TryGetProperty("counted", out var counted) || counted.ValueKind == JsonValueKind.True);
+            !item.TryGetProperty("counted", out var counted) || counted.ValueKind == JsonValueKind.True,
+            Array(item, "issues").Any(issue => issue.ValueKind == JsonValueKind.String && issue.GetString() == "above_tolerance"));
     }
     private static WorkTask MapTask(JsonElement task) => new(
         String(task, "title") ?? "Tarefa sem nome", TimeRange(Date(task, "startedAt"), Date(task, "endedAt")),
-        Number(task, "durationSeconds"), Bool(task, "running"));
+        Number(task, "durationSeconds"), Bool(task, "running"), HttpsUrl(String(task, "url")));
+    private static WorkTask MapLiveTask(JsonElement item, IReadOnlyList<JsonElement> persistedTasks)
+    {
+        var task = MapTask(item);
+        // Older overview contracts omit url. Reuse it only for one unambiguous
+        // matching session, keeping the live duration and running state.
+        if (item.TryGetProperty("url", out _) || String(item, "title") is not { } title || Date(item, "startedAt") is not { } start)
+            return task;
+        var matches = persistedTasks.Where(saved => String(saved, "title") == title &&
+            Date(saved, "startedAt") == start && Date(saved, "endedAt") == Date(item, "endedAt")).ToArray();
+        return matches.Length == 1 ? task with { Url = HttpsUrl(String(matches[0], "url")) } : task;
+    }
+    internal static string? HttpsUrl(string? value) =>
+        value is not null && value.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? value : null;
     private static PunchJustification MapJustification(JsonElement item) => new(
         Guid.Parse(String(item, "id")!), DateOnly.ParseExact(String(item, "date")!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
         String(item, "time") ?? "", String(item, "state") ?? "pendente", Date(item, "createdAt")!.Value, Date(item, "expiraEm")!.Value);
@@ -150,6 +184,41 @@ internal static class JustificationRules
 
 internal static class TodayPresentation
 {
+    // A delta alone does not establish a comparison: older snapshots/live
+    // summaries can carry zero while one of the displayed sources is unknown.
+    internal static bool IsRestDay(DayView day) => day.Status is "folga" or "feriado";
+    internal static long? ComparisonDelta(DayView day) =>
+        day.MondaySeconds is null || day.ReferenceSeconds is null || IsRestDay(day)
+            ? null : day.DeltaSeconds;
+
+    internal static string DifferencePhrase(DayView day, string employmentType, bool isToday = true)
+    {
+        if (day.Status == "folga") return isToday ? "Hoje é dia de folga." : "Dia de folga.";
+        if (day.Status == "feriado") return isToday ? "Hoje é feriado." : "Feriado.";
+        var suffix = isToday ? " hoje" : " neste dia";
+        var pj = employmentType == "pj";
+        if (day.MondaySeconds is null && day.ReferenceSeconds is null)
+            return $"Ainda sem dados do Monday e {(pj ? "da meta diária" : "do VR Mais")}{suffix}.";
+        if (day.ReferenceSeconds is null)
+            return pj ? "A meta diária ainda não está disponível." : day.Punches.Count == 0
+                ? $"Ainda sem batidas no VR Mais{suffix}."
+                : $"As horas do VR Mais ainda não estão disponíveis{suffix}.";
+        if (day.MondaySeconds is null) return $"As horas do Monday ainda não estão disponíveis{suffix}.";
+        return DifferencePhrase(ComparisonDelta(day), pj ? "meta" : "ponto");
+    }
+
+    internal static string StatusLabel(DayView day) => IsRestDay(day) ? StatusLabel(day.Status)
+        : ComparisonDelta(day) is null ? "A conferir" : StatusLabel(day.Status);
+    internal static string StatusColor(DayView day) => ComparisonDelta(day) is null
+        ? "neutral" : StatusColor(day.Status);
+    internal static string VrHeader(DayView day)
+    {
+        var punches = $"{day.Punches.Count} {(day.Punches.Count == 1 ? "batida" : "batidas")}";
+        if (day.ReferenceSeconds is null)
+            return day.Punches.Count == 0 ? "VR Mais · sem batidas" : $"VR Mais · {punches} · total indisponível";
+        return $"VR Mais — {Duration(day.ReferenceSeconds)} · {punches}";
+    }
+
     internal static string Duration(long? seconds)
     {
         if (seconds is null) return "—";
@@ -174,7 +243,7 @@ internal static class TodayPresentation
     internal static string StatusLabel(string status) => status switch
     {
         "contado" => "Dentro da tolerância", "fora_do_limite" => "Fora da tolerância",
-        "sem_ponto" => "Sem ponto no VR", "folga" => "Folga",
+        "sem_ponto" => "Sem ponto no VR", "folga" => "Folga", "feriado" => "Feriado",
         "dia_morto" => "Sem horas no Monday", "odd_punches" => "Confira as batidas",
         "running_timer" => "Timer em andamento", "incomplete" => "A conferir",
         _ => "Aguardando dados"

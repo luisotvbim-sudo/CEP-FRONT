@@ -64,6 +64,37 @@ internal static class ConnectedSelfTest
             Save(window, Path.Combine(path, "historico.png"));
             steps.Add(new Step("captura_historico", true, null, 0));
             var date = CurrentTodayService.SaoPauloToday();
+            var selectedPeriod = new HistoryPeriod(date.AddDays(-13), date);
+            var history = await Check("carregar_periodo_14_dias", () => service.LoadHistoryAsync(selectedPeriod));
+            if (history is not null)
+            {
+                await CheckAction("conferir_recorte_historico", () =>
+                {
+                    if (history.Period != selectedPeriod || history.Days.Any(day => day.Date < selectedPeriod.From || day.Date > selectedPeriod.To))
+                        throw new InvalidOperationException("O Histórico retornou dias fora do período escolhido.");
+                    if (fixture && (history.Days.Count < 6 || history.Days.Max(day => day.Date).DayNumber - history.Days.Min(day => day.Date).DayNumber <= 7))
+                        throw new InvalidOperationException("A fixture precisa abranger mais de uma semana.");
+                    window.PreviewHistoryPeriod(history);
+                    Save(window, Path.Combine(path, "historico-periodo-14-dias.png"));
+                    return Task.CompletedTask;
+                });
+                await CheckAction("preservar_periodo_apos_trocar_aba", () =>
+                {
+                    window.PreviewDashboard(session.DisplayName ?? "Colaborador", today, [], false);
+                    window.PreviewHistory();
+                    if (window.PreviewSelectedHistoryPeriod != selectedPeriod)
+                        throw new InvalidOperationException("A troca de aba alterou o período do Histórico.");
+                    return Task.CompletedTask;
+                });
+                await CheckAction("preservar_periodo_apos_recarregar", async () =>
+                {
+                    var reloaded = await service.LoadHistoryAsync(window.PreviewSelectedHistoryPeriod);
+                    window.PreviewHistoryPeriod(reloaded);
+                    if (window.PreviewSelectedHistoryPeriod != selectedPeriod)
+                        throw new InvalidOperationException("A atualização alterou o período do Histórico.");
+                    Save(window, Path.Combine(path, "historico-periodo-atualizado.png"));
+                });
+            }
             while (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) date = date.AddDays(-1);
             var time = "08:17";
             if (today.EmploymentType == "clt")

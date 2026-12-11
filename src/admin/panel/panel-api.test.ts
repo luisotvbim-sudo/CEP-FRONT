@@ -1,6 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createPanelApi, exclusionLabel } from './panel-api'
 
+describe('somatório da seleção do painel', () => {
+  it.each(['clt', 'pj'] as const)('preserva summary do servidor para %s e encaminha datas livres', async (type) => {
+    const summary = { mondaySeconds: null, vrSeconds: type === 'clt' ? 28800 : null, metaSeconds: type === 'pj' ? 28800 : null, deltaSeconds: null, absoluteDivergenceSeconds: null, personDays: 2, mondayDays: 0, vrDays: type === 'clt' ? 1 : 0, metaDays: type === 'pj' ? 2 : 0, comparableDays: 0, nonComparableDays: 2, aboveToleranceDays: 0 }
+    const request = vi.fn().mockResolvedValue({ summary, people: [{ id: '1', mondaySeconds: 999 }] })
+    const result = await createPanelApi({ request } as never).load(type, { from: '2026-11-04', to: '2026-12-10' })
+    expect(request).toHaveBeenCalledWith('GET', `/organization/time-control/limits-panel?type=${type}&from=2026-11-04&to=2026-12-10`)
+    expect(result.summary).toBe(summary)
+    expect(result.summary?.mondaySeconds).toBeNull()
+  })
+
+  it('mantém resumo indisponível quando servidor antigo omite o bloco', async () => {
+    const request = vi.fn().mockResolvedValue({ people: [{ id: '1', mondaySeconds: 28800 }] })
+    const result = await createPanelApi({ request } as never).load('clt', { from: '2026-12-01', to: '2026-12-10' })
+    expect(result.summary).toBeNull()
+  })
+})
+
 describe('prévia do painel', () => {
   it('envia pessoa e critério no alvo individual', async () => {
     const request = vi.fn().mockResolvedValue({ recipients: [] })

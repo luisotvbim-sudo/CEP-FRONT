@@ -6,8 +6,9 @@ type Schema = components['schemas']
 export type PersonType = Schema['EmploymentType']
 export type IndexKind = 'balance' | 'dailyDifferences'
 export type Period = { from: string; to: string }
+export type PanelSummary = Schema['LimitsPanelSummaryResponse']
 export type PanelPerson = { id: string; name: string; type: PersonType; mondaySeconds: number | null; baseSeconds: number | null; differenceSeconds: number | null; balancePercent: number | null; divergencePercent: number | null; aboveBalance: boolean; aboveDivergence: boolean; outsideDays: number; outsideWeeks?: number; deadDays?: number; countedDays: number; daysOff: number; missingPunchDays: number; partialDays: number; unadjusted?: number }
-export type PanelData = { from: string; to: string; indexPercent: number; peopleCount: number; aboveBalanceCount: number; aboveDivergenceCount: number; updatedAt: string | null; people: PanelPerson[]; integrations?: { name: string; error: string | null }[] }
+export type PanelData = { from: string; to: string; indexPercent: number; peopleCount: number; aboveBalanceCount: number; aboveDivergenceCount: number; updatedAt: string | null; summary?: PanelSummary | null; people: PanelPerson[]; integrations?: { name: string; error: string | null }[] }
 export type PanelTask = { title: string; durationSeconds: number | null; start: string | null; end: string | null; running: boolean }
 export type PanelPunch = { at: string; kind: string; justified?: boolean }
 export type PanelDay = { day: string; status: string; mondaySeconds: number | null; baseSeconds: number | null; differenceSeconds: number | null; tasks: PanelTask[]; punches: PanelPunch[] }
@@ -35,7 +36,7 @@ export function createPanelApi(client: AuthClient): PanelServices {
   return {
     load: async (type, { from, to }) => {
       const data = await client.request<Schema['LimitsPanelResponse']>('GET', `/organization/time-control/limits-panel${query({ type, from, to })}`)
-      return { from: data.from ?? from, to: data.to ?? to, indexPercent: data.limiteIndice ?? 7, peopleCount: data.quantidadeColaboradores ?? 0, aboveBalanceCount: data.acimaSaldo ?? 0, aboveDivergenceCount: data.acimaDivergencia ?? 0, updatedAt: data.atualizadoEm ?? null,
+      return { from: data.from ?? from, to: data.to ?? to, indexPercent: data.limiteIndice ?? 7, peopleCount: data.quantidadeColaboradores ?? 0, aboveBalanceCount: data.acimaSaldo ?? 0, aboveDivergenceCount: data.acimaDivergencia ?? 0, updatedAt: data.atualizadoEm ?? null, summary: data.summary ?? null,
         people: (data.people ?? []).filter((person) => person.id).map((person) => ({ id: person.id!, name: person.name ?? 'Sem nome', type, mondaySeconds: person.mondaySeconds ?? null, baseSeconds: (type === 'clt' ? person.vrSeconds : person.metaSeconds) ?? null, differenceSeconds: person.deltaSeconds ?? null, balancePercent: person.saldoPercentual ?? null, divergencePercent: person.divergenciaPercentual ?? null, aboveBalance: person.acimaSaldo ?? false, aboveDivergence: person.acimaDivergencia ?? false, outsideDays: person.diasForaDoLimite ?? 0, outsideWeeks: person.semanasForaDoLimite ?? 0, deadDays: person.diasMortos ?? 0, countedDays: person.diasContados ?? 0, daysOff: person.folgas ?? 0, missingPunchDays: person.semPonto ?? 0, partialDays: person.parciais ?? 0, unadjusted: person.naoAjustadas ?? 0 })) }
     },
     days: async (personId, { from, to }) => {

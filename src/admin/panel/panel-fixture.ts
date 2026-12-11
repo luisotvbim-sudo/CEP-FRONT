@@ -171,6 +171,9 @@ export function createPanelFixture(): PanelServices {
         aboveBalanceCount: people.filter((person) => person.aboveBalance).length,
         aboveDivergenceCount: people.filter((person) => person.aboveDivergence).length,
         updatedAt: new Date(Date.now() - 7 * 60000).toISOString(),
+        summary: type === 'clt'
+          ? { mondaySeconds: 136800, vrSeconds: 115200, metaSeconds: null, deltaSeconds: -7200, absoluteDivergenceSeconds: 21600, personDays: 8, mondayDays: 5, vrDays: 4, metaDays: 0, comparableDays: 4, nonComparableDays: 4, aboveToleranceDays: 4 }
+          : { mondaySeconds: 255600, vrSeconds: null, metaSeconds: 288000, deltaSeconds: -32400, absoluteDivergenceSeconds: 43200, personDays: 10, mondayDays: 10, vrDays: 0, metaDays: 10, comparableDays: 10, nonComparableDays: 0, aboveToleranceDays: 3 },
         people,
         integrations: [],
       }

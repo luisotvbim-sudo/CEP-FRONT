@@ -37,6 +37,7 @@ import {
 } from './panel-format'
 import './panel.css'
 import { dayStatus } from '../../user/day-status'
+import { PanelSummary } from './PanelSummary'
 
 type SortKey =
   | 'name'
@@ -44,12 +45,9 @@ type SortKey =
   | 'baseSeconds'
   | 'differenceSeconds'
   | 'balancePercent'
-  | 'divergencePercent'
   | 'outsideDays'
   | 'outsideWeeks'
   | 'deadDays'
-  | 'unadjusted'
-  | 'situation'
 type Sort = { key: SortKey; direction: 'asc' | 'desc' }
 const unknown = 'Dado ainda indisponível'
 
@@ -99,13 +97,11 @@ function clock(valueAt: string | null) {
         timeZone: 'America/Sao_Paulo',
       }).format(parsed)
 }
-function sortPeople(people: PanelPerson[], sort: Sort, criterion: IndexKind) {
+function sortPeople(people: PanelPerson[], sort: Sort) {
   const field = sort.key
-  const key = (person: PanelPerson) =>
-    field === 'situation' ? Number(above(person, criterion)) : person[field]
   return [...people].sort((a, b) => {
-    const left = key(a)
-    const right = key(b)
+    const left = a[field]
+    const right = b[field]
     if (left == null && right == null) return a.name.localeCompare(b.name, 'pt-BR')
     if (left == null) return 1
     if (right == null) return -1
@@ -125,15 +121,13 @@ function personColumns(type: PersonType): { key: SortKey; label: string }[] {
     { key: 'baseSeconds', label: type === 'clt' ? 'VR' : 'Meta' },
     { key: 'differenceSeconds', label: 'Diferença' },
     { key: 'balancePercent', label: 'Saldo %' },
-    { key: 'divergencePercent', label: 'Diferença dos dias %' },
     { key: 'outsideDays', label: 'Dias fora' },
-    ...(type === 'clt' ? [{ key: 'unadjusted' as const, label: 'Pontos não ajustados' }] : []),
     ...(type === 'pj'
       ? [
           { key: 'outsideWeeks' as const, label: 'Semanas fora' },
           { key: 'deadDays' as const, label: 'Dias sem lançamento' },
         ]
-      : [{ key: 'situation' as const, label: 'Situação' }]),
+      : []),
   ]
 }
 
@@ -240,7 +234,6 @@ export function PanelPage({
             person.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')),
         ),
         sort,
-        criterion,
       ),
     [data, onlyAbove, criterion, search, sort, view, onlyUnadjusted],
   )
@@ -264,7 +257,8 @@ export function PanelPage({
       return
     }
     setError('')
-    setPeriod(draft)
+    if (draft.from === period.from && draft.to === period.to) setRevision((value) => value + 1)
+    else setPeriod(draft)
     setLoading(true)
     setDetailPerson(null)
   }
@@ -423,7 +417,10 @@ export function PanelPage({
               role="tab"
               aria-selected={type === item}
               onClick={() => {
+                if (type === item) return
                 setType(item)
+                setSort((current) => personColumns(item).some((column) => column.key === current.key)
+                  ? current : { key: 'differenceSeconds', direction: 'asc' })
                 setLoading(true)
                 setDetailPerson(null)
               }}
@@ -502,7 +499,8 @@ export function PanelPage({
           {notice}
         </p>
       )}
-      <div className="limits-stats">
+      <PanelSummary summary={data?.summary} type={type} loading={loading} />
+      <div className="limits-stats" aria-label="Indicadores do período">
         <article>
           <span>Colaboradores no período</span>
           <strong>{loading ? '—' : (data?.peopleCount ?? '—')}</strong>
@@ -535,19 +533,12 @@ export function PanelPage({
           </div>
           <div className="limits-filters">
             <div className="limits-view" role="group" aria-label="Mostrar pessoas"><button aria-pressed={view === 'missing'} onClick={() => { setView('missing'); setSort({ key: 'differenceSeconds', direction: 'asc' }) }}>Faltou lançar no Monday</button><button aria-pressed={view === 'extra'} onClick={() => { setView('extra'); setSort({ key: 'differenceSeconds', direction: 'desc' }) }}>Lançou a mais</button><button aria-pressed={view === 'all'} onClick={() => setView('all')}>Todas</button></div>
-            <label>
+            <label className="limits-index">
               Índice
               <select
                 aria-label="Índice"
                 value={criterion}
-                onChange={(event) => {
-                  const next = event.target.value as IndexKind
-                  setCriterion(next)
-                  setSort({
-                    key: next === 'balance' ? 'balancePercent' : 'divergencePercent',
-                    direction: 'desc',
-                  })
-                }}
+                onChange={(event) => setCriterion(event.target.value as IndexKind)}
               >
                 <option value="balance">Saldo do período</option>
                 <option value="dailyDifferences">Diferenças dia a dia</option>
@@ -563,7 +554,7 @@ export function PanelPage({
             </label>
             {type === 'clt' && <label className="limits-check"><input type="checkbox" checked={onlyUnadjusted} onChange={(event) => setOnlyUnadjusted(event.target.checked)} /> Só pontos não ajustados</label>}
             <label className="limits-search">
-              <Search size={16} />
+              <Search size={16} aria-hidden="true" />
               <input
                 aria-label="Buscar por nome"
                 placeholder="Buscar nome"
@@ -599,13 +590,12 @@ export function PanelPage({
         {!error && !loading && !!people.length && (
           <>
           <div className="limits-mobile-sort"><label>Ordenar cartões<select value={sort.key} onChange={(event) => setSort({ key: event.target.value as SortKey, direction: 'desc' })}>{personColumns(type).map((column) => <option key={column.key} value={column.key}>{column.label}</option>)}</select></label><button className="limits-secondary" onClick={() => setSort((current) => ({ ...current, direction: current.direction === 'desc' ? 'asc' : 'desc' }))}>{sort.direction === 'desc' ? 'Maior primeiro' : 'Menor primeiro'}</button></div>
-          <p className="table-scroll-hint">Deslize para ver mais colunas.</p>
           <div className="limits-table-scroll">
-            <table>
+            <table className={`limits-people-table limits-people-${type}`}>
               <thead>
                 <tr>
                   {personColumns(type).map((column) => (
-                    <th className={column.key === 'name' || column.key === 'situation' ? undefined : 'numeric'}
+                    <th className={column.key === 'name' ? undefined : 'numeric'}
                       key={column.key}
                       scope="col"
                       aria-sort={
@@ -617,7 +607,7 @@ export function PanelPage({
                       }
                     >
                       <button onClick={() => changeSort(column.key)}>
-                        {column.label}
+                        <span>{column.label}</span>
                         {sort.key === column.key ? (
                           sort.direction === 'asc' ? (
                             <ArrowUp size={13} />
@@ -628,7 +618,7 @@ export function PanelPage({
                       </button>
                     </th>
                   ))}
-                  <th scope="col">Ações</th>
+                  <th scope="col" className="limits-actions-heading">Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -643,18 +633,15 @@ export function PanelPage({
                     <td className="numeric">{value(hours(person.baseSeconds))}</td>
                     <td className="numeric">{value(signed(person.differenceSeconds))}</td>
                     <td className="numeric">{value(percent(person.balancePercent))}</td>
-                    <td className="numeric">{value(percent(person.divergencePercent))}</td>
                     <td className="numeric">{person.outsideDays}</td>
-                    {type === 'clt' && <td className="numeric">{person.unadjusted ?? 0}</td>}
-                    {type === 'pj' ? (
+                    {type === 'pj' && (
                       <>
                         <td className="numeric">{person.outsideWeeks ?? '—'}</td>
                         <td className="numeric" title="Dia útil sem horas no Monday; a meta do PJ continua contando.">{person.deadDays ?? '—'}</td>
                       </>
-                    ) : (
-                      <td><span className={panelSituation(person, criterion) === 'Dados insuficientes' ? 'limits-neutral' : undefined}>{panelSituation(person, criterion)}</span></td>
                     )}
                     <td className="limits-actions">
+                      <div className="limits-action-buttons">
                       <button onClick={() => openDays(person)}>
                         <Eye size={15} />
                         Ver dias
@@ -665,18 +652,39 @@ export function PanelPage({
                           Notificar
                         </button>
                       )}
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="limits-mobile-cards">{people.map((person) => <article key={person.id}>
-            <h3>{person.name}</h3><p>Monday <strong>{value(hours(person.mondaySeconds))}</strong> · {type === 'clt' ? 'VR' : 'Meta'} <strong>{value(hours(person.baseSeconds))}</strong></p>
-            <p>Diferença <strong>{value(signed(person.differenceSeconds))}</strong> · {panelSituation(person, criterion)}</p>
-            <details><summary>Ver índices e dias</summary><p>Saldo {value(percent(person.balancePercent))} · Diferença dos dias {value(percent(person.divergencePercent))} · Dias fora {person.outsideDays}</p>{type === 'clt' && <p>Pontos não ajustados {person.unadjusted ?? 0}</p>}{type === 'pj' && <p title="Dia útil sem horas no Monday; a meta continua contando.">Dias sem lançamento {person.deadDays ?? '—'}</p>}</details>
-            <div className="limits-actions"><button onClick={() => openDays(person)}><Eye size={15} />Ver dias</button>{mode === 'panel' && <button onClick={() => void openPreview(person)} disabled={!api?.preview} title={!api?.preview ? 'Envio indisponível nesta tela.' : undefined}><Bell size={15} />Notificar</button>}</div>
-          </article>)}</div>
+          <div className="limits-mobile-cards">
+            {people.map((person) => (
+              <article key={person.id} className={above(person, criterion) ? 'limits-above' : undefined}>
+                <header>
+                  <h3>{person.name}</h3>
+                  {above(person, criterion) && <small>Acima do índice</small>}
+                  {panelSituation(person, criterion) === 'Dados insuficientes' && <small className="limits-neutral">Dados insuficientes</small>}
+                </header>
+                <dl className="limits-person-metrics">
+                  <div><dt>Monday</dt><dd>{value(hours(person.mondaySeconds))}</dd></div>
+                  <div><dt>{type === 'clt' ? 'VR' : 'Meta'}</dt><dd>{value(hours(person.baseSeconds))}</dd></div>
+                  <div><dt>Diferença</dt><dd>{value(signed(person.differenceSeconds))}</dd></div>
+                  <div><dt>Saldo %</dt><dd>{value(percent(person.balancePercent))}</dd></div>
+                  <div><dt>Dias fora</dt><dd>{person.outsideDays}</dd></div>
+                  {type === 'pj' && <>
+                    <div><dt>Semanas fora</dt><dd>{person.outsideWeeks ?? '—'}</dd></div>
+                    <div title="Dia útil sem horas no Monday; a meta do PJ continua contando."><dt>Dias sem lançamento</dt><dd>{person.deadDays ?? '—'}</dd></div>
+                  </>}
+                </dl>
+                <div className="limits-actions limits-action-buttons">
+                  <button onClick={() => openDays(person)}><Eye size={15} />Ver dias</button>
+                  {mode === 'panel' && <button onClick={() => void openPreview(person)} disabled={!api?.preview} title={!api?.preview ? 'Envio indisponível nesta tela.' : undefined}><Bell size={15} />Notificar</button>}
+                </div>
+              </article>
+            ))}
+          </div>
           </>
         )}
       </div>

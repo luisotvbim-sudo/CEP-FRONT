@@ -3180,6 +3180,7 @@ export interface components {
             /** Format: date-time */
             endedAt?: string | null;
             running?: boolean;
+            url?: string | null;
         };
         LimitsPanelPersonResponse: {
             /** Format: uuid */
@@ -3238,8 +3239,35 @@ export interface components {
             /** Format: date-time */
             atualizadoEm?: string | null;
             people?: components["schemas"]["LimitsPanelPersonResponse"][] | null;
+            summary: components["schemas"]["LimitsPanelSummaryResponse"];
             /** Format: int32 */
             naoAjustadas?: number;
+        };
+        LimitsPanelSummaryResponse: {
+            /** Format: int64 */
+            mondaySeconds: number | null;
+            /** Format: int64 */
+            vrSeconds: number | null;
+            /** Format: int64 */
+            metaSeconds: number | null;
+            /** Format: int64 */
+            deltaSeconds: number | null;
+            /** Format: int64 */
+            absoluteDivergenceSeconds: number | null;
+            /** Format: int32 */
+            personDays: number;
+            /** Format: int32 */
+            mondayDays: number;
+            /** Format: int32 */
+            vrDays: number;
+            /** Format: int32 */
+            metaDays: number;
+            /** Format: int32 */
+            comparableDays: number;
+            /** Format: int32 */
+            nonComparableDays: number;
+            /** Format: int32 */
+            aboveToleranceDays: number;
         };
         LimitsPanelVrPunches: {
             punches?: string[] | null;

@@ -1,0 +1,49 @@
+.limits-summary {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  margin-bottom: 14px;
+  background: var(--surface, #fff);
+  border: 1px solid #e5e2de;
+  border-radius: 13px;
+}
+.limits-summary h2,
+.limits-summary p { margin: 0; }
+.limits-summary h2 { font-size: 20px; letter-spacing: -0.025em; margin-bottom: 4px; }
+.limits-summary p,
+.limits-summary small { color: var(--muted-text, #5e574e); line-height: 1.5; }
+.limits-summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.limits-summary-metrics > div { border: 1px solid #e5e2de; border-radius: 8px; padding: 14px; min-width: 0; }
+.limits-summary-metrics dt { color: #5e574e; }
+.limits-summary-metrics dd {
+  font-weight: 750;
+  font-size: clamp(21px, 2.2vw, 30px);
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.limits-summary-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.limits-summary-chart { display: grid; align-content: start; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid #e5e2de; border-radius: 8px; }
+.limits-summary-chart figcaption { font-weight: 700; }
+.limits-summary-chart-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
+.limits-summary-chart-row strong { font-variant-numeric: tabular-nums; }
+.limits-summary-track { grid-column: 1 / -1; height: 10px; background: #eeeae5; border-radius: 5px; overflow: hidden; }
+.limits-summary-fill { height: 100%; }
+.limits-summary-monday { background: #b44912; }
+.limits-summary-base { background: #356a6a; }
+.limits-summary-coverage { background: #ddd6cf; }
+.limits-summary-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.limits-summary-legend li { display: flex; align-items: center; gap: 6px; }
+.limits-summary-legend i { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.limits-summary-note { font-size: 12px; }
+@media (max-width: 1000px) { .limits-summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .limits-summary { padding: 15px; }
+  .limits-summary-charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) { .limits-summary-metrics { grid-template-columns: 1fr; } }

@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('troca CLT/PJ, períodos e datas livres', async ({ page }) => {
-  const mobile = page.viewportSize()!.width <= 480
+  const mobile = page.viewportSize()!.width < 1024
   const person = (name: string) => mobile ? page.locator('.limits-mobile-cards article').filter({ hasText: name }) : page.getByRole('row', { name: new RegExp(name) })
   await expect(person('Ana Martins')).toBeVisible()
   await page.getByRole('tab', { name: 'PJ' }).click()
@@ -55,7 +55,7 @@ test('troca CLT/PJ, períodos e datas livres', async ({ page }) => {
 })
 
 test('mostra falta no Monday como padrão e oferece excesso separado', async ({ page }) => {
-  const rows = page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article') : page.locator('.limits-page tbody tr')
+  const rows = page.viewportSize()!.width < 1024 ? page.locator('.limits-mobile-cards article') : page.locator('.limits-page tbody tr')
   await expect(page.getByRole('button', { name: 'Faltou lançar no Monday' })).toHaveAttribute('aria-pressed', 'true')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Ana Martins')
@@ -69,28 +69,41 @@ test('mostra falta no Monday como padrão e oferece excesso separado', async ({ 
 
 test('ordena porcentagem nos dois sentidos e filtra acima do índice', async ({ page }) => {
   await page.getByRole('button', { name: 'Todas', exact: true }).click()
-  const mobile = page.viewportSize()!.width <= 480
+  const mobile = page.viewportSize()!.width < 1024
   const rows = mobile ? page.locator('.limits-mobile-cards article') : page.locator('.limits-page tbody tr')
-  if (mobile) await page.locator('.limits-mobile-sort select').selectOption('divergencePercent')
-  else await page.getByRole('columnheader', { name: /Diferença dos dias %/ }).getByRole('button').click()
+  const balanceHeader = page.getByRole('columnheader', { name: /Saldo %/ })
+  if (mobile) await page.locator('.limits-mobile-sort select').selectOption('balancePercent')
+  else {
+    await balanceHeader.getByRole('button').click()
+    await expect(balanceHeader).toHaveAttribute('scope', 'col')
+    await expect(balanceHeader).toHaveAttribute('aria-sort', 'descending')
+  }
   await expect(rows.first()).toContainText('Bruno Costa')
   if (mobile) await page.getByRole('button', { name: 'Maior primeiro' }).click()
-  else await page.getByRole('columnheader', { name: /Diferença dos dias %/ }).getByRole('button').click()
+  else {
+    await balanceHeader.getByRole('button').click()
+    await expect(balanceHeader).toHaveAttribute('aria-sort', 'ascending')
+  }
   await expect(rows.first()).toContainText('Ana Martins')
   if (mobile) await page.getByRole('button', { name: 'Menor primeiro' }).click()
-  else await page.getByRole('columnheader', { name: /Diferença dos dias %/ }).getByRole('button').click()
+  else await balanceHeader.getByRole('button').click()
   await expect(rows.first()).toContainText('Bruno Costa')
+  await expect(rows.filter({ hasText: 'Bruno Costa' })).toContainText('Acima do índice')
   await page.getByLabel('Só quem está acima do índice').check()
   await expect(rows).toHaveCount(2)
   await page.getByRole('combobox', { name: 'Índice' }).selectOption('balance')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Ana Martins')
+  await page.getByLabel('Só quem está acima do índice').uncheck()
+  await expect(rows.filter({ hasText: 'Bruno Costa' })).not.toContainText('Acima do índice')
+  await page.getByRole('combobox', { name: 'Índice' }).selectOption('dailyDifferences')
+  await expect(rows.filter({ hasText: 'Bruno Costa' })).toContainText('Acima do índice')
   await page.getByLabel('Buscar por nome').fill('ninguém')
-  await expect(page.getByText('Nenhum colaborador encontrado.')).toBeVisible()
+  await expect(page.getByText('Nenhum colaborador encontrado.', { exact: false })).toBeVisible()
 })
 
 test('mostra dias, tarefas e batidas', async ({ page }) => {
-  await (page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ }))
+  await (page.viewportSize()!.width < 1024 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ }))
     .getByRole('button', { name: 'Ver dias' })
     .click()
   const dialog = page.getByRole('dialog', { name: 'Dias de Ana Martins' })
@@ -102,7 +115,7 @@ test('mostra dias, tarefas e batidas', async ({ page }) => {
 })
 
 test('prévia e envio de uma pessoa e lista correta para todos', async ({ page }) => {
-  await (page.viewportSize()!.width <= 480 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ }))
+  await (page.viewportSize()!.width < 1024 ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Ana Martins' }) : page.getByRole('row', { name: /Ana Martins/ }))
     .getByRole('button', { name: 'Notificar' })
     .click()
   let dialog = page.getByRole('dialog', { name: 'Prévia do aviso' })
@@ -121,13 +134,51 @@ test('prévia e envio de uma pessoa e lista correta para todos', async ({ page }
 
 test('base ausente fica neutra e o celular mostra cartões', async ({ page }) => {
   await page.getByRole('button', { name: 'Todas', exact: true }).click()
-  const mobile = page.viewportSize()!.width <= 480
+  const mobile = page.viewportSize()!.width < 1024
   const carla = mobile ? page.locator('.limits-mobile-cards article').filter({ hasText: 'Carla Ribeiro' }) : page.getByRole('row', { name: /Carla Ribeiro/ })
   await expect(carla).toContainText('Dados insuficientes')
   await expect(carla).not.toContainText('Dentro do índice')
   if (mobile) await expect(page.locator('.limits-mobile-cards')).toBeVisible()
   else await expect(page.locator('.limits-mobile-cards')).toBeHidden()
 })
+
+for (const width of [390, 768, 1024, 1100]) {
+  test(`mostra as colunas CLT/PJ sem rolagem lateral em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 })
+    await page.getByRole('button', { name: 'Todas', exact: true }).click()
+    const table = page.locator('.limits-table-scroll table')
+    const cards = page.locator('.limits-mobile-cards')
+    const tableCard = page.locator('.limits-table-card')
+
+    for (const type of ['CLT', 'PJ'] as const) {
+      await page.getByRole('tab', { name: type, exact: true }).click()
+      const labels = ['Colaborador', 'Monday', type === 'CLT' ? 'VR' : 'Meta', 'Diferença', 'Saldo %', 'Dias fora', ...(type === 'PJ' ? ['Semanas fora', 'Dias sem lançamento'] : []), 'Ações']
+      await expect(table.locator('thead th')).toHaveText(labels)
+      await expect(page.getByText('Deslize para ver mais colunas.', { exact: true })).toHaveCount(0)
+
+      if (width < 1024) {
+        await expect(table).toBeHidden()
+        await expect(cards).toBeVisible()
+        const person = cards.locator('article').filter({ hasText: type === 'CLT' ? 'Ana Martins' : 'Diego Lima' })
+        await expect(person).toContainText('Acima do índice')
+        for (const label of labels.slice(1, -1)) await expect(person).toContainText(label)
+        await expect(person).not.toContainText('Diferença dos dias %')
+        await expect(person).not.toContainText('Pontos não ajustados')
+        await expect(person.getByRole('button', { name: 'Ver dias' })).toBeVisible()
+        await expect(person.getByRole('button', { name: 'Notificar' })).toBeVisible()
+      } else {
+        await expect(table).toBeVisible()
+        await expect(cards).toBeHidden()
+        await expect(table.locator('tbody th').first()).toHaveAttribute('scope', 'row')
+        for (const header of await table.locator('thead th').all()) await expect(header).toHaveAttribute('scope', 'col')
+        expect(await table.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+      }
+
+      expect(await tableCard.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    }
+  })
+}
 
 test('exporta Excel com abas CLT, PJ e detalhe diário', async ({ page }) => {
   await page.getByRole('button', { name: 'Relatórios', exact: true }).click()
