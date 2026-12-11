@@ -12,11 +12,11 @@ export function HoursCharts({ totals }: { totals: HoursTotals }) {
   return (
     <div className="hours-charts">
       <figure className="hours-chart">
-        <figcaption>Horas conhecidas por fonte</figcaption>
+        <figcaption>Totais recebidos por fonte</figcaption>
         {sources.map(({ name, seconds, color }) => (
           <div className="hours-chart-row" key={name}>
             <span>{name}</span>
-            <strong>{seconds == null ? 'Indisponível' : `${duration(seconds)} h`}</strong>
+            <strong>{seconds == null ? 'Sem dados recebidos' : `${duration(seconds)} h`}</strong>
             <div className="hours-chart-track" aria-hidden="true">
               {seconds != null && (
                 <div
@@ -27,7 +27,11 @@ export function HoursCharts({ totals }: { totals: HoursTotals }) {
             </div>
           </div>
         ))}
-        <p className="muted">As duas fontes podem ter dados de dias diferentes.</p>
+        <p className="muted">
+          Monday: {totals.mondayDays} / {totals.personDays} pessoa-dias. VR Mais: {totals.vrDays} /{' '}
+          {totals.personDays} pessoa-dias. As fontes podem cobrir dias diferentes; estes totais
+          recebidos não são a base da diferença.
+        </p>
       </figure>
       <figure className="hours-chart">
         <figcaption>Cobertura da comparação</figcaption>

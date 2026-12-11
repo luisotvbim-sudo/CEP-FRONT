@@ -46,6 +46,8 @@ export const ids = {
 
 const totals = (hours: number, days: number): HoursTotals => ({
   mondaySeconds: hours * 3600,
+  comparableMondaySeconds: hours * 3600,
+  comparableVrSeconds: hours * 3600,
   vrSeconds: hours * 3600,
   deltaSeconds: 0,
   absoluteDivergenceSeconds: 0,
