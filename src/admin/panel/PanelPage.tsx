@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import type { AuthClient } from '../../auth/auth-client'
-import { AuthError } from '../../auth/auth-client'
+import { AuthError, errorMessage } from '../../auth/auth-client'
 import {
   createPanelApi,
   exclusionLabel,
@@ -52,6 +52,27 @@ type SortKey =
   | 'situation'
 type Sort = { key: SortKey; direction: 'asc' | 'desc' }
 const unknown = 'Dado ainda indisponível'
+
+function sendError(failure: unknown, person: PanelPerson | 'all') {
+  const problem = errorMessage(failure)
+  if (problem.code === 'aviso_ja_enviado') {
+    const name = problem.details?.personName || (person === 'all' ? 'Esta pessoa' : person.name)
+    const sentAt = problem.details?.sentAt
+    const when = sentAt && Number.isFinite(Date.parse(sentAt)) ? new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo',
+    }).format(new Date(sentAt)) : null
+    return `${name} já foi avisado sobre este período${when ? ` em ${when.replace(', ', ' às ')}` : ''}. Confira o histórico.`
+  }
+  if (problem.code === 'limite_de_envios') {
+    const retryAt = problem.details?.retryAt
+    const when = retryAt && Number.isFinite(Date.parse(retryAt)) ? new Intl.DateTimeFormat('pt-BR', {
+      hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo',
+    }).format(new Date(retryAt)) : null
+    return `Você chegou ao limite de envios. ${when ? `Tente novamente às ${when}.` : problem.retryAfterSeconds ? `Tente novamente em ${problem.retryAfterSeconds} s.` : 'Aguarde antes de enviar outro aviso.'}`
+  }
+  return problem.message === 'Não foi possível concluir. Tente novamente em instantes.'
+    ? 'Não foi possível confirmar o envio. Confira o histórico antes de tentar novamente.' : problem.message
+}
 
 function value(text: string) {
   return <span title={text === '—' ? unknown : undefined}>{text}</span>
@@ -275,7 +296,7 @@ export function PanelPage({
         await api.preview({
           ...period,
           type,
-          criterion,
+          criterion: person !== 'all' && view === 'missing' ? 'faltou_lancar' : criterion,
           personId: person === 'all' ? undefined : person.id,
           candidateIds: person === 'all' ? data?.people.filter((item) => above(item, criterion)).map((item) => item.id) : undefined,
           requestId: id,
@@ -295,7 +316,7 @@ export function PanelPage({
       const result = await api.send({
         ...period,
         type,
-        criterion,
+        criterion: notifyPerson !== 'all' && view === 'missing' ? 'faltou_lancar' : criterion,
         personId: notifyPerson === 'all' ? undefined : notifyPerson.id,
         requestId,
         note: note.trim() || undefined,
@@ -306,10 +327,8 @@ export function PanelPage({
       setNotifyPerson(null)
       setPreview(null)
       setRevision((value) => value + 1)
-    } catch {
-      setNotifyError(
-        'Não foi possível confirmar o envio. Confira o histórico antes de tentar novamente.',
-      )
+    } catch (failure) {
+      setNotifyError(sendError(failure, notifyPerson))
     } finally {
       setNotifyBusy(false)
     }

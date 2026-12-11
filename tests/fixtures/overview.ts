@@ -28,6 +28,7 @@ export function personalOverview(
     period,
     cutoff,
     status,
+    mondayTasks: [],
     periods: [
       { period: 'daily', from: '2026-09-21', to: '2026-09-21' },
       { period: 'weekly', from: '2026-09-21', to: '2026-09-21' },

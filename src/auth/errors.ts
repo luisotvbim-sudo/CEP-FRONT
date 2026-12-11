@@ -6,6 +6,7 @@ export class AuthError extends Error {
     public readonly status?: number,
     public readonly transportFailure = false,
     public readonly retryAfterSeconds?: number,
+    public readonly details?: { personId?: string; personName?: string; sentAt?: string; retryAt?: string },
   ) {
     super(message)
     this.name = 'AuthError'
@@ -20,6 +21,12 @@ export function apiFailure(status: number, value: unknown, retryAfter?: string |
     code: typeof raw.code === 'string' ? raw.code : undefined,
     correlationId: typeof raw.correlationId === 'string' ? raw.correlationId : undefined,
   }
+  const details = {
+    personId: typeof raw.personId === 'string' ? raw.personId : undefined,
+    personName: typeof raw.personName === 'string' ? raw.personName : undefined,
+    sentAt: typeof raw.sentAt === 'string' ? raw.sentAt : undefined,
+    retryAt: typeof raw.retryAt === 'string' ? raw.retryAt : undefined,
+  }
   const delay = retryAfter
     ? /^\d+$/.test(retryAfter)
       ? Number(retryAfter)
@@ -32,6 +39,7 @@ export function apiFailure(status: number, value: unknown, retryAfter?: string |
     status,
     false,
     delay !== undefined && Number.isFinite(delay) ? Math.max(1, Math.ceil(delay)) : undefined,
+    details,
   )
 }
 
@@ -72,6 +80,9 @@ const messages: Record<string, string> = {
   external_identities_required: 'Selecione um perfil Monday e um perfil VR Mais.',
   email_unavailable:
     'Este e-mail já possui uma conta ou convite pendente. Confira Colaboradores.',
+  pessoa_removida: 'Esta pessoa já foi cadastrada e removida. Reative o cadastro existente.',
+  aviso_ja_enviado: 'Esta pessoa já foi avisada sobre este período.',
+  limite_de_envios: 'Aguarde antes de enviar outro aviso. Confira o histórico de envios.',
   invitation_not_found: 'Este convite não está disponível nesta organização. Atualize a lista.',
   invitation_not_pending: 'Este convite já foi aceito ou revogado e não pode ser reenviado.',
   last_organization_admin:

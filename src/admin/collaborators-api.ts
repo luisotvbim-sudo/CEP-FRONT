@@ -29,6 +29,9 @@ export class CollaboratorsApi {
   remove(id: string) {
     return this.client.request<void>('DELETE', `${root}/people/${encodeURIComponent(id)}`)
   }
+  reactivate(id: string) {
+    return this.client.request<Collaborator>('POST', `${root}/people/${encodeURIComponent(id)}/reactivate`)
+  }
   resendInvitation(id: string) {
     return this.client.request<void>('POST', `/organization/invitations/${encodeURIComponent(id)}/resend`)
   }
